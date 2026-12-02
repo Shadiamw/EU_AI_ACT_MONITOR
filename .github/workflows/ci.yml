@@ -43,13 +43,14 @@ jobs:
         run: pytest --ignore=tests/acceptance --junitxml=test-results.xml
       # Phase 4 Addendum 9.5: the integration-marked tests, the acceptance gate and the image
       # job's acceptance runner, Model 5 runner and demo run only on main, on phase4-integration,
-      # on phase5-integration (Phase 5 spec 10.4) and on pull requests into main. The gate reads
+      # on phase5-integration (Phase 5 spec 10.4), on phase6-integration (Phase 6 Part 1 Rule 8)
+      # and on pull requests into main or into phase6-integration. The gate reads
       # the flagged run's own JUnit file, because it counts a skipped test as not passed.
       - name: Tests, including integration
-        if: github.ref_name == 'main' || github.ref_name == 'phase4-integration' || github.ref_name == 'phase5-integration' || github.base_ref == 'main'
+        if: github.ref_name == 'main' || github.ref_name == 'phase4-integration' || github.ref_name == 'phase5-integration' || github.ref_name == 'phase6-integration' || github.base_ref == 'main' || github.base_ref == 'phase6-integration'
         run: pytest --run-integration --ignore=tests/acceptance --junitxml=test-results-integration.xml
       - name: Every acceptance criterion passed
-        if: github.ref_name == 'main' || github.ref_name == 'phase4-integration' || github.ref_name == 'phase5-integration' || github.base_ref == 'main'
+        if: github.ref_name == 'main' || github.ref_name == 'phase4-integration' || github.ref_name == 'phase5-integration' || github.ref_name == 'phase6-integration' || github.base_ref == 'main' || github.base_ref == 'phase6-integration'
         run: python tools/check_acceptance.py test-results-integration.xml
 
   image:
@@ -71,7 +72,7 @@ jobs:
       # the 9.5 condition lets the runner, Model 5 and the demo each report on their own, so a
       # failure in one (Part 3 absent) does not skip the others.
       - name: HTTP acceptance runner
-        if: ${{ !cancelled() && (github.ref_name == 'main' || github.ref_name == 'phase4-integration' || github.ref_name == 'phase5-integration' || github.base_ref == 'main') }}
+        if: ${{ !cancelled() && (github.ref_name == 'main' || github.ref_name == 'phase4-integration' || github.ref_name == 'phase5-integration' || github.ref_name == 'phase6-integration' || github.base_ref == 'main' || github.base_ref == 'phase6-integration') }}
         env:
           BASE_URL: http://127.0.0.1:8000
           REVIEWER_2_KEY: test-reviewer-key-rev-2-3e8b1f6a9c2d4705
@@ -97,14 +98,14 @@ jobs:
           PY
           exit $status
       - name: Model 5 examples
-        if: ${{ !cancelled() && (github.ref_name == 'main' || github.ref_name == 'phase4-integration' || github.ref_name == 'phase5-integration' || github.base_ref == 'main') }}
+        if: ${{ !cancelled() && (github.ref_name == 'main' || github.ref_name == 'phase4-integration' || github.ref_name == 'phase5-integration' || github.ref_name == 'phase6-integration' || github.base_ref == 'main' || github.base_ref == 'phase6-integration') }}
         env:
           BASE_URL: http://127.0.0.1:8000
           WEBHOOK_SINK_URL: http://sink:8765/hook/model5
           WEBHOOK_SINK_READ_URL: http://127.0.0.1:8765/hook/model5
         run: python tools/run_model5.py
       - name: Phase 4 demo
-        if: ${{ !cancelled() && (github.ref_name == 'main' || github.ref_name == 'phase4-integration' || github.ref_name == 'phase5-integration' || github.base_ref == 'main') }}
+        if: ${{ !cancelled() && (github.ref_name == 'main' || github.ref_name == 'phase4-integration' || github.ref_name == 'phase5-integration' || github.ref_name == 'phase6-integration' || github.base_ref == 'main' || github.base_ref == 'phase6-integration') }}
         env:
           BASE_URL: http://127.0.0.1:8000
           WEBHOOK_SINK_URL: http://sink:8765/hook/demo
@@ -113,7 +114,7 @@ jobs:
       # Phase 5 spec 10.3 and 10.4: the AC-16 trace, both paths; rev-2 (compose) makes S6's
       # revision. Its printed trace is the artifact of manual check M6.
       - name: Phase 5 demo (AC-16 trace)
-        if: ${{ !cancelled() && (github.ref_name == 'main' || github.ref_name == 'phase4-integration' || github.ref_name == 'phase5-integration' || github.base_ref == 'main') }}
+        if: ${{ !cancelled() && (github.ref_name == 'main' || github.ref_name == 'phase4-integration' || github.ref_name == 'phase5-integration' || github.ref_name == 'phase6-integration' || github.base_ref == 'main' || github.base_ref == 'phase6-integration') }}
         env:
           BASE_URL: http://127.0.0.1:8000
           REVIEWER_2_KEY: test-reviewer-key-rev-2-3e8b1f6a9c2d4705
