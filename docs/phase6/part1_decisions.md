@@ -1,0 +1,227 @@
+# Phase 6 Part 1 decisions: anchor and traceability
+
+This file records Part 1's baseline, the differences Part 1 found between the Final Cycle
+Implementation Spec of 30 November 2026 and main, and how each was settled, as General Rules 7
+and 9 of that specification require. Part 1 covers REQ-06, REQ-14, AC-06, LIM-02 and LIM-04.
+It was written on 1 December 2026, in milestone 0. Later milestones add to it.
+
+Nothing here comes from memory or guesswork. Where a fact could not be checked, it says
+unknown.
+
+## 1. Baseline
+
+- main is 767d6575cf3204c345cefeb43561a83f562f594c, short form 767d657, the merge of pull
+  request 8 from phase5-integration, committed on 2026-11-21 at 22:21:37 UTC. Nothing has been
+  pushed to main since. Checked with git ls-remote on 1 December 2026.
+- CI run 80 on main, workflow CI, id 44956346413, event push, head 767d657, conclusion success,
+  on 2026-11-21. Test job: ruff "All checks passed!", ruff format "236 files already
+  formatted", mypy "Success: no issues found in 215 source files", unflagged suite "1767
+  passed, 82 skipped", flagged suite "1849 passed", acceptance gate step passed. Image job: HTTP
+  acceptance runner "185 passed" with 0 skipped, Model 5 runner "model5: all examples passed",
+  Phase 4 and Phase 5 demo steps passed.
+- phase6-integration was created from 767d657 and pushed on 1 December 2026, under decision 8
+  in section 5. Its first CI run, run 82, id 46790417314, event push, head 767d657, succeeded.
+  As expected before Rule 8, its flagged suite, acceptance gate, HTTP runner, Model 5 runner and
+  both demos were skipped; static checks, the unflagged suite and the image build ran.
+- phase6-part1-anchor was created from 767d657.
+- The local counts on 767d657 are in section 10.
+
+## 2. Chain-head history
+
+The workflow is .github/workflows/chain-head.yml. Its cron line is 17 3 star star star, on line
+22, that is 03:17 UTC every day.
+
+| Run | Id | Event | Created, UTC | Result |
+| --- | --- | --- | --- | --- |
+| 1 | 45018362838 | schedule | 2026-11-22 11:39:05 | failure at a git step, before chain-heads existed |
+| 2 | 45083092748 | workflow_dispatch | 2026-11-22 23:24:31 | success: the new-series run, reset_count 0, 3 entries, appended 2 lines |
+| 3 | 45181274353 | schedule | 2026-11-23 13:10:25 | failure |
+| 4 | 45408568343 | schedule | 2026-11-24 13:56:05 | failure |
+| 5 | 45620926807 | schedule | 2026-11-25 13:10:42 | failure |
+| 6 | 45823513716 | schedule | 2026-11-26 12:51:06 | failure |
+| 7 | 46001130651 | schedule | 2026-11-27 12:44:10 | failure |
+| 8 | 46142371258 | schedule | 2026-11-28 11:58:34 | failure |
+| 9 | 46260880383 | schedule | 2026-11-29 12:10:28 | failure |
+| 10 | 46433772823 | schedule | 2026-11-30 13:57:53 | failure |
+| 11 | 46749580769 | schedule | 2026-12-01 21:30:20 | failure |
+
+- The log of every one of runs 3 to 11 shows reset_count=190 and "anchor: MISMATCH seq=3".
+  The logs of runs 3, 4, 10 and 11 also show the export valid with 14 entries. Run 11's log
+  shows version=767d657.
+- Scheduled runs start 8 to 18 hours after the 03:17 UTC cron time: runs 3 to 11 were created
+  between 11:58 and 21:30 UTC. GitHub delays scheduled runs, and the actual start cannot be
+  predicted.
+- The specification stops at run 10. Run 11 is newer and has the same result.
+
+## 3. The chain-heads branch and its ruleset
+
+- chain-heads is 62c3991, one commit by the github-actions bot on top of 767d657, message "chain
+  head 2026-11-22 (new series, run 45083092748)". It adds heads.jsonl only.
+- heads.jsonl line 1 is the new-series line: new_series true, reset_count 0, previous_seq null,
+  previous_hash null, actor Shadiamw. Line 2 is the head: taken_at 2026-11-22T23:24:37Z,
+  app_version 767d657, seq 3, hash
+  42e5b1399c83fe474c026f82cec8f7f875a57addd44b6af3828361c0a2f194b6, entries_checked 3. Line 2
+  has no reset_count, as Rule 2 says.
+- The repository ruleset chain-head, id 27863758, is active on refs/heads/chain-heads with the
+  rules deletion and non_fast_forward and no bypass actor listed. It was created on 2026-11-22
+  at 23:27:22 UTC.
+
+## 4. How the current CI conditions handle pull requests into main
+
+Checked on 767d657 for decision 9 in section 5.
+
+- ci.yml runs on every push and every pull_request, lines 3 to 5.
+- Each of the six step conditions, on lines 49, 52, 74, 100, 107 and 116, ends with the clause
+  github.base_ref == 'main'. The four on lines 74, 100, 107 and 116 sit inside !cancelled() and
+  a pair of round parentheses; the two on lines 49 and 52 are plain.
+- github.base_ref is set only for pull_request events, to the branch the pull request targets.
+  So a pull request into main runs the flagged suite, the gate, the HTTP runner, the Model 5
+  runner and both demos through that clause, and a push to any branch other than main,
+  phase4-integration or phase5-integration skips them.
+- The comment on lines 44 to 47 says the same: "and on pull requests into main".
+- CONDITION_95 in tests/test_stack_config.py, lines 23 to 26, holds the same condition text,
+  and test_the_95_conditions_are_unchanged at line 58 counts 4 guarded and 2 plain uses.
+- So today a pull request into phase6-integration runs none of those steps, and neither would
+  it after spec Rule 8 as written, which adds only github.ref_name == 'phase6-integration'.
+  Decision 9 closes this gap in milestone 1 by also adding github.base_ref ==
+  'phase6-integration', the same way pull requests into main are handled.
+
+## 5. Decisions made by the user on 1 December 2026
+
+1. Part 1 may change tests/reports/test_submission.py. The only change is moving the PDF read
+   above the ledger snapshot in test_submission_hash_mismatch_is_409.
+2. Part 1 changes the last-entry assertion at line 197 of
+   test_the_report_has_one_ledger_entry_and_the_chain_verifies in
+   tests/reports/test_report_storage.py, recorded here under General Rule 9.
+3. test_reading_a_stored_report_appends_nothing is renamed to
+   test_reading_a_stored_report_appends_one_view_per_read. tools/check_acceptance.py does not
+   name it. Part 4 must cite the new name in the INV-8 row at docs/models/phase5_models.md line
+   206.
+4. Part 1 updates items 8, 9 and 10 of docs/operations.md, including line 350 of item 9.
+5. The first restart of the anchor series covers the 190 resets of 22 and 23 November 2026.
+   When it happens it passes mechanically only. The 190 resets stay unexplained until the
+   other team answers spec open question 2. This file and docs/operations.md must never present
+   them as explained.
+6. Part 1 may change tests/fixtures/phase5/README.md for the two report-step rows.
+7. Part 4 fixes README.md line 989. Part 1 only records it here and tells Part 4.
+8. Part 1 creates and pushes phase6-integration from 767d657. Done on 1 December 2026.
+9. In milestone 1, the six CI conditions also cover pull requests whose base branch is
+   phase6-integration, mirroring the github.base_ref == 'main' clause, so that the pull
+   requests of Parts 2, 3 and 4 run the flagged suite, the gate and the HTTP runner. This is a
+   deliberate deviation from spec Rule 8, which names only the branch. CONDITION_95 changes to
+   match.
+10. The workflow-text tests go in commit 5 with the chain-head.yml change, not in commit 4, so
+    that every commit is green.
+11. Rule 7, report-read logging, is built later as its own pull request 2. That pull request is
+    built but not merged until the user says so. Contract row A8 is proposed and the other team
+    has not answered. No cut-off date is set.
+12. Still open: who made the 190 resets; who may dispatch chain-head.yml; who the deployer is;
+    whether the instructor sign-off covers checks performed by an agent.
+
+## 6. Differences found against the specification, and how each was settled
+
+General Rule 9 says every name in the specification was checked against 767d657 on 30 November
+2026. Part 1 found these differences.
+
+1. Rule 7 breaks test_submission_hash_mismatch_is_409 in tests/reports/test_submission.py,
+   which no part owns: line 174 takes the ledger snapshot, line 178 then reads the PDF report,
+   and line 180 asserts the ledger is unchanged. Settled by decision 1.
+2. Rule 7 breaks test_the_report_has_one_ledger_entry_and_the_chain_verifies, which the
+   specification does not name: line 197 of tests/reports/test_report_storage.py asserts the
+   event's last entry is REPORT_ASSEMBLED after two reads. Settled by decision 2.
+3. After Rule 7 the name test_reading_a_stored_report_appends_nothing, at line 176 of
+   tests/reports/test_report_storage.py, would be false, and docs/models/phase5_models.md line
+   206 cites it. Settled by decision 3.
+4. docs/operations.md holds stale text outside items 2, 5 and 9, which Rule 10 lists. Item 8,
+   lines 307 and 308, says to follow item 5's restart after every reset. Item 9, line 350, says
+   a legitimate reset fails the next anchor run until a person restarts the series, which Rules
+   1 to 6 make false. Item 10, lines 372 and 374, says POD_VIEWER_KEY and POD_BASE_URL are not
+   created. Settled by decision 4.
+5. The first restart will itself have no booked window, yet Rule 10 treats such a restart as
+   possible tampering. Settled by decision 5.
+6. tests/fixtures/phase5/README.md, line 21 and lines 26 to 29, describes each report step as
+   one REPORT_ASSEMBLED, which Rule 7 makes stale. No part owns it. Settled by decision 6.
+7. README.md line 989 says every later report request writes nothing. README belongs to Part 4,
+   and Part 4 Rule 1 does not list this line. Settled by decision 7.
+8. The specification does not say who creates phase6-integration. Settled by decision 8.
+9. Under spec Rule 8 as written, a pull request into phase6-integration would not run the
+   flagged suite, the gate or the HTTP runner, because github.ref_name is then the merge ref.
+   Settled by decision 9.
+10. The specification's chain-head history stops at run 10; run 11 exists with the same result.
+    Recorded in section 2. Nothing to settle.
+11. The specification gives 03:17 UTC as the run time; the runs start 8 to 18 hours later.
+    Recorded in section 2. Nothing to settle.
+12. docs/evidence/bookings.md, to which Rule 10 points, does not exist on main; Part 3 creates
+    it. The pointer is dangling until Part 3 merges. Nothing to settle.
+13. tests/phase6 and docs/phase6 do not exist on main. Part 1 created docs/phase6 with this file.
+    Every part that adds a test under tests/phase6 adds an empty tests/phase6/__init__.py; an
+    identical empty file merges cleanly. Part 1's choice; no answer was needed.
+14. Rule 1 does not say what happens when a /healthz reading is not HTTP 200 or has no integer
+    reset_count. Part 1's choice: the run fails and appends nothing. No answer was needed.
+15. The Actions variable POD_BASE_URL and secret POD_VIEWER_KEY cannot be listed from Part 1's
+    environment. Run 11's log shows "GET /v1/ledger/export: HTTP 200", which needs both, so they
+    exist; who created them is unknown.
+
+## 7. Rule 7 reverses Phase 5 decision D19
+
+Rule 7 makes each successful report read append one EVENT_VIEWED entry. This reverses Phase 5
+decision D19, which is decision 252 at docs/decisions.md line 2010: "D19. Reading a stored
+report appends nothing; assembly, submission and erasure append." The reason, from decision D3
+in section 6 of the specification: REQ-14 says "views or changes an event record", and a report
+shows the whole record. Under decision 11 the reversal is built as pull request 2 and is not
+merged until the user says so.
+
+## 8. What Part 4 must be told
+
+- Row A8, exactly as spec Part 4 Rule 4 gives it: "GET /v1/events/{event_id}/report and GET
+  /v1/reports/{report_id}: each successful read appends EVENT_VIEWED for the event and the
+  caller", kind Change, built by Part 1, proposed and not yet agreed. Part 1 changes nothing in
+  it.
+- The new test name test_reading_a_stored_report_appends_one_view_per_read, for the INV-8 row
+  at docs/models/phase5_models.md line 206, under decision 3.
+- README.md line 989 is stale after Rule 7 and is Part 4's to fix, under decision 7.
+
+## 9. Still open
+
+- Who made the 190 resets between 22 November 2026 at 23:24 UTC and 23 November at 13:10 UTC:
+  unknown, spec open question 2.
+- Who may dispatch chain-head.yml by hand: unknown, spec open question 3.
+- Who the deployer is: unknown, spec open question 8.
+- Whether the instructor's sign-off covers checks performed by an agent: unknown, spec open
+  question 9.
+- The live deployment was not called in milestone 0. Its last known state is from run 11 on
+  2026-12-01 at 21:30 UTC: version 767d657, reset_count 190.
+
+## 10. Local proof for milestone 0
+
+Run on 1 December 2026 on phase6-part1-anchor at 767d657, before this file was committed, with
+Python 3.12 in a virtual environment outside the repository, native PostgreSQL 16 on port 5432
+after tests/sql/bootstrap_roles.sql, and Docker 29.9.3. The database URLs and keys were set in
+the shell from ci.yml lines 23, 24 and 77 and were not written to any file.
+
+| Step | Command | Local result | CI run 80 |
+| --- | --- | --- | --- |
+| Static checks | ruff check . | "All checks passed!" | same |
+| Static checks | ruff format --check . | "236 files already formatted" on tracked files | "236 files already formatted" |
+| Static checks | mypy | "Success: no issues found in 215 source files" | same |
+| Unflagged suite | pytest --ignore=tests/acceptance | 1767 passed, 82 skipped | 1767 passed, 82 skipped |
+| Flagged suite | pytest --run-integration --ignore=tests/acceptance | 1849 passed | 1849 passed |
+| Acceptance gate | python tools/check_acceptance.py test-results-integration.xml | exit 0, all 18 criteria passed | passed |
+| Stack health | curl http://127.0.0.1:8000/healthz | HTTP 200 | passed |
+| HTTP runner | pytest tests/acceptance | 185 passed, 0 skipped in acceptance.xml | 185 passed, 0 skipped |
+| Model 5 runner | python tools/run_model5.py | "model5: all examples passed" | same |
+| Phase 4 demo | python tools/demo_phase4.py | "demo ok" | passed |
+| Phase 5 demo | python tools/demo_phase5.py | "demo ok" | passed |
+
+Two differences in how the local run was made, neither in the code under test:
+
+- ruff format counted 237 files while the untracked plan file
+  docs/plans/part1_implementation_plan.md was in the working copy; ruff 0.17.1 also checks
+  Markdown. With that file excluded the count is 236, as in CI.
+- docker compose up -d --build --wait could not build the image here: pip inside the build
+  could not verify this environment's proxy certificate. The image was built instead from a
+  copy of the Dockerfile kept outside the repository that adds only two lines after the FROM
+  line, copying the proxy's CA bundle in and setting PIP_CERT to it, and tagged with the four
+  compose image names. The stack was then started with docker compose up -d --no-build --wait.
+  The Dockerfile in the repository was not changed. docker-compose.yml passes no GIT_SHA
+  build argument, so the local /healthz showed version null.
