@@ -5,6 +5,12 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
+STATUS="$(git status --porcelain)"
+if [[ -n "$STATUS" ]]; then
+  echo "the working tree has uncommitted changes; commit them before deploying" >&2
+  exit 1
+fi
+GIT_SHA="$(git rev-parse HEAD | cut -c1-7)"
 export PATH="${HOME}/.fly/bin:${PATH}"
 
 APP="${FLY_APP:-eu-ai-act-monitor-api}"
@@ -57,7 +63,7 @@ fly secrets set -a "$APP" \
   SUITE_BASE_URL="https://${APP}.fly.dev"
 
 echo "Deploying $APP…"
-fly deploy -a "$APP" --ha=false
+fly deploy -a "$APP" --ha=false --build-arg GIT_SHA="$GIT_SHA"
 
 API_URL="https://${APP}.fly.dev"
 echo ""
