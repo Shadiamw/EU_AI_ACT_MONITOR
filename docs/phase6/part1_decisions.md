@@ -250,3 +250,45 @@ Two differences in how the local run was made, neither in the code under test:
   prints in CI includes documents: CI run 80 printed 236, and CI run 83, id 46792955043, on
   phase6-part1-anchor after this file was added, printed 237. Every Markdown file added later
   must pass ruff format --check.
+
+## 12. Milestone 3, 2 December 2026: Rules 1 to 6, the reset-aware chain head
+
+- tools/chain_head.py decides each chain-head run, and .github/workflows/chain-head.yml runs it
+  in one step in place of the old verify and append steps. tools/verify_ledger.py is unchanged;
+  the tool runs it as a subprocess with the same Python, from its own folder.
+- Rule 1, Part 1's choice for a bad /healthz reading: the download step fails on any HTTP code
+  other than 200 for the first /healthz, the export and the second /healthz. The tool then
+  fails, and appends nothing, when either reading is missing, cannot be read, is not JSON, is
+  not a JSON object, or has no integer reset_count. A string, a float or a boolean is not an
+  integer, and a negative number is refused as well. Two readings that differ fail with "reset
+  during download, run again".
+- Key order of the restart line: series_restart, old_reset_count, new_reset_count, taken_at,
+  run_id, previous_seq, previous_hash. It has no seq and no hash key, so the unchanged
+  tools/verify_ledger.py --anchor skips it and reads the head line after it. taken_at is the
+  taken_at of the run that writes it, and run_id is the workflow's run id.
+- Key order of the head line: taken_at, base_url, app_version, seq, hash, recorded_at, verify,
+  reset_count. The first seven keys are the ones the workflow wrote before, in the same order;
+  reset_count is added last. The new-series line keeps its order: new_series, reason,
+  reset_count, previous_seq, previous_hash, actor.
+- The head entry is chosen as before: the export's entry with the highest seq. app_version is
+  the version field of /healthz, now the second reading, which is taken at the same point as
+  the single reading before. verify holds valid, entries_checked and first_mismatch from the
+  first line of tools/verify_ledger.py's output, as before.
+- New-series mode keeps today's previous_seq and previous_hash: those of the last head line if
+  the heads file has one, otherwise null.
+- Dates are compared as parsed times, never as strings: taken_at has whole seconds and
+  recorded_at has milliseconds, both ending in Z. As strings, 10:00:00.500Z sorts before
+  10:00:00Z; a test checks that the tool treats it as half a second later.
+- The entry-1 guard compares the export's entry 1 recorded_at with the taken_at of the last head
+  line in the heads file. Entry 1 must be strictly later.
+- The first scheduled run after the merge into main, if the deployment is as run 11 saw it,
+  will restart the series for the 190 resets of 22 and 23 November 2026: line 2 of the real
+  heads file inherits reset_count 0 from line 1, and both readings are expected to be 190. That
+  restart will pass mechanically, but the 190 resets stay unexplained until the other team
+  answers spec open question 2. This file never presents them as explained.
+- The workflow can only be run after the merge into main, because the scheduled run and a
+  manual run both check out main for the tools. Before then it must not be dispatched.
+- Two small changes beyond the steps named in the instructions: the step "Log reset_count and
+  version" now reads healthz_after.json, because healthz.json is no longer downloaded; and the
+  cleanup step keeps healthz.json and verify.txt in its list, which is harmless, and adds the
+  two new files.

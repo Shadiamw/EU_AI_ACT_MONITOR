@@ -1,12 +1,24 @@
-# External chain head (Phase 5 spec 6.2, D12; docs/decisions.md 297 to 299, 311, 312).
+# External chain head (Phase 5 spec 6.2, D12; docs/decisions.md 297 to 299, 311, 312), made
+# reset-aware by Phase 6 Part 1 Rules 1 to 6 (docs/phase6/part1_decisions.md).
 #
-# Each run downloads the ledger export and /healthz from the deployed service, checks the export
-# with tools/verify_ledger.py --anchor against the last head in heads.jsonl on the chain-heads
-# branch, and appends one line to heads.jsonl. It fails, and commits nothing, when the export does
-# not verify, the chain is shorter than the last head, or the head's entry is missing or has
-# another hash. A test reset therefore fails the next run; a person restarts the series by hand
-# with new_series: true and a reason (docs/operations.md item 5). A scheduled run never starts a
-# series, so with no head yet it fails (decision 299).
+# Each run reads /healthz, downloads the ledger export, and reads /healthz again. Then
+# tools/chain_head.py decides the run, and only when the run passes does it append lines to
+# heads.jsonl on the chain-heads branch. It fails, and nothing is committed, in these cases:
+# - The two /healthz readings differ, because the deployment was reset during the download
+#   ("reset during download, run again"), or either reading has no integer reset_count.
+# - reset_count equals the last head's and tools/verify_ledger.py --anchor does not find the
+#   head's entry with the head's hash: the export does not verify, the chain is shorter than the
+#   last head, or the entry was changed. This is the tampering case, checked as before.
+# - reset_count is higher than the last head's, so the deployment was reset, but the export does
+#   not verify or its entry 1 is not newer than the last head's taken_at. A real reset reseeds
+#   entry 1 at the real time; an old chain with a raised counter is refused.
+# - reset_count is lower than the last head's.
+# When reset_count is higher and both checks pass, a restart line and then the new head are
+# appended, and a warning names the number of resets; compare it with the booked windows. A head
+# line without reset_count takes the reset_count of the nearest new-series or restart line above
+# it, or 0, and every new head line records reset_count. A scheduled run never starts a series,
+# so with no head yet it fails; a person starts one by hand with new_series: true and a reason
+# (docs/operations.md item 5; decision 299).
 #
 # The export is written to the runner's temporary directory only. It is never printed, uploaded
 # or committed. Only heads.jsonl is committed.
@@ -97,6 +109,15 @@ jobs:
             exit 1
           fi
           date -u +%Y-%m-%dT%H:%M:%SZ > "$RUNNER_TEMP/taken_at.txt"
+          # reset_count is read immediately before and immediately after the export (Rule 1).
+          before_code=$(curl -sS --connect-timeout 10 --max-time 60 \
+            -o "$RUNNER_TEMP/healthz_before.json" -w '%{http_code}' \
+            "${BASE_URL%/}/healthz")
+          echo "GET /healthz before the export: HTTP $before_code"
+          if [ "$before_code" != "200" ]; then
+            echo "::error::the first /healthz download failed (HTTP $before_code)"
+            exit 1
+          fi
           export_code=$(curl -sS --connect-timeout 10 --max-time 60 \
             -o "$RUNNER_TEMP/export.json" -w '%{http_code}' \
             -H "Authorization: Bearer $VIEWER_KEY" "${BASE_URL%/}/v1/ledger/export")
@@ -105,10 +126,14 @@ jobs:
             echo "::error::the export download failed (HTTP $export_code)"
             exit 1
           fi
-          healthz_code=$(curl -sS --connect-timeout 10 --max-time 60 \
-            -o "$RUNNER_TEMP/healthz.json" -w '%{http_code}' \
+          after_code=$(curl -sS --connect-timeout 10 --max-time 60 \
+            -o "$RUNNER_TEMP/healthz_after.json" -w '%{http_code}' \
             "${BASE_URL%/}/healthz")
-          echo "GET /healthz: HTTP $healthz_code"
+          echo "GET /healthz after the export: HTTP $after_code"
+          if [ "$after_code" != "200" ]; then
+            echo "::error::the second /healthz download failed (HTTP $after_code)"
+            exit 1
+          fi
 
       - name: Log reset_count and version
         run: |
@@ -117,85 +142,31 @@ jobs:
           python - <<'PY'
           import json, os
           try:
-              with open(os.path.join(os.environ["RUNNER_TEMP"], "healthz.json"), encoding="utf-8") as f:
+              with open(os.path.join(os.environ["RUNNER_TEMP"], "healthz_after.json"), encoding="utf-8") as f:
                   health = json.load(f)
           except (OSError, ValueError):
               health = {}
           print(f"reset_count={health.get('reset_count')} version={health.get('version')}")
           PY
 
-      - name: Verify the export against the last head
+      - name: Check the export and append the new head
         run: |
-          # The output holds counts and a seq only, never a hash or payload value.
-          status=0
+          # tools/chain_head.py checks the two /healthz readings, runs tools/verify_ledger.py,
+          # and appends to heads.jsonl only when the whole run passes (Part 1 Rules 1 to 6). Its
+          # output holds counts, seq numbers and reset counts, never a hash or payload value.
+          mode=()
           if [ "$NEW_SERIES" = "true" ]; then
-            # A new series has no head to compare with: the export must still verify.
-            python main/tools/verify_ledger.py "$RUNNER_TEMP/export.json" \
-              > "$RUNNER_TEMP/verify.txt" || status=$?
-          else
-            python main/tools/verify_ledger.py "$RUNNER_TEMP/export.json" --anchor heads/heads.jsonl \
-              > "$RUNNER_TEMP/verify.txt" || status=$?
+            mode=(--new-series --reason "$REASON" --actor "$ACTOR")
           fi
-          cat "$RUNNER_TEMP/verify.txt"
-          exit "$status"
-
-      - name: Append the new head
-        run: |
-          python - <<'PY'
-          import json, os
-          temp = os.environ["RUNNER_TEMP"]
-          with open(os.path.join(temp, "export.json"), "rb") as f:
-              entries = json.loads(f.read())
-          if not entries:
-              raise SystemExit("::error::the export has no entries, so there is no head to record")
-          last = max(entries, key=lambda entry: entry["seq"])
-          with open(os.path.join(temp, "verify.txt"), encoding="utf-8") as f:
-              verify = json.loads(f.readline())
-          try:
-              with open(os.path.join(temp, "healthz.json"), encoding="utf-8") as f:
-                  health = json.load(f)
-          except (OSError, ValueError):
-              health = {}
-          with open(os.path.join(temp, "taken_at.txt"), encoding="utf-8") as f:
-              taken_at = f.read().strip()
-          lines = []
-          if os.environ["NEW_SERIES"] == "true":
-              previous = None
-              try:
-                  with open("heads/heads.jsonl", encoding="utf-8") as f:
-                      for line in f:
-                          if line.strip():
-                              item = json.loads(line)
-                              if "seq" in item and "hash" in item and "new_series" not in item:
-                                  previous = item
-              except FileNotFoundError:
-                  pass
-              lines.append({
-                  "new_series": True,
-                  "reason": os.environ["REASON"],
-                  "reset_count": health.get("reset_count"),
-                  "previous_seq": previous["seq"] if previous else None,
-                  "previous_hash": previous["hash"] if previous else None,
-                  "actor": os.environ["ACTOR"],
-              })
-          lines.append({
-              "taken_at": taken_at,
-              "base_url": os.environ["BASE_URL"],
-              "app_version": health.get("version"),
-              "seq": last["seq"],
-              "hash": last["hash"],
-              "recorded_at": last["recorded_at"],
-              "verify": {
-                  "valid": verify["valid"],
-                  "entries_checked": verify["entries_checked"],
-                  "first_mismatch": verify["first_mismatch"],
-              },
-          })
-          with open("heads/heads.jsonl", "a", encoding="utf-8") as f:
-              for item in lines:
-                  f.write(json.dumps(item, separators=(",", ":")) + "\n")
-          print(f"appended {len(lines)} line(s); head seq={last['seq']}")
-          PY
+          python main/tools/chain_head.py \
+            --export "$RUNNER_TEMP/export.json" \
+            --healthz-before "$RUNNER_TEMP/healthz_before.json" \
+            --healthz-after "$RUNNER_TEMP/healthz_after.json" \
+            --heads heads/heads.jsonl \
+            --taken-at "$(cat "$RUNNER_TEMP/taken_at.txt")" \
+            --base-url "$BASE_URL" \
+            --run-id "$GITHUB_RUN_ID" \
+            "${mode[@]}"
 
       - name: Commit and push heads.jsonl
         working-directory: heads
@@ -215,4 +186,5 @@ jobs:
         if: always()
         run: |
           rm -f "$RUNNER_TEMP/export.json" "$RUNNER_TEMP/healthz.json" "$RUNNER_TEMP/verify.txt" \
-            "$RUNNER_TEMP/taken_at.txt"
+            "$RUNNER_TEMP/taken_at.txt" "$RUNNER_TEMP/healthz_before.json" \
+            "$RUNNER_TEMP/healthz_after.json"

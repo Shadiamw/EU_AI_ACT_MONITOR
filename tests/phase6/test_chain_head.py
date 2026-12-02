@@ -629,3 +629,72 @@ def test_no_case_prints_a_hash(case: Case) -> None:
     assert "anchor: MISMATCH seq=15" in outputs[2]
     for output in outputs:
         assert HEX_64.search(output) is None, output
+
+
+# The workflow, .github/workflows/chain-head.yml, read as text (Rule 1 and the tool's use).
+
+WORKFLOW = ROOT / ".github" / "workflows" / "chain-head.yml"
+
+
+def _workflow_step(name: str) -> str:
+    """The text of one workflow step, from its `- name:` line to the next step."""
+    text = WORKFLOW.read_text(encoding="utf-8")
+    match = re.search(
+        rf"^      - name: {re.escape(name)}\n(.*?)(?=^      - |\Z)",
+        text,
+        re.MULTILINE | re.DOTALL,
+    )
+    assert match, f"no step {name!r} in chain-head.yml"
+    return match.group(1)
+
+
+def test_the_viewer_key_is_read_only_in_the_download_step_and_never_echoed() -> None:
+    text = WORKFLOW.read_text(encoding="utf-8")
+    assert text.count("POD_VIEWER_KEY }}") == 1, text
+    download = _workflow_step("Download the export and /healthz")
+    env = download.split("        run: |", 1)[0]
+    assert "VIEWER_KEY: ${{ secrets.POD_VIEWER_KEY }}" in env, download
+    for line in text.splitlines():
+        if re.search(r"\b(echo|printf)\b", line):
+            assert "$VIEWER_KEY" not in line and "${VIEWER_KEY" not in line, line
+
+
+def test_the_download_step_reads_healthz_before_and_after_the_export() -> None:
+    download = _workflow_step("Download the export and /healthz")
+    before = download.find('"$RUNNER_TEMP/healthz_before.json"')
+    export = download.find('"$RUNNER_TEMP/export.json"')
+    after = download.find('"$RUNNER_TEMP/healthz_after.json"')
+    assert -1 < before < export < after, download
+    # Each of the three downloads is checked for HTTP 200 and fails the step otherwise.
+    assert download.count("curl ") == 3, download
+    assert download.count("-w '%{http_code}'") == 3, download
+    checks = re.findall(r'if \[ "\$\w+_code" != "200" \]; then\n\s+echo "::error::', download)
+    assert len(checks) == 3, download
+    assert download.count("exit 1") == 4, download  # the missing key, and the three downloads
+
+
+def test_one_step_runs_chain_head_py_and_no_inline_append_remains() -> None:
+    text = WORKFLOW.read_text(encoding="utf-8")
+    assert text.count("python main/tools/chain_head.py") == 1, text
+    assert "- name: Append the new head" not in text
+    assert '"heads/heads.jsonl", "a"' not in text
+    assert "--anchor heads/heads.jsonl" not in text  # chain_head.py runs the verifier now
+    step = _workflow_step("Check the export and append the new head")
+    for option in (
+        '--export "$RUNNER_TEMP/export.json"',
+        '--healthz-before "$RUNNER_TEMP/healthz_before.json"',
+        '--healthz-after "$RUNNER_TEMP/healthz_after.json"',
+        "--heads heads/heads.jsonl",
+        '--taken-at "$(cat "$RUNNER_TEMP/taken_at.txt")"',
+        '--base-url "$BASE_URL"',
+        '--run-id "$GITHUB_RUN_ID"',
+        '--new-series --reason "$REASON" --actor "$ACTOR"',
+    ):
+        assert option in step, option
+
+
+def test_the_cleanup_step_removes_both_healthz_readings() -> None:
+    cleanup = _workflow_step("Remove the downloaded files")
+    assert "if: always()" in cleanup
+    for name in ("export.json", "healthz_before.json", "healthz_after.json", "taken_at.txt"):
+        assert f'"$RUNNER_TEMP/{name}"' in cleanup, name
