@@ -2,11 +2,16 @@
 
 - GET /v1/events/{event_id}/report (REVIEWER only): the stored report, JSON or PDF. The first
   request after a disposition assembles it (D3); every later one serves the stored bytes
-  byte for byte and writes nothing (D19). Order of checks: 401, 403, 400 MALFORMED_QUERY,
-  404, 410, 409 NO_DISPOSITION, then 200.
+  byte for byte. Every successful read, in either format, is a view: it appends one
+  EVENT_VIEWED for the event and the caller through audit.record_view, after REPORT_ASSEMBLED
+  on the first read, in the same transaction (Phase 6 Part 1 Rule 7, which reverses Phase 5
+  D19; docs/phase6/part1_decisions.md). Order of checks: 401, 403, 400 MALFORMED_QUERY, 404,
+  410, 409 NO_DISPOSITION, then 200.
 - POST /v1/events/{event_id}/report/submission (REVIEWER only): records a manual submission.
 - GET /v1/events/{event_id}/reports (REVIEWER or VIEWER): the report rows, without content.
-- GET /v1/reports/{report_id} (REVIEWER only): the stored bytes of one version.
+  A listing is not a view and appends nothing.
+- GET /v1/reports/{report_id} (REVIEWER only): the stored bytes of one version. A successful
+  read appends one EVENT_VIEWED for the report's event and the caller (Rule 7).
 
 The first failing check decides the response, and nothing is written before it. A response
 that carries report bytes adds ETag and X-Report-Id, X-Report-Version and X-Report-Sha256
@@ -20,7 +25,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Request, Response
 from sqlalchemy.orm import Session
 
-from app import dispositions, observability, reports
+from app import audit, dispositions, observability, reports
 from app.auth import Principal, require
 from app.db import get_session
 from app.errors import ApiError, not_found
@@ -73,8 +78,11 @@ def get_report(
     fmt = _format(request)
     observability.note(request, event_id=event_id)
     stored = reports.assemble_or_get(session, principal, event_id)
+    # Rule 7 (REQ-14): the read is a view, appended after REPORT_ASSEMBLED when this request
+    # assembled the report, and committed with it.
+    audit.record_view(session, principal, event_id)
+    session.commit()
     if stored.assembled:
-        session.commit()
         report_logger.info(
             "report assembled: event_id=%s report_id=%s report_version=%d report_kind=%s actor=%s",
             event_id,
@@ -134,4 +142,6 @@ def get_report_by_id(
     if stored is None:
         raise not_found()
     observability.note(request, event_id=stored.event_id)
+    audit.record_view(session, principal, stored.event_id)  # Rule 7 (REQ-14)
+    session.commit()
     return _bytes_response(stored, fmt)
