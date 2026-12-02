@@ -4,7 +4,9 @@
   the disposition now in force assembles the report in the caller's transaction: it locks the
   event row, builds the report dict, renders the JSON and the PDF once, stores both byte strings
   (through personal_data.seal_bytes) with their plaintext SHA-256 hashes, and appends
-  REPORT_ASSEMBLED last. Every later call serves the stored bytes and writes nothing (D19). A
+  REPORT_ASSEMBLED last. Every later call serves the stored bytes and writes nothing here; the
+  route then appends EVENT_VIEWED for every successful read, after REPORT_ASSEMBLED on the
+  first (Phase 6 Part 1 Rule 7, which reverses Phase 5 D19; docs/phase6/part1_decisions.md). A
   revision adds a disposition row, so the next call assembles a new version bound to it; earlier
   versions stay stored and unchanged.
 - parse_submission(raw) and submit(...): POST .../report/submission (D6). One REPORT_SUBMITTED
@@ -152,7 +154,8 @@ def _for_disposition(session: Session, disposition_id: str) -> StoredReport | No
 
 def get_by_id(session: Session, report_id: str) -> StoredReport | None:
     """The stored bytes of one version, or None for an unknown id. Raises 410 for an erased
-    record. Never assembles and appends nothing."""
+    record. Never assembles and appends nothing itself; the route appends EVENT_VIEWED for a
+    successful read (Phase 6 Part 1 Rule 7)."""
     row = session.execute(
         text(f"SELECT {_REPORT_COLUMNS} FROM report WHERE report_id = :report_id"),
         {"report_id": report_id},
@@ -176,7 +179,7 @@ def assemble_or_get(session: Session, principal: Principal, event_id: str) -> St
         raise ApiError(409, "NO_DISPOSITION", NO_DISPOSITION_MESSAGE)
     stored = _for_disposition(session, rows[-1].disposition_id)
     if stored is not None:
-        return stored  # step 8: nothing written (D19)
+        return stored  # step 8: nothing written here; the route appends the view (Rule 7)
 
     # Step 9. The same lock the disposition transaction takes, so assembly and a revision
     # serialize; everything is read again under it.

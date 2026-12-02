@@ -173,15 +173,20 @@ def test_renderer_is_reproducible_in_invariant_mode(client: ApiClient, event: st
     assert first != report_render.render_pdf(report, "b" * 64)
 
 
-def test_reading_a_stored_report_appends_nothing(
+def test_reading_a_stored_report_appends_one_view_per_read(
     client: ApiClient, owner_engine: Engine, event: str
 ) -> None:
+    """Phase 6 Rule 7: every later read of the stored report appends one EVENT_VIEWED by the
+    reader, and nothing else; the stored report is not assembled again."""
     fetch(client, event)
     before = ledger_rows(owner_engine)
     for _ in range(3):
         assert fetch(client, event).status_code == 200
         assert fetch(client, event, "pdf").status_code == 200
-    assert ledger_rows(owner_engine) == before
+    after = ledger_rows(owner_engine)
+    assert after[: len(before)] == before
+    added = [(e["entry_type"], e["actor_id"], e["subject_id"]) for e in after[len(before) :]]
+    assert added == [("EVENT_VIEWED", "rev-1", event)] * 6
     assert len(table_rows(owner_engine, "report")) == 1
 
 
@@ -194,7 +199,9 @@ def test_the_report_has_one_ledger_entry_and_the_chain_verifies(
     fetch(client, event)
     types = [e["entry_type"] for e in ledger_rows(owner_engine) if e["subject_id"] == event]
     assert types.count("REPORT_ASSEMBLED") == 1
-    assert types[-1] == "REPORT_ASSEMBLED"
+    # Phase 6 Rule 7: each of the two reads also appends EVENT_VIEWED, the first one after
+    # REPORT_ASSEMBLED in the same transaction.
+    assert types[-3:] == ["REPORT_ASSEMBLED", "EVENT_VIEWED", "EVENT_VIEWED"]
     with Session(owner_engine) as session:
         assert verify_ledger(session)["valid"]
 

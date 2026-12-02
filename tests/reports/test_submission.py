@@ -171,11 +171,11 @@ def test_submission_hash_mismatch_is_409(
     client: ApiClient, owner_engine: Engine, ready: tuple[str, str, str]
 ) -> None:
     event_id, report_id, sha = ready
+    # The PDF hash is not the JSON hash.
+    pdf_sha = fetch(client, event_id, "pdf").headers["x-report-sha256"]
     before = ledger_rows(owner_engine)
     error(submit(client, event_id, report_id, "0" * 64), 409, "REPORT_HASH_MISMATCH")
     error(submit(client, event_id, report_id, sha.upper()), 409, "REPORT_HASH_MISMATCH")
-    # The PDF hash is not the JSON hash.
-    pdf_sha = fetch(client, event_id, "pdf").headers["x-report-sha256"]
     error(submit(client, event_id, report_id, pdf_sha), 409, "REPORT_HASH_MISMATCH")
     assert ledger_rows(owner_engine) == before
 
