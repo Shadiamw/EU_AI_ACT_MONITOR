@@ -376,3 +376,39 @@ docs/evidence/bookings.md.
 
 What Part 4 needs so far: the A8 row text, the renamed test
 test_reading_a_stored_report_appends_one_view_per_read, and README.md line 989, as in section 8.
+
+## 14. Milestone 4 correction, 2 December 2026: the redeploy command and item 4
+
+The milestone 4 text of docs/operations.md item 2 told people to redeploy by running the whole
+scripts/deploy-fly.sh. Section 5 of the Phase 6 specification does not allow that: after the
+merge into main the deployer redeploys with fly deploy -a eu-ai-act-monitor-api --ha=false
+--build-arg GIT_SHA= followed by the short main commit, and does not re-run the whole script,
+which also re-runs role setup and sets secrets. The cause was the instruction given to the agent
+for milestone 4, not the specification; the user said so on 2 December 2026.
+
+- Item 2. The paragraph "Deploying with a version", lines 76 to 90 at 57ca650, now lines 76 to
+  93, gives the direct command with GIT_SHA from git rev-parse HEAD cut to seven characters. The
+  application name is the default of APP in scripts/deploy-fly.sh line 16. The paragraph says the
+  command is run from a clean checkout of the merged main commit, that the person checks by hand
+  that git status --porcelain prints nothing, untracked files included, because the direct
+  command bypasses the script's check, and that /healthz must then report the same seven
+  characters as version, against which every manual check is recorded. The deployer is not
+  named; who deploys is unknown.
+- Item 2. A new paragraph, lines 95 to 102, says the whole script is for a first deploy only:
+  it also attaches the database, re-runs the role setup and sets the three Fly secrets, and the
+  effect of running it again on the live deployment is unknown. It keeps the facts that the
+  script passes the build argument and refuses a dirty tree when it is run (scripts/deploy-fly.sh
+  lines 8 to 13, 20 and 66), because a later first deploy needs them. The paragraphs on the
+  version at the last check and on the documents-only merge are unchanged.
+- Item 4. The sentence that sent people to the manual restart runbook, lines 198 to 201 at
+  57ca650 (lines 182 to 184 at 5045165, moved by the item 2 text of milestone 4), now lines 210
+  to 216, matches what is built: with an equal reset_count a failed anchor check means the export
+  no longer matches the last head, which is possible tampering and must be investigated; no
+  anchor run restarts the series by itself then (Rule 3); a raised reset_count restarts it
+  automatically (Rule 4), so a reset needs no manual restart; the manual new-series run only
+  starts a first series when heads.jsonl has no head line. Who investigates, and how long it
+  takes, is not stated, because it is unknown.
+- The item 4 correction is in pull request 10, not in milestone 5, so that it stays if milestone
+  5 is dropped. Section 13's note that item 4 was left stale no longer holds.
+- Every other mention of deploy-fly.sh or of redeploying in docs/operations.md was read and left
+  unchanged, because none tells a person to redeploy by running the whole script.

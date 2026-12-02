@@ -73,21 +73,33 @@ chain-head run of 1 December 2026 at 21:30 UTC (run 11, id 46749580769) logged
 live state of the deployment today, its version included, is unknown. Who deploys the service is
 unknown.
 
-**Deploying with a version.** Redeploy with `scripts/deploy-fly.sh`, run from a clean checkout of
-the merged main commit. The script takes the first seven characters of `git rev-parse HEAD` as
-`GIT_SHA` (line 13) and passes it as `--build-arg GIT_SHA="$GIT_SHA"` (line 66). The
-Dockerfile's `ARG GIT_SHA` becomes `ENV APP_VERSION` (Dockerfile lines 6 and 7), which
-`/healthz` and the dashboard report as `version` (decision 295). Before any Fly call (the first
-is `fly auth whoami` on line 20), the script stops with "the working tree has uncommitted
-changes; commit them before deploying" whenever `git status --porcelain` prints anything
-(lines 8 to 12), and that includes untracked files. So the deploy must be made from a clean
-checkout of the merged main commit, with no changed and no untracked files. After the deploy,
-`GET /healthz` must show as `version` the first seven characters of that commit; null or any
-other value means the image was not built by the script from that checkout. The script repeats
-its setup steps on every run: it attaches the database, runs `scripts/cloud-bootstrap-db.sql`
-(idempotent) and sets the three Fly secrets again. What setting the secrets again does to the
-running machines is unknown; it was not checked. Before a deploy that adds migrations, back up
-the database (item 7): an image at an older head cannot start on a newer database.
+**Deploying with a version.** After the merge into main, the redeploy uses the direct command,
+not the whole script (Phase 6 specification, section 5):
+
+```
+fly deploy -a eu-ai-act-monitor-api --ha=false --build-arg GIT_SHA="$(git rev-parse HEAD | cut -c1-7)"
+```
+
+`eu-ai-act-monitor-api` is the default of `APP` in `scripts/deploy-fly.sh` (line 16). Run the
+command from the root of a clean checkout of the merged main commit, so that the seven characters
+come from HEAD of that checkout. The direct command bypasses the script's own dirty-tree check, so
+before running it, check by hand that `git status --porcelain` prints nothing, untracked files
+included. The Dockerfile's `ARG GIT_SHA` becomes `ENV APP_VERSION` (Dockerfile lines 6 and 7),
+which `/healthz` and the dashboard report as `version` (decision 295). After the redeploy,
+`GET /healthz` must report those same seven characters as `version`, and every manual check is
+recorded against that version; whoever redeploys reads it there. Null or any other value means
+the image was not built from that checkout with the argument. Before a deploy that adds
+migrations, back up the database (item 7): an image at an older head cannot start on a newer
+database.
+
+**The whole script is for a first deploy only.** Besides deploying, `scripts/deploy-fly.sh`
+attaches the database, re-runs the role setup in `scripts/cloud-bootstrap-db.sql` and sets the
+three Fly secrets. The effect of running it again on the live deployment is unknown, so it is
+not part of the redeploy. When it is run for a later first deploy, it passes
+`--build-arg GIT_SHA="$GIT_SHA"` with the first seven characters of `git rev-parse HEAD` (lines
+13 and 66), and before any Fly call (the first is `fly auth whoami` on line 20) it stops with
+"the working tree has uncommitted changes; commit them before deploying" whenever
+`git status --porcelain` prints anything, untracked files included (lines 8 to 12).
 
 **After the documents-only merge.** Phase 6 plans a second merge into main that carries only the
 stage 2 results (Phase 6 specification, decision D5 and Part 3 Rule 15). After it, main is one
@@ -196,9 +208,13 @@ run with the previous run only, and A1 judges only the latest run (spec 6.1, 7.3
 run that found `head_check=REGRESSED`, the next run compares with that shorter head, finds `OK`,
 and A1 is gone, although the chain is still shorter than before and nothing was repaired. A
 reviewer can cause that next run at once with `POST /v1/ledger/verifications`. The external
-anchor does not forget: every later anchor run keeps failing with `anchor: MISMATCH` until the
-series is restarted by hand (item 5, restart runbook), which must only follow a booked test
-reset. So investigate from the log lines of the REGRESSED run, not from the current dashboard:
+anchor does not forget. While `reset_count` stays equal to the last head's, every later anchor
+run fails with `anchor: MISMATCH`, because the export no longer matches the last head; that is
+possible tampering and must be investigated, and no anchor run restarts the series by itself in
+that case (item 5, Rule 3). Only a raised `reset_count` restarts the series, automatically under
+item 5, Rule 4, so a reset needs no manual restart; the manual new-series run is only for
+starting a first series when `heads.jsonl` has no head line.
+So investigate from the log lines of the REGRESSED run, not from the current dashboard:
 the `LEDGER_INTEGRITY` line (run id, `head_check=REGRESSED`, `head_seq`) and the `alert: code=A1`
 line (run id, `head_check`). Runs are never deleted by the application, so `GET
 /v1/ledger/verifications?limit=n` still lists the REGRESSED run and the previous run's head.
