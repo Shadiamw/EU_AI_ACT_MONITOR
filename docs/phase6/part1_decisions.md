@@ -250,3 +250,165 @@ Two differences in how the local run was made, neither in the code under test:
   prints in CI includes documents: CI run 80 printed 236, and CI run 83, id 46792955043, on
   phase6-part1-anchor after this file was added, printed 237. Every Markdown file added later
   must pass ruff format --check.
+
+## 12. Milestone 3, 2 December 2026: Rules 1 to 6, the reset-aware chain head
+
+- tools/chain_head.py decides each chain-head run, and .github/workflows/chain-head.yml runs it
+  in one step in place of the old verify and append steps. tools/verify_ledger.py is unchanged;
+  the tool runs it as a subprocess with the same Python, from its own folder.
+- Rule 1, Part 1's choice for a bad /healthz reading: the download step fails on any HTTP code
+  other than 200 for the first /healthz, the export and the second /healthz. The tool then
+  fails, and appends nothing, when either reading is missing, cannot be read, is not JSON, is
+  not a JSON object, or has no integer reset_count. A string, a float or a boolean is not an
+  integer, and a negative number is refused as well. Two readings that differ fail with "reset
+  during download, run again".
+- Key order of the restart line: series_restart, old_reset_count, new_reset_count, taken_at,
+  run_id, previous_seq, previous_hash. It has no seq and no hash key, so the unchanged
+  tools/verify_ledger.py --anchor skips it and reads the head line after it. taken_at is the
+  taken_at of the run that writes it, and run_id is the workflow's run id.
+- Key order of the head line: taken_at, base_url, app_version, seq, hash, recorded_at, verify,
+  reset_count. The first seven keys are the ones the workflow wrote before, in the same order;
+  reset_count is added last. The new-series line keeps its order: new_series, reason,
+  reset_count, previous_seq, previous_hash, actor.
+- The head entry is chosen as before: the export's entry with the highest seq. app_version is
+  the version field of /healthz, now the second reading, which is taken at the same point as
+  the single reading before. verify holds valid, entries_checked and first_mismatch from the
+  first line of tools/verify_ledger.py's output, as before.
+- New-series mode keeps today's previous_seq and previous_hash: those of the last head line if
+  the heads file has one, otherwise null.
+- Dates are compared as parsed times, never as strings: taken_at has whole seconds and
+  recorded_at has milliseconds, both ending in Z. As strings, 10:00:00.500Z sorts before
+  10:00:00Z; a test checks that the tool treats it as half a second later.
+- The entry-1 guard compares the export's entry 1 recorded_at with the taken_at of the last head
+  line in the heads file. Entry 1 must be strictly later.
+- The first scheduled run after the merge into main, if the deployment is as run 11 saw it,
+  will restart the series for the 190 resets of 22 and 23 November 2026: line 2 of the real
+  heads file inherits reset_count 0 from line 1, and both readings are expected to be 190. That
+  restart will pass mechanically, but the 190 resets stay unexplained until the other team
+  answers spec open question 2. This file never presents them as explained.
+- The workflow can only be run after the merge into main, because the scheduled run and a
+  manual run both check out main for the tools. Before then it must not be dispatched.
+- Two small changes beyond the steps named in the instructions: the step "Log reset_count and
+  version" now reads healthz_after.json, because healthz.json is no longer downloaded; and the
+  cleanup step keeps healthz.json and verify.txt in its list, which is harmless, and adds the
+  two new files.
+
+## 13. Milestone 4, 2 December 2026: Rule 10, the operations note
+
+Decided by the user on 2 December 2026: in new-series mode, previous_seq and previous_hash come
+from the last head line if the heads file has one, and are null otherwise. This is the choice
+Part 1 made in milestone 3 (section 12), and it stands.
+
+Only docs/operations.md changed. Each passage, with its line numbers before and after, why it
+changed, and the source of each fact:
+
+- Item 2, the scripts/deploy-fly.sh bullet, lines 52 to 54, now 52 to 55. The sentence that the
+  script passes no build argument is removed, because Rule 9 added the argument. The bullet now
+  names the deploy line, scripts/deploy-fly.sh line 66, and says the check on lines 8 to 13 is
+  not in d9205f2, the commit the item was first read from.
+- Item 2, new paragraph "Version at the last check", lines 70 to 74. The version 767d657 and
+  reset_count 190 come from the log of chain-head run 11, id 46749580769, created on 1 December
+  2026 at 21:30 UTC (section 2). Nothing later was checked, so the live state today is written
+  as unknown, and so is the deployer (section 9). No deployer is named.
+- Item 2, "Deploying with a version", lines 69 to 80, now 76 to 90. The manual fly deploy block
+  with a placeholder commit is replaced by the redeploy procedure with scripts/deploy-fly.sh.
+  Sources: scripts/deploy-fly.sh lines 8 to 12 (the stop on any output of git status
+  --porcelain, untracked files included), line 13 (GIT_SHA from git rev-parse HEAD, seven
+  characters), line 20 (the first Fly call) and line 66 (the build argument); Dockerfile lines 6
+  and 7; decision 295 for /healthz and the dashboard. The clean-checkout statement follows from
+  lines 8 to 12: the deploy must be made from a clean checkout of the merged main commit. The
+  script repeats attach, the bootstrap SQL and fly secrets set on every run; what setting the
+  secrets again does to running machines was not checked and is written as unknown.
+- Item 2, new paragraph "After the documents-only merge", lines 92 to 97. Source: Phase 6
+  specification, decision D5 and Part 3 Rule 15, which allow a second merge into main that
+  changes no file the image copies; Dockerfile lines 11 to 17 for what the image copies. So
+  /healthz keeps showing the earlier commit while main is one commit ahead, and that is expected.
+- Item 5, "Anchoring", lines 200 to 208, now 217 to 255. The old text described the workflow
+  before Rules 1 to 6. The new text describes Rules 1 to 6 as built in tools/chain_head.py
+  (its docstring and _run) and .github/workflows/chain-head.yml, and gives the three kinds of
+  heads.jsonl line with their keys in order, as in section 12. The fact that line 2 of
+  heads.jsonl at 62c3991 has no reset_count is from section 3.
+- Item 5, the audit S-6 paragraph, lines 217 to 222, now 264 to 271. The sentence marking the
+  branch protection and dispatch rights as unverified is replaced by the ruleset facts: chain-head,
+  id 27863758, created on 22 November 2026 at 23:27 UTC, active on refs/heads/chain-heads, rules
+  deletion and non_fast_forward, no bypass actor (section 3). Who may dispatch the workflow is
+  unknown (section 9).
+- Item 5, lines 224 to 226, now 273 to 277. "None exists yet" is replaced: the variable, the
+  secret and the branch exist. Sources: run 11's log shows the export downloaded with HTTP 200,
+  and chain-heads is at 62c3991 from run 2, id 45083092748 (sections 2 and 3).
+- Item 5, new paragraph "A restart must be explained by a booked reset", lines 279 to 286. Sources:
+  app/api/test_routes.py lines 1 to 4, 69 and 73 for POST /v1/test/reset and its REVIEWER or
+  VIEWER keys; app/harness.py line 713 for the console's suite runner; migrations/versions/
+  0010_ledger_ops.py lines 116 to 118, which give the application role SELECT only on
+  platform_counter; Phase 6 specification Part 1 Rule 10 for the comparison with the bookings.
+- Item 5, new paragraph "The first restart", lines 288 to 293. Sources: section 3 for the last
+  head, section 9 for the time window of the 190 resets, and decision 5 of section 5: the restart
+  passes mechanically only and the resets stay unexplained.
+- Item 5, new paragraph "Scheduled runs start late", lines 295 to 298. Source: section 2, runs 3
+  to 11 created between 11:58 and 21:30 UTC.
+- Item 5, new checklist for the first scheduled run after the merge and the redeploy, lines 300
+  to 308. It states no outcome; none of those runs has happened.
+- Item 5, the restart runbook, lines 240 to 253, now 322 to 336. A reset no longer needs a
+  manual restart, so the runbook is kept only for a first series with no head line. The failure
+  text "no head line in heads file (a new series is started by hand)" is from tools/chain_head.py
+  _last_head. The new-series previous_seq and previous_hash follow the user's decision above.
+- Item 8, the Reset bullet, lines 307 and 308, now 390 and 391. It no longer asks for a manual
+  restart after every reset; it points to the automatic restart and the booking comparison.
+- Item 9, line 350, now lines 433 and 434. The limit is now that a raised reset_count restarts
+  the series and is trusted only if compared with the bookings. The report-read bullet of Rule 10
+  is not added; it belongs to milestone 5.
+- Item 10, lines 372 and 374, now 456 and 458. "Not created" is replaced for POD_VIEWER_KEY and
+  POD_BASE_URL: both exist, because run 11 downloaded the export.
+
+The bookings file is a dangling pointer for now. docs/operations.md points to
+docs/evidence/bookings.md, which does not exist on main or on this branch; Part 3 creates it
+(section 6, item 12). Until then no restart line can be compared with a booking.
+
+Left unchanged although now stale, because the milestone allows no other change: item 4, lines
+182 to 184 of docs/operations.md, still says the anchor keeps failing until the series is
+restarted by hand under the item 5 restart runbook. After a REGRESSED run with no reset that is
+still true, but the runbook it names now covers a first series only.
+
+What Part 3 needs so far: item 5 of docs/operations.md for row REQ-06 ANCHOR, including the
+booking comparison and the late scheduled runs, so that a stage 2 booked window allows for a
+scheduled run that starts 8 to 18 hours after 03:17 UTC. Part 3 also creates
+docs/evidence/bookings.md.
+
+What Part 4 needs so far: the A8 row text, the renamed test
+test_reading_a_stored_report_appends_one_view_per_read, and README.md line 989, as in section 8.
+
+## 14. Milestone 4 correction, 2 December 2026: the redeploy command and item 4
+
+The milestone 4 text of docs/operations.md item 2 told people to redeploy by running the whole
+scripts/deploy-fly.sh. Section 5 of the Phase 6 specification does not allow that: after the
+merge into main the deployer redeploys with fly deploy -a eu-ai-act-monitor-api --ha=false
+--build-arg GIT_SHA= followed by the short main commit, and does not re-run the whole script,
+which also re-runs role setup and sets secrets. The cause was the instruction given to the agent
+for milestone 4, not the specification; the user said so on 2 December 2026.
+
+- Item 2. The paragraph "Deploying with a version", lines 76 to 90 at 57ca650, now lines 76 to
+  93, gives the direct command with GIT_SHA from git rev-parse HEAD cut to seven characters. The
+  application name is the default of APP in scripts/deploy-fly.sh line 16. The paragraph says the
+  command is run from a clean checkout of the merged main commit, that the person checks by hand
+  that git status --porcelain prints nothing, untracked files included, because the direct
+  command bypasses the script's check, and that /healthz must then report the same seven
+  characters as version, against which every manual check is recorded. The deployer is not
+  named; who deploys is unknown.
+- Item 2. A new paragraph, lines 95 to 102, says the whole script is for a first deploy only:
+  it also attaches the database, re-runs the role setup and sets the three Fly secrets, and the
+  effect of running it again on the live deployment is unknown. It keeps the facts that the
+  script passes the build argument and refuses a dirty tree when it is run (scripts/deploy-fly.sh
+  lines 8 to 13, 20 and 66), because a later first deploy needs them. The paragraphs on the
+  version at the last check and on the documents-only merge are unchanged.
+- Item 4. The sentence that sent people to the manual restart runbook, lines 198 to 201 at
+  57ca650 (lines 182 to 184 at 5045165, moved by the item 2 text of milestone 4), now lines 210
+  to 216, matches what is built: with an equal reset_count a failed anchor check means the export
+  no longer matches the last head, which is possible tampering and must be investigated; no
+  anchor run restarts the series by itself then (Rule 3); a raised reset_count restarts it
+  automatically (Rule 4), so a reset needs no manual restart; the manual new-series run only
+  starts a first series when heads.jsonl has no head line. Who investigates, and how long it
+  takes, is not stated, because it is unknown.
+- The item 4 correction is in pull request 10, not in milestone 5, so that it stays if milestone
+  5 is dropped. Section 13's note that item 4 was left stale no longer holds.
+- Every other mention of deploy-fly.sh or of redeploying in docs/operations.md was read and left
+  unchanged, because none tells a person to redeploy by running the whole script.
