@@ -49,9 +49,10 @@ made from it is **UNVERIFIED**.
   they do not exist; attaches the database; opens `fly proxy 15432:5432`; runs
   `scripts/cloud-bootstrap-db.sql` through `fly postgres connect`; sets the Fly secrets
   `DATABASE_URL`, `DATABASE_ADMIN_URL` (both to `<pg-app>.internal:5432/monitor_test`) and
-  `SUITE_BASE_URL`; then runs `fly deploy -a "$APP" --ha=false` and prints the API URL.
-  **It passes no build argument**, so an image deployed with it has no `APP_VERSION` and
-  `/healthz` shows `"version": null`.
+  `SUITE_BASE_URL`; then runs `fly deploy -a "$APP" --ha=false --build-arg GIT_SHA="$GIT_SHA"`
+  (line 66) and prints the API URL. The build argument and the clean-checkout check on lines 8
+  to 13 were added by Phase 6 Part 1 Rule 9, so they are not in `d9205f2`; see "Deploying with a
+  version" below.
 - `scripts/cloud-bootstrap-db.sql`: idempotent; creates the login roles `monitor_owner` and
   `monitor_app` if missing, the database `monitor_test` owned by `monitor_owner`, makes
   `monitor_owner` the owner of schema `public`, revokes `CREATE` on it from `PUBLIC`, and grants
@@ -66,18 +67,34 @@ made from it is **UNVERIFIED**.
   **UNVERIFIED**; the Postgres machine is in another app and stays stopped, so the download
   fails either way.
 
-**Deploying with a version.** After the one-time setup of `deploy-fly.sh`, deploy from the repository root with the
-main commit being deployed written out (not `git rev-parse HEAD` of a merge branch):
+**Version at the last check.** The last version seen running was `767d657`. The nightly
+chain-head run of 1 December 2026 at 21:30 UTC (run 11, id 46749580769) logged
+`reset_count=190 version=767d657` from `/healthz`. Nothing was checked after that run, so the
+live state of the deployment today, its version included, is unknown. Who deploys the service is
+unknown.
 
-```
-fly deploy -a eu-ai-act-monitor-api --ha=false --build-arg GIT_SHA=<commit>
-```
+**Deploying with a version.** Redeploy with `scripts/deploy-fly.sh`, run from a clean checkout of
+the merged main commit. The script takes the first seven characters of `git rev-parse HEAD` as
+`GIT_SHA` (line 13) and passes it as `--build-arg GIT_SHA="$GIT_SHA"` (line 66). The
+Dockerfile's `ARG GIT_SHA` becomes `ENV APP_VERSION` (Dockerfile lines 6 and 7), which
+`/healthz` and the dashboard report as `version` (decision 295). Before any Fly call (the first
+is `fly auth whoami` on line 20), the script stops with "the working tree has uncommitted
+changes; commit them before deploying" whenever `git status --porcelain` prints anything
+(lines 8 to 12), and that includes untracked files. So the deploy must be made from a clean
+checkout of the merged main commit, with no changed and no untracked files. After the deploy,
+`GET /healthz` must show as `version` the first seven characters of that commit; null or any
+other value means the image was not built by the script from that checkout. The script repeats
+its setup steps on every run: it attaches the database, runs `scripts/cloud-bootstrap-db.sql`
+(idempotent) and sets the three Fly secrets again. What setting the secrets again does to the
+running machines is unknown; it was not checked. Before a deploy that adds migrations, back up
+the database (item 7): an image at an older head cannot start on a newer database.
 
-The Dockerfile's `ARG GIT_SHA` becomes `ENV APP_VERSION`, which `/healthz` and the dashboard
-report as `version` (decision 295). After the deploy, `GET /healthz` must show
-`"version": "<commit>"`; if it shows null, the image was built without the argument. Before a
-deploy that adds migrations, back up the database (item 7): an image at an older head cannot
-start on a newer database.
+**After the documents-only merge.** Phase 6 plans a second merge into main that carries only the
+stage 2 results (Phase 6 specification, decision D5 and Part 3 Rule 15). After it, main is one
+commit ahead while `/healthz` still shows the earlier commit. That is expected and needs no
+redeploy: the image copies only `pyproject.toml`, `alembic.ini`, `app`, `migrations`, `tools`,
+`tests`, `scripts` and `pod_spec.txt` (Dockerfile lines 11 to 17), and that merge may change none
+of them.
 
 **Health-check path.** Fly checks `GET /livez`, which answers 200 while the process serves HTTP
 and touches no database. `GET /healthz` is 503 when the database is unreachable or the sweeper
@@ -198,14 +215,44 @@ bytes. Results go to `ledger_verification_run`, never into the ledger. To run on
 `GET /v1/ledger/verifications?limit=n` (REVIEWER or VIEWER, default 10, maximum 100).
 
 **Anchoring.** `.github/workflows/chain-head.yml` runs daily at 03:17 UTC (`17 3 * * *`, after the
-nightly hour) and by hand (`workflow_dispatch`). It downloads `GET /v1/ledger/export` and
-`/healthz` from `vars.POD_BASE_URL` with `secrets.POD_VIEWER_KEY`, logs `reset_count` and
-`version`, runs `python tools/verify_ledger.py export.json --anchor heads.jsonl` against
-`heads.jsonl` on the `chain-heads` branch, appends one line `{taken_at, base_url, app_version,
-seq, hash, recorded_at, verify}` and pushes it without force. It fails, and commits nothing, if
-the export does not verify, the chain is shorter than the last head, or the head's entry is
-missing or has another hash. A scheduled run with no head yet fails (decision 299). The export is
-never printed, uploaded or committed.
+nightly hour) and by hand (`workflow_dispatch`). From `vars.POD_BASE_URL` it downloads
+`/healthz`, then `GET /v1/ledger/export` with `secrets.POD_VIEWER_KEY`, then `/healthz` again,
+and logs `reset_count` and `version`. Then `tools/chain_head.py` decides the run against
+`heads.jsonl` on the `chain-heads` branch (Phase 6 Part 1 Rules 1 to 6), and only a run that
+passes appends lines and pushes them without force. A run that fails commits nothing.
+
+- Rule 1: both `/healthz` readings must have an integer `reset_count`, and the two must be equal.
+  Two different readings fail with "reset during download, run again".
+- Rule 2: the last head is the last line with `seq` and `hash` and no `new_series` key. A head
+  line without `reset_count` takes the `reset_count` of the nearest new-series line, or the
+  `new_reset_count` of the nearest restart line, above it, or 0.
+- Rule 3: when `reset_count` equals the last head's, `tools/verify_ledger.py --anchor` checks the
+  export against the last head, as before: the run fails if the export does not verify, the
+  chain is shorter than the last head, or the head's entry is missing or has another hash. On a
+  pass one head line is appended.
+- Rule 4: when `reset_count` is higher, the deployment was reset. The export must verify without
+  `--anchor`, and its entry 1 must be recorded later than the last head's `taken_at`, because a
+  real reset reseeds entry 1 at the real time; otherwise the run fails with "series restart
+  refused: entry 1 is not newer than the last head". On a pass a restart line and then a head
+  line are appended, and the run shows the warning "the anchor series restarts after N resets of
+  the deployment (reset_count A to B); compare with the booked windows".
+- Rule 5: when `reset_count` is lower, the run fails with "reset_count went backwards".
+- Rule 6: a scheduled run never starts a series, so with no head line it fails (decision 299).
+  Only a run by hand with `new_series: true` and a non-empty `reason` starts one (restart runbook
+  below).
+
+`heads.jsonl` holds three kinds of line, with their keys in this order:
+
+| Line | Keys |
+| --- | --- |
+| Head | `taken_at`, `base_url`, `app_version`, `seq`, `hash`, `recorded_at`, `verify`, `reset_count` |
+| Restart (Rule 4) | `series_restart`, `old_reset_count`, `new_reset_count`, `taken_at`, `run_id`, `previous_seq`, `previous_hash` |
+| New series (Rule 6) | `new_series`, `reason`, `reset_count`, `previous_seq`, `previous_hash`, `actor` |
+
+The one head line written before Phase 6, line 2 of `heads.jsonl` at `62c3991`, has no
+`reset_count`, so under Rule 2 it takes 0 from the new-series line above it. A restart line
+has no `seq` and no `hash`, so `tools/verify_ledger.py --anchor` skips it and reads the head line
+after it. The export is never printed, uploaded or committed.
 
 The workflow also fails before any download when `POD_BASE_URL` does not start with `https://`
 (plain `http://` is accepted only for `localhost` or `127.0.0.1`, for runs by hand against a
@@ -218,12 +265,47 @@ Each download gives up after 60 seconds (10 to connect), and the whole job after
 force-push `chain-heads` can rewrite or remove heads, and anyone who can dispatch the workflow
 with `new_series: true` can start a new series after a real truncation. So `chain-heads` must be
 protected against force-push and deletion, so that every `new_series` line stays in its
-history, and only trusted maintainers may run the workflow by hand. UNVERIFIED: the branch
-protection and who can dispatch workflows on this repository were not checked.
+history, and only trusted maintainers may run the workflow by hand. The repository ruleset
+`chain-head` (id 27863758, created on 22 November 2026 at 23:27 UTC, active on
+`refs/heads/chain-heads`, no bypass actor) blocks deletion and force-push of `chain-heads` with
+its rules `deletion` and `non_fast_forward`. Who may dispatch the workflow by hand is unknown.
 
-The workflow runs only once it is on main, with the repository variable `POD_BASE_URL`, the
-secret `POD_VIEWER_KEY` and the branch `chain-heads` in place; each of these needs the team's
-approval and none exists yet (decisions 311, 312).
+The repository variable `POD_BASE_URL`, the secret `POD_VIEWER_KEY` and the branch `chain-heads`
+all exist (decisions 311, 312). The run of 1 December 2026 at 21:30 UTC (run 11, id 46749580769)
+downloaded the export with HTTP 200, and `chain-heads` is at `62c3991`, the new-series run of 22
+November 2026 (run 2, id 45083092748). The workflow runs from main, so the Phase 6 version above
+runs only once it is merged into main.
+
+**A restart must be explained by a booked reset.** Rule 4 accepts a restart on a raised
+`reset_count` alone. That counter is raised only by `POST /v1/test/reset`, which any holder of the
+published test keys may call (REVIEWER or VIEWER; the console's suite runner calls it too), or by
+the database owner role, since the application role may only read `platform_counter` (migration
+0010, lines 116 to 118). So every restart line must be compared with the booked windows in
+`docs/evidence/bookings.md`; that file does not exist yet and is created by Phase 6 Part 3. A
+restart with no booked window that covers it is treated as possible tampering (item 4, tamper
+response).
+
+**The first restart.** The last head has seq 3 and, under Rule 2, `reset_count` 0, and run 11
+read `reset_count` 190. So the first scheduled run after the merge, if the deployment is still as
+run 11 saw it, will append a restart line from 0 to 190 and a new head. It covers the 190 resets
+made between 22 November 2026 at 23:24 UTC and 23 November 2026 at 13:10 UTC. That restart passes
+mechanically only: who made those resets is unknown, no booked window covers them, and they must
+not be reported as explained.
+
+**Scheduled runs start late.** Runs 3 to 11 of the schedule were created between 11:58 and 21:30
+UTC, 8 to 18 hours after the 03:17 UTC cron time. So a scheduled run can fall inside a booked
+window, and a reset during its download fails it with "reset during download, run again". Run it
+again by hand after the window; that run is an ordinary anchor run, without `new_series`.
+
+**After the first scheduled run following the merge and the redeploy,** check:
+
+- the run is green;
+- exactly one restart line and then one head line were added to `heads.jsonl`;
+- the restart was compared with the booked windows in `docs/evidence/bookings.md`;
+- the next run takes the equal case of Rule 3 and adds one head line only;
+- `/healthz` shows the expected commit as `version` (item 2).
+
+None of these runs has happened yet.
 
 **What is detected:** a changed entry anywhere (hash chain); a shorter chain or a changed entry at
 or below the previous run's head (head check); truncation below, or a rewrite at or below, the
@@ -237,20 +319,21 @@ truncated or forged until the next anchor run, and were never anchored; `event.d
 `received_at`, `retain_until`, `evidence_bundle`, `evidence_sha256`, `harm_field.evidence` and
 `confirmed_at`, and `metric_sample` rows, which no ledger payload carries (Q-7).
 
-**Restarting the anchor series after a test reset** (spec 6.2). A `POST /v1/test/reset` empties
-the ledger, so the next scheduled run fails with `anchor: MISMATCH seq=<s>`, as it must.
+**Starting a first series by hand** (spec 6.2; Phase 6 Part 1 Rule 6). A test reset no longer
+needs a manual restart: the next run restarts the series itself under Rule 4, and the restart is
+then compared with the bookings as above. A run by hand with `new_series: true` is only for a
+first series, when `heads.jsonl` has no head line and every anchor run fails with "no head line
+in heads file (a new series is started by hand)". `chain-heads` has had a head line since 22
+November 2026 (line 2 at `62c3991`), so this runbook is not needed while that file stays.
 
-- (a) Confirm from the failed run's log that `reset_count` rose since the last committed head
-  (compare with the last passing run's log line `reset_count=…`), and that a reset was booked
-  (item 8). If it did not rise, treat the failure as tampering (item 4) and do not restart.
+- (a) Confirm from the failed run's log that it failed because `heads.jsonl` has no head line.
+  If it failed for any other reason, do not start a series.
 - (b) In GitHub Actions, run `chain-head.yml` by hand (`workflow_dispatch`) with
-  `new_series: true` and a `reason` naming the reset and who made it. That run verifies the
-  export without `--anchor` and appends two lines: `{new_series, reason, reset_count,
-  previous_seq, previous_hash, actor}` and the new head.
-- (c) Check that `heads.jsonl` on `chain-heads` gained the `new_series` line followed by a new
-  head, and that the next scheduled run passes (`anchor: OK seq=<s>`).
-
-The first head of all is written the same way, by a `new_series` run.
+  `new_series: true` and a `reason`. That run verifies the export without `--anchor` and appends
+  a new-series line and a head line. `previous_seq` and `previous_hash` are those of the last
+  head line if the heads file has one, and null otherwise.
+- (c) Check that `heads.jsonl` on `chain-heads` gained the new-series line followed by a head
+  line, and that the next scheduled run passes and adds one head line.
 
 ## 6. Retention and erasure
 
@@ -304,8 +387,8 @@ tests against it (LIM-03).
   suites at the same time as another team. `fly.toml` keeps the API always on for the staff
   project-tester window (Wed to Thu); do not stop machines then.
 - **Reset** (`POST /v1/test/reset`, REVIEWER or VIEWER) empties the data tables, reseeds, sets the
-  clock offset to 0 and adds 1 to `reset_count`. It breaks the anchor series: follow item 5's
-  restart (a) to (c) after every reset on the deployed service.
+  clock offset to 0 and adds 1 to `reset_count`. The next anchor run restarts the series by
+  itself (item 5, Rule 4), and that restart is trusted only if a booked window covers the reset.
 - **Clock** (`POST /v1/test/clock/advance`) moves the application clock for everyone. Advance
   only what the test needs (LIM-12: not into year 9999), and reset afterwards.
 - **Keys** are public test keys: never put real personal data or secrets into the service or a
@@ -347,7 +430,8 @@ Phase 5:
 - Erasure gives erasure, not confidentiality (D7): the data keys are stored unwrapped.
 - Entries after the last anchor are not anchored (item 5), and the columns listed there are not
   covered by any check.
-- A legitimate test reset fails the next anchor run until a person restarts the series (item 5).
+- A raised `reset_count` restarts the anchor series, and the restart is trusted only if it is
+  compared with the booked windows (item 5).
 - A manual verification that waits longer than `LOCK_TIMEOUT` (5 s on Fly and in compose) for
   another run's verification lock returns 500 `INTERNAL_ERROR`, not a busy answer (audit F-3).
   The nightly step fails the same way, is logged by type name only (`nightly verification
@@ -369,9 +453,9 @@ Names only, never values.
 | `DATABASE_ADMIN_URL` | Fly secret (set by `deploy-fly.sh`) | Owner role: migrations and reset. |
 | `INGEST_KEY_SYS_42`, `REVIEWER_KEY`, `VIEWER_KEY` | `fly.toml` `[env]` on main | Published test keys (LIM-03), not secrets. |
 | `REVIEWER_2_KEY` | Fly secret, when Part 1 is deployed | Needs the team's approval (spec 11.6). |
-| `POD_VIEWER_KEY` | GitHub Actions secret | Read by `chain-head.yml` only, through the download step's `env`. Needs the team's approval; not created. |
+| `POD_VIEWER_KEY` | GitHub Actions secret | Read by `chain-head.yml` only, through the download step's `env`. Exists: the run of 1 December 2026 (id 46749580769) downloaded the export with it. |
 | `GITHUB_TOKEN` (`github.token`) | Created by GitHub for each run | `chain-head.yml` gives it to the commit-and-push step's `env` only (`contents: write`); the checkouts do not keep it. |
-| `POD_BASE_URL` | GitHub Actions repository variable (not a secret) | The deployed base URL for `chain-head.yml` (decision 311). Not created. |
+| `POD_BASE_URL` | GitHub Actions repository variable (not a secret) | The deployed base URL for `chain-head.yml` (decision 311). Exists: the run of 1 December 2026 (id 46749580769) downloaded from it. |
 
 `scripts/cloud-bootstrap-db.sql` and `deploy-fly.sh` hold the database role passwords used for
 the test deployment; they are not repeated here.
