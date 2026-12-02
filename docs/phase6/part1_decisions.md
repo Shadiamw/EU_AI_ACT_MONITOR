@@ -225,3 +225,28 @@ Two differences in how the local run was made, neither in the code under test:
   compose image names. The stack was then started with docker compose up -d --no-build --wait.
   The Dockerfile in the repository was not changed. docker-compose.yml passes no GIT_SHA
   build argument, so the local /healthz showed version null.
+
+## 11. Milestone 1, 1 December 2026: Rule 8, CI for phase6-integration
+
+- Rule 8 is built. In .github/workflows/ci.yml each of the six step conditions now also holds
+  github.ref_name == 'phase6-integration', directly after the phase5-integration term, and
+  github.base_ref == 'phase6-integration', directly after the github.base_ref == 'main'
+  clause. The comment that names the integration branches now also names phase6-integration
+  and pull requests into it. It needed one more line, so the conditions moved down by one: they
+  are now on lines 50, 53, 75, 101, 108 and 117, and the comment runs from line 44 to line 48.
+  CONDITION_95 in tests/test_stack_config.py matches the new text.
+- Decision 9 is a deliberate deviation from spec Rule 8. Rule 8 names only the branch, that is
+  github.ref_name == 'phase6-integration'. On a pull_request event github.ref_name is the merge
+  ref, so that term alone would run the flagged suite, the acceptance gate, the HTTP runner, the
+  Model 5 runner and both demos only after a merge into phase6-integration, never on the pull
+  requests of Parts 1 to 4. The added github.base_ref == 'phase6-integration' clause handles
+  pull requests into phase6-integration the same way github.base_ref == 'main' already handles
+  pull requests into main, so every part's pull request is proved in CI before it merges.
+- The milestone 0 image was built locally from a copy of the Dockerfile kept outside the
+  repository, with the proxy certificate added for pip, as section 10 says. The local stack
+  results are supporting evidence only. CI remains the authority for the image, because CI
+  builds it from the Dockerfile in the repository.
+- ruff 0.17.1 checks Markdown files as well as Python files. So the file count that ruff format
+  prints in CI includes documents: CI run 80 printed 236, and CI run 83, id 46792955043, on
+  phase6-part1-anchor after this file was added, printed 237. Every Markdown file added later
+  must pass ruff format --check.
