@@ -25,6 +25,7 @@ from tests.api.conftest import INTERNAL, MALFORMED, ApiClient
 from tests.db_helpers import HARM_FIELDS, bearer
 from tests.part1.conftest import T0, entry_types, get, metric, post, post_raw, rows
 from tests.worker.conftest import FakeClock, Receiver, app_sessions_in_transaction
+from tools import emit_metrics
 
 PREFILLED = {
     "status": "PREFILLED_PENDING_CONFIRMATION",
@@ -336,17 +337,36 @@ def test_concurrent_breaches_create_one_event(client: ApiClient, owner_engine: E
 
 
 def test_ac01_cadence_twelve_samples_no_gap(
-    client: ApiClient, app_engine: Engine, owner_engine: Engine, fake_clock: FakeClock
+    client: ApiClient,
+    app_engine: Engine,
+    owner_engine: Engine,
+    fake_clock: FakeClock,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    for i in range(12):
-        if i:
-            fake_clock.advance(300)
-            assert gaps.sweep(app_engine) == []
-        response = post(client, value=0.10, timestamp=at(5 * i))
-        assert response.status_code == 201, i
-    fake_clock.advance(300)
-    assert gaps.sweep(app_engine) == []
-    assert count(owner_engine, "metric_sample") == 12
+    """The emitter sends one simulated hour of samples; the server's receive times are read."""
+    monkeypatch.setenv("INGEST_KEY", bearer("sys-42")["Authorization"].removeprefix("Bearer "))
+
+    def sleep(seconds: float) -> None:
+        fake_clock.advance(seconds)
+        assert gaps.sweep(app_engine) == []
+
+    sample = {
+        "system_id": "sys-42",
+        "metric_name": "accuracy_drift",
+        "metric_type": "drift",
+        "value": Decimal("0.10"),
+    }
+    sent = emit_metrics.emit(client, [sample] * 12, sleep=sleep, now=fake_clock.now)
+    assert [s.status for s in sent] == [201] * 12
+
+    received = [
+        r["received_at"]
+        for r in rows(owner_engine, "SELECT received_at FROM metric_sample ORDER BY received_at")
+    ]
+    assert len(received) == 12
+    for earlier, later in zip(received, received[1:], strict=False):
+        assert abs(later - earlier - timedelta(seconds=300)) <= timedelta(seconds=10)
+    sleep(300)  # the last interval of the hour
     assert get(client, "/v1/events?type=monitoring_gap").json() == []
 
 
