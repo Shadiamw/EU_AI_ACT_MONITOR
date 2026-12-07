@@ -22,7 +22,7 @@ the deployment is `tools/evidence_run.py`, and it runs only in Part 3 stage 2.
 | --- | --- | --- | --- |
 | M1 | Part 3 agent | AC-02 real delivery on the deployed service, with a public receiver. | A gap `flag_notification` arrives within 15 min of the 3rd missed interval; withholding 2 intervals sends nothing. |
 | M2 | Part 3 agent | AC-09 screen review. Open the console Event review panel. Then the Phase 5 panels: in **Report and submission**, get the report (JSON), download the PDF, list the versions and record a submission; in **Ledger operations and health**, load the dashboard, list the verification runs and run one now, then leave the panel on screen for a minute, scroll it off screen, and switch to another tab. | Exactly four options with the REQ-08b labels and day counts; NOT_SERIOUS without a rationale is refused on screen; with one, the event closes with no deadline. Report and submission: the summary shows the report, the PDF downloads, the versions are listed, and the submission shows its kind, id and reviewer. Ledger operations and health: dashboard, verification history and the manual run each show their result; while the panel is on screen and the tab visible the dashboard refreshes every 30 s, and the requests stop when the panel is scrolled away or the tab is hidden, and after a failed call. |
-| M3 | Part 3 agent | AC-13 usability review of a downloaded PDF and JSON against the Commission template v1.0.0. Performed only after Q-5 is answered and the ARTICLES row is recorded (D6). | Pass or fail recorded for each of U1 to U8; a one-paragraph judgement on whether the provider could file an "Initial" report from it. |
+| M3 | Part 3 agent | AC-13 usability review of a downloaded PDF and JSON against the Commission template v1.0.0. Performed after the ARTICLES row is recorded, on the stated assumption that the deadline for a report keeps counting from the reviewer's first disposition, the assignment, with the detection time and the determination time shown side by side, while Q-5 is still unanswered by the other team. | Pass or fail recorded for each of U1 to U8; a one-paragraph judgement on whether the provider could file an "Initial" report from it. |
 | M4 | Part 3 agent | AC-07 confirmation record review on the deployed console. | Each of the four harm fields shows status, confirmer and time, and matches what the reviewer did. |
 | M5 | Part 3 agent | AC-18 chain integrity after erasure, with two exports and `tools/check_erasure_chain.py`. | Personal-data fields become unreadable; the record's position and hash in the tamper-evident chain remain unchanged and still verify. |
 | M6 | The other team | AC-16 trace review on the deployed service. | One event id per path, consistent across every stage; the path-S report downloaded and reviewed; path N shows no deadline, no reminder, and a refused submission. |
@@ -116,7 +116,11 @@ Fail: otherwise, with the reason. Person: `AI agent`.
 
 ## M3 — AC-13 usability review (Part 3 agent)
 
-Do not start M3 until Q-5 is answered and the ARTICLES row is recorded (D6).
+Perform M3 after the ARTICLES row is recorded. Do not wait for an answer to Q-5. M3 is
+performed on this stated assumption: the deadline for a report keeps counting from the
+reviewer's first disposition, the assignment, with the detection time and the
+determination time shown side by side, and Q-5 is still unanswered by the other team. If
+the other team later answers Q-5 differently, M3 is redone.
 
 AC-13 Expected: "Contains event data, all 4 Art. 3(49) fields, reviewer determination,
 and detection timestamp, determination timestamp, and report-assembly completion
@@ -161,10 +165,15 @@ and its 4.2 b text is the NOT_SERIOUS rationale.
 
 Steps:
 
-1. Download the path-S JSON and PDF from the console or with the reviewer key.
-2. Download the path-N closure JSON and PDF.
-3. Record pass or fail for U1 to U8 in `m3-u1-u8.md`.
-4. Write one paragraph on whether the provider could file an Initial report from it.
+1. Write this assumption as the first line of `m3-u1-u8.md`: "Assumption: the deadline
+   for a report keeps counting from the reviewer's first disposition, the assignment,
+   with the detection time and the determination time shown side by side; Q-5 is still
+   unanswered by the other team, and M3 is redone if the other team later answers
+   differently."
+2. Download the path-S JSON and PDF from the console or with the reviewer key.
+3. Download the path-N closure JSON and PDF.
+4. Record pass or fail for U1 to U8 in `m3-u1-u8.md`, below the assumption.
+5. Write one paragraph on whether the provider could file an Initial report from it.
 
 Evidence folder: `docs/evidence/<date>-<version>/m3/`.
 

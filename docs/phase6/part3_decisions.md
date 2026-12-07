@@ -45,6 +45,22 @@ unknown. Stage 2 has not started.
 | P3-10 | `docs/traceability.md` is not written in stage 1. Part 3 rebuilds it in stage 2, in the same commit as each recorded result. | Part 3 files owned, stage 2 only. |
 | P3-11 | `test_results_table_rows_are_empty_or_fully_recorded` replaces `test_results_table_cells_are_empty_in_stage_1`. A row passes when it is empty or fully recorded: Person is `AI agent` or a name, Date is year-month-day with hyphens, the version is seven lowercase hexadecimal characters, the Evidence file is a path from the repository root to a file that exists, and Result is pass or fail. It also checks the twelve row names. | The old test would fail as soon as stage 2 records a result, and Part 3 Rule 15 and D5 allow no test change then. The version is a commit, so it is hexadecimal. The old test did not check the row names; the new one does. |
 
+## Decisions of 7 December 2026
+
+### M3 no longer waits for Q-5 (decision 3)
+
+On 7 December 2026 the team overturned decision D6 of the Final Cycle Implementation
+Spec, which kept M3 waiting for the other team's answer to Q-5, and with it the sixth step
+of Part 3 Rule 12. The reason: the other team has not replied since 22 November 2026.
+
+M3 is now performed after the ARTICLES row is recorded, on this stated assumption: the
+deadline for a report keeps counting from the reviewer's first disposition, the
+assignment, with the detection time and the determination time shown side by side, and
+Q-5 is still unanswered by the other team. The assumption is the first line of
+`m3-u1-u8.md`, and M3 is redone if the other team later answers differently.
+`docs/manual_checks_phase5.md` says this in the M3 row of the first table and at the start
+of the M3 section, and M3 has a new first step that writes the assumption.
+
 ## M7 expected output (Compose / local Postgres, application role)
 
 Recorded on 2026-12-06 by running `tools/m7_grants.sql` against Compose Postgres on
