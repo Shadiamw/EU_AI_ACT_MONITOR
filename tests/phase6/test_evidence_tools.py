@@ -536,7 +536,7 @@ def test_manual_check_step_lists_name_the_performer_and_the_evidence() -> None:
         ("## M3", "Part 3 agent"),
         ("## M4", "Part 3 agent"),
         ("## M5", "Part 3 agent"),
-        ("## M6", "the other team"),
+        ("## M6", "a named member of our team"),
         ("## M7", "the deployer"),
     ):
         assert heading in text

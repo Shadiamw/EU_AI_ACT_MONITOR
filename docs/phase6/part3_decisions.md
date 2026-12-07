@@ -61,6 +61,31 @@ Q-5 is still unanswered by the other team. The assumption is the first line of
 `docs/manual_checks_phase5.md` says this in the M3 row of the first table and at the start
 of the M3 section, and M3 has a new first step that writes the assumption.
 
+### M6 is performed by a named member of our team (decision 5)
+
+On 7 December 2026 the team decided that M6, the AC-16 trace, is performed by a named
+member of our team, not by the other team. This replaces "performed by the other team" in
+Part 3 Rule 6 and the twelve-row table of Part 3 Rule 7, and the third step of Part 3
+Rule 12, which left the deployment to the other team.
+
+The member performs M6 on the deployed service, inside a booked window, including the
+not-serious path and a review of the downloaded report. The evidence file `m6-trace.md`
+says "performed by a member of our team, not by the other team". The member sends their
+full name, the date and the evidence file to the Part 3 agent, which records the AC-16 M6
+row with that person's name in Person, never `AI agent`. No column is added to the results
+table.
+
+The Phase 5 demonstration of completion in Project Requirements.docx says "The other team
+runs the complete AC-16 trace on the deployed service". The AC-16 Method, "Manual/analysis
+trace review — a coherence judgment across stages rather than a single automated
+assertion", does not say who performs it. Our team runs the trace instead.
+
+`docs/manual_checks_phase5.md` changes the M6 row of the first table, the M6 heading, the
+sentence that left the deployment to the other team, and the step list, which gains the
+evidence file and the hand-over steps. `tests/phase6/test_evidence_tools.py` pins the M6
+heading to "a named member of our team". `docs/evidence/README.md` no longer says the other
+team performs a check.
+
 ## M7 expected output (Compose / local Postgres, application role)
 
 Recorded on 2026-12-06 by running `tools/m7_grants.sql` against Compose Postgres on

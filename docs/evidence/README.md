@@ -1,7 +1,7 @@
 # Evidence folder (Phase 6 Part 3)
 
-Dated evidence from Part 3 stage 2 and from the other team's and the deployer's checks
-goes here. Stage 1 (the tooling) writes no dated results. Stage 2 has not started: the
+Dated evidence from Part 3 stage 2, from the M6 check performed by a named member of our
+team, and from the deployer's checks goes here. Stage 1 (the tooling) writes no dated results. Stage 2 has not started: the
 user has not approved the merge into main, the deployer has not redeployed, and no booked
 window is recorded as open.
 
