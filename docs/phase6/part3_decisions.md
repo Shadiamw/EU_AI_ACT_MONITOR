@@ -1,0 +1,70 @@
+# Phase 6 Part 3 decisions: deployed evidence and check tooling
+
+This file records Part 3's choices and the differences Part 3 found between the Final Cycle
+Implementation Spec of 30 November 2026 and main at 767d657, as General Rules 7 and 9 require.
+Part 3 covers REQ-02, 06, 07, 08b, 12, 14 and 16, and AC-02, 06, 07, 09, 13, 16 and 18.
+
+Nothing here comes from memory or guesswork. Where a fact could not be checked, it says
+unknown. Stage 2 has not started.
+
+## Baseline
+
+- Branch `phase6-part3-evidence` is cut from main at 767d657.
+- `origin/phase6-integration` already holds Part 1 (pull requests 9 and 10). Part 3 still
+  starts from main, as section 5 of the specification says, and opens its pull request into
+  `phase6-integration`.
+
+## Differences from main at 767d657 (General Rule 9)
+
+- `tests/phase6/` does not exist on main. Part 1 added `tests/phase6/__init__.py` on
+  `phase6-integration`. Part 3 adds the same empty file so its tests can run before that
+  merge. An identical add is the expected merge result.
+- `docs/evidence/` does not exist on main. Part 3 creates it.
+- Audit finding B6 is named in Part 3 Rule 9. The finding text is not in the repository.
+  The one-line assertion added to
+  `test_the_health_view_polls_the_dashboard_every_30_seconds` is
+  `assert "pollDashboard();" in sync`: when the Health view becomes visible it loads the
+  dashboard at once, then every 30 s. That is the behaviour M2's 30 s check observes.
+- The U1 to U8 text is taken from the Phase 5 Implementation Specification section 3.3.4,
+  lines 742 to 751 of the extracted `Phase5_Implementation_Spec.docx` (Downloads). The
+  shared-folder path named in the Final Cycle spec was not present on this machine.
+
+## Choices
+
+| # | Choice | Reason |
+| --- | --- | --- |
+| P3-1 | `tools/evidence_run.py` takes flags `--base-url`, `--expected-version` and `--receiver-url`, plus `--booked-window`. | Rule 1 names the three inputs and the flag. Flags keep the refusal messages unambiguous. |
+| P3-2 | A missing key, a local receiver, a missing flag and a bad version all exit 2 and print `refused: …`. No key value is printed. | Tests can tell a refusal from a failed run. |
+| P3-3 | The runner sets `WEBHOOK_SINK_READ_URL` to the same public receiver URL. | The demo and the HTTP runner both read the channel back; a public receiver has one URL. |
+| P3-4 | Saved files are written, then every key value is replaced with `[redacted]`. The JUnit file is redacted the same way. | Rule 2. Tests put a probe key in the environment and search every saved file. |
+| P3-5 | `check_erasure_chain.py` infers the event id from the new `RECORD_ERASED` entry when `--event-id` is omitted. Extra new entries do not fail the check if earlier entries are unchanged, exactly one `RECORD_ERASED` for that event was added, and both exports verify. | Worker entries can appear on a live service. The M5 steps take the two exports immediately before and after the erasure so that, in practice, the only new entry is `RECORD_ERASED`. |
+| P3-6 | `m7_grants.sql` uses `CURRENT_USER`, so the deployer connects with the application role from `DATABASE_URL` and never pastes the URL into the file. | Rule 5; General Rule 4. |
+| P3-7 | The M2 table row stays one line that starts with `| M2 |` and contains "Report and submission", "Ledger operations and health" and "30 s". The longer step lists sit under their own headings. | Pinned by `test_phase5_docs.py`. |
+| P3-8 | The results table Person, Date, Service version, Evidence file and Result cells are empty in stage 1. | Part 3 Rule 7. |
+| P3-9 | Stage 2 is not started. No reset, clock or suite call is made against the deployment. | Part 3 Rule 10. The inputs of Rule 10 are not all present. |
+| P3-10 | `docs/traceability.md` is not written in stage 1. Part 3 rebuilds it in stage 2, in the same commit as each recorded result. | Part 3 files owned, stage 2 only. |
+
+## M7 expected output (Compose / local Postgres, application role)
+
+Recorded on 2026-12-06 by running `tools/m7_grants.sql` against Compose Postgres on
+port 5433 as `monitor_app`. Privileges, INSERT and SELECT only:
+
+| table | privileges |
+| --- | --- |
+| disposition | INSERT, SELECT |
+| ledger_entry | INSERT, SELECT |
+| ledger_verification_run | INSERT, SELECT |
+| report | INSERT, SELECT |
+| report_submission | INSERT, SELECT |
+
+Triggers, one each, `BEFORE DELETE OR UPDATE`:
+`disposition_block_update_delete`, `ledger_entry_block_update_delete`,
+`ledger_verification_run_block_update_delete`, `report_block_update_delete`,
+`report_submission_block_update_delete`.
+
+A granted UPDATE shows up as an extra `UPDATE` row for that table. The test
+`test_m7_grants_show_insert_select_and_one_blocking_trigger` checks both.
+
+## Stage 2
+
+Not done. Rows stay empty until Rule 10 holds.

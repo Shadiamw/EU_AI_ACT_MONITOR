@@ -102,6 +102,7 @@ def test_the_health_view_polls_the_dashboard_every_30_seconds(served: dict[str, 
     sync = _function(js, "syncHealthPoll")
     assert "healthVisible()" in sync and "stopHealthPoll();" in sync
     assert "startHealthPoll();" in sync
+    assert "pollDashboard();" in sync  # audit B6: first load is immediate, then every 30 s
     visible = _function(js, "healthVisible")
     assert 'document.visibilityState === "visible"' in visible
     assert "new IntersectionObserver(" in js

@@ -7,10 +7,12 @@ The hour is simulated: one sample at simulated now, then a 300 s clock advance, 
 from __future__ import annotations
 
 from datetime import timedelta
+from decimal import Decimal
 
 import pytest
 
-from tests.acceptance.api import PERF_METRIC, Api
+from tests.acceptance.api import PERF_METRIC, SYSTEM_ID, Api
+from tools import emit_metrics
 
 pytestmark = pytest.mark.integration
 
@@ -18,20 +20,34 @@ INTERVAL = 300
 SAMPLES = 12
 
 
-def test_an_hour_at_the_default_interval_is_collected_without_a_gap(api: Api) -> None:
-    stamps = []
-    for _ in range(SAMPLES):
-        at = api.now().replace(microsecond=0)
-        response = api.ingest(PERF_METRIC, "0.90", at=at)
-        assert response.status_code == 201, response.text
-        body = response.json()
-        assert set(body) == {"sample_id"}, body  # no breach: no flagged_event_id
-        assert body["sample_id"].startswith("smp-")
-        stamps.append(at)
-        api.advance(INTERVAL)
+def test_an_hour_at_the_default_interval_is_collected_without_a_gap(
+    api: Api, keys: dict[str, str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The emitter pushes the hour, and its sleep advances the service's own clock.
 
-    gaps = [later - earlier for earlier, later in zip(stamps, stamps[1:], strict=False)]
-    assert all(abs(gap - timedelta(seconds=INTERVAL)) <= timedelta(seconds=10) for gap in gaps)
+    HTTP cannot read metric_sample.received_at, so the spacing checked here is that of the
+    service's clock between posts; the in-process AC-01 test reads received_at itself.
+    """
+    monkeypatch.setenv("INGEST_KEY", keys["system"])
+    clock_readings = [api.now()]
+
+    def sleep(seconds: float) -> None:
+        clock_readings.append(api.advance(int(seconds)))
+
+    sample = {
+        "system_id": SYSTEM_ID,
+        "metric_name": PERF_METRIC,
+        "metric_type": "performance",
+        "value": Decimal("0.90"),
+    }
+    sent = emit_metrics.emit(
+        api.http, [sample] * SAMPLES, sleep=sleep, now=lambda: clock_readings[-1]
+    )
+    assert [s.status for s in sent] == [201] * SAMPLES
+    sleep(INTERVAL)  # the last interval of the hour
+
+    for earlier, later in zip(clock_readings, clock_readings[1:], strict=False):
+        assert abs(later - earlier - timedelta(seconds=INTERVAL)) <= timedelta(seconds=10)
     assert api.events(type="monitoring_gap") == []
     assert api.events(type="threshold_breach") == []
 
