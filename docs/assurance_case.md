@@ -13,8 +13,9 @@ rows of the results table in [manual_checks_phase5.md](manual_checks_phase5.md) 
 an AI agent (the Part 3 agent), not by a person. At the time of writing none has been done: the
 results table is empty. Where one is recorded, it is recorded as performed by an AI agent.
 **Whether a check performed by an AI agent satisfies the wording of each criterion on manual
-checks awaits the instructor's ruling.** M6 is for the other team, and M7 and the backup record
-are for the deployer; those are performed by people.
+checks awaits the instructor's ruling.** M6 is performed by a named member of our team, not by
+the other team. M7 and the backup record are for the deployer. Those checks are performed by
+people.
 
 **Limitations (LIM).** Each claim names the limitations that bear on it. The list is at the end.
 
@@ -61,6 +62,13 @@ initial report followed by a complete one, is the submission kind INITIAL then F
 `tests/part2/test_disposition_api.py::test_ac09_each_of_the_four_tiers_is_accepted`;
 `tests/part2/test_disposition_api.py::test_ac11_the_deadline_runs_from_the_assignment_not_the_detection`;
 the report schema [report.schema.json](contract/phase5/report.schema.json).
+
+**The AC-16 trace (M6).** AC-16 traces one event from the breach to the submission-ready report;
+its method in `Project Requirements.docx` is a manual trace review. `Project Requirements.docx`
+line 295, the Phase 5 demonstration of completion, has the other team run the trace on the
+deployed service. Our team performs it instead: M6 is performed by a named member of our team,
+not by the other team, under the team's decision of 7 December 2026. Its result is recorded in
+the results table of [manual_checks_phase5.md](manual_checks_phase5.md).
 
 **Severity.** Confirmed by the user on 30 November 2026: severity counts as confirmed at the
 reviewer's first report request (Phase 5 specification, section 3.1). REQ-12's "when severity
