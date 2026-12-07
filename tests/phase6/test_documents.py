@@ -211,11 +211,73 @@ def test_a_row_missing_one_cell_is_partial_and_names_it(field: int, name: str) -
     assert name in " ".join(found["AC-07"].missing)
 
 
-def test_a_result_that_is_not_pass_is_partial() -> None:
-    row = (*done("AC-07", "M4")[:6], "fail")
+def test_a_result_that_is_neither_pass_nor_fail_is_partial_and_named() -> None:
+    row = (*done("AC-07", "M4")[:6], "blocked")
     found = statuses(results(row))
     assert found["AC-07"].status == bt.PARTIAL
-    assert "fail" in " ".join(found["AC-07"].missing)
+    assert found["AC-07"].failed == ()
+    assert "Result blocked" in " ".join(found["AC-07"].missing)
+
+
+def _matrix_row(matrix: str, code: str) -> str:
+    [line] = [line for line in matrix.splitlines() if line.startswith(f"| {code} |")]
+    return line.strip().strip("|").split("|")[-1].strip()
+
+
+@pytest.mark.parametrize("person", ["AI agent", "Test Person"])
+def test_a_fail_row_is_partial_and_its_text_begins_with_failed_and_names_the_file(
+    tmp_path: Path, person: str
+) -> None:
+    # A temporary results table, never the real docs/manual_checks_phase5.md.
+    table = tmp_path / "manual_checks.md"
+    table.write_text(results((*done("AC-07", "M4", person=person)[:6], "fail")), "utf-8")
+    text = table.read_text("utf-8")
+    found = statuses(text)
+    expected = "failed, M4 recorded fail in docs/evidence/x/out.txt"
+    assert found["AC-07"].status == bt.PARTIAL
+    assert found["AC-07"].failed == (expected,)
+    assert found["AC-07"].missing == ()
+    assert found["REQ-07"].status == bt.PARTIAL
+    assert expected in found["REQ-07"].failed
+    matrix = bt.build(text)
+    assert _matrix_row(matrix, "AC-07") == f"partial. {expected}"
+    assert _matrix_row(matrix, "REQ-07").startswith(f"partial. {expected}. Missing: ")
+
+
+def test_a_fail_row_of_a_requirement_s_own_check_shows_on_that_requirement(
+    tmp_path: Path,
+) -> None:
+    table = tmp_path / "manual_checks.md"
+    table.write_text(results((*done("REQ-14", "DEPLOY")[:6], "FAIL")), "utf-8")
+    found = statuses(table.read_text("utf-8"))
+    assert found["REQ-14"].status == bt.PARTIAL
+    assert "failed, DEPLOY recorded fail in docs/evidence/x/out.txt" in found["REQ-14"].failed
+
+
+def test_a_fail_row_with_empty_cells_never_raises_and_names_both(tmp_path: Path) -> None:
+    table = tmp_path / "manual_checks.md"
+    table.write_text(results(("AC-07", "M4", "AI agent", "", "", "", "fail")), "utf-8")
+    text = table.read_text("utf-8")
+    found = statuses(text)
+    assert found["AC-07"].status == bt.PARTIAL
+    assert found["AC-07"].failed == ("failed, M4 recorded fail with no evidence file named",)
+    assert "Date, Service version, Evidence file" in " ".join(found["AC-07"].missing)
+    assert _matrix_row(bt.build(text), "AC-07").startswith("partial. failed, M4 recorded fail")
+
+
+def test_a_partly_filled_row_is_partial_names_the_empty_cells_and_is_not_failed(
+    tmp_path: Path,
+) -> None:
+    table = tmp_path / "manual_checks.md"
+    table.write_text(results(("AC-07", "M4", "Test Person", "2026-12-10", "", "", "")), "utf-8")
+    text = table.read_text("utf-8")
+    found = statuses(text)
+    assert found["AC-07"].status == bt.PARTIAL
+    assert found["AC-07"].failed == ()
+    assert found["AC-07"].missing == ("M4: Service version, Evidence file, Result pass",)
+    assert _matrix_row(bt.build(text), "AC-07") == (
+        "partial. Missing: M4: Service version, Evidence file, Result pass"
+    )
 
 
 def _with_report_read_test(monkeypatch: pytest.MonkeyPatch, present: bool) -> None:

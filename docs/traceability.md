@@ -9,7 +9,9 @@ fresh build. Whoever records a result rebuilds it in the same commit.
 
 Statuses: complete on automated evidence; complete, performed by a person; complete,
 performed by an AI agent; partial. A manual half counts only with a Person, a date, a
-service version, an evidence file and the result pass in the results table.
+service version, an evidence file and the result pass in the results table. A check
+recorded as fail is never complete: its status stays partial, and the text after the
+status begins with failed and names the check and its evidence file.
 
 The REQ-to-AC map is the one in `Project Requirements.docx`: each criterion's heading
 there names its requirements. AC-16 names eight, so those requirements also wait for M6.

@@ -184,9 +184,18 @@ class Row:
             )
             if not value.strip()
         ]
-        if self.result.strip().lower() != "pass":
-            gaps.append("Result pass" if not self.result.strip() else f"Result {self.result}")
+        result = self.result.strip().lower()
+        if result not in ("pass", "fail"):
+            gaps.append("Result pass" if not result else f"Result {self.result.strip()}")
         return gaps
+
+    def failure(self) -> str | None:
+        """The text for a recorded Result of fail, or None. A failed check is never complete."""
+        if self.result.strip().lower() != "fail":
+            return None
+        named = self.evidence.strip()
+        where = f"in {named}" if named else "with no evidence file named"
+        return f"failed, {self.check.strip()} recorded fail {where}"
 
     def performer_status(self) -> str:
         return BY_AGENT if self.person.strip().lower() == "ai agent" else BY_PERSON
@@ -194,8 +203,11 @@ class Row:
 
 @dataclass(frozen=True)
 class Status:
+    """A status of Rule 5. A recorded fail keeps the pinned value partial and is named in failed."""
+
     status: str
     missing: tuple[str, ...] = ()
+    failed: tuple[str, ...] = ()
 
 
 def results_rows(text: str) -> list[Row]:
@@ -259,8 +271,10 @@ def ac_status(ac: str, rows: list[Row]) -> Status:
         return Status(PARTIAL, (f"results row {ac} {MANUAL_HALF[ac]}",))
     row = found[0]
     gaps = row.missing()
-    if gaps:
-        return Status(PARTIAL, (f"{MANUAL_HALF[ac]}: {', '.join(gaps)}",))
+    failure = row.failure()
+    if gaps or failure:
+        empty = (f"{MANUAL_HALF[ac]}: {', '.join(gaps)}",) if gaps else ()
+        return Status(PARTIAL, empty, (failure,) if failure else ())
     return Status(row.performer_status())
 
 
@@ -278,10 +292,12 @@ def req_acs(req: str) -> list[str]:
 def req_status(req: str, rows: list[Row]) -> Status:
     parts: list[str] = []
     missing: list[str] = []
+    failed: list[str] = []
     for ac in req_acs(req):
         status = ac_status(ac, rows)
         parts.append(status.status)
         missing.extend(f"{ac} {item}" for item in status.missing)
+        failed.extend(item for item in status.failed if item not in failed)
     if not parts:
         missing.append("no criterion mapped")
     if req == "REQ-14" and not test_exists(REPORT_READ_TEST):
@@ -293,12 +309,16 @@ def req_status(req: str, rows: list[Row]) -> Status:
         row = own_row(req, rows)
         if row is None:
             missing.append(f"results row {req} {OWN_ROW[req]}")
-        elif row.missing():
-            missing.append(f"{OWN_ROW[req]}: {', '.join(row.missing())}")
         else:
-            parts.append(row.performer_status())
-    if missing:
-        return Status(PARTIAL, tuple(missing))
+            failure = row.failure()
+            if failure:
+                failed.append(failure)
+            if row.missing():
+                missing.append(f"{OWN_ROW[req]}: {', '.join(row.missing())}")
+            elif not failure:
+                parts.append(row.performer_status())
+    if missing or failed:
+        return Status(PARTIAL, tuple(missing), tuple(failed))
     for wanted in (BY_AGENT, BY_PERSON):
         if wanted in parts:
             return Status(wanted)
@@ -321,9 +341,13 @@ def _evidence(rows: list[Row], keys: list[tuple[str, str | None]]) -> list[str]:
 
 
 def _status_text(status: Status) -> str:
-    if not status.missing:
-        return status.status
-    return f"{status.status}. Missing: {'; '.join(status.missing)}"
+    """The pinned status, then each recorded fail (starting "failed"), then what is missing."""
+    text = status.status
+    if status.failed:
+        text += f". {'; '.join(status.failed)}"
+    if status.missing:
+        text += f". Missing: {'; '.join(status.missing)}"
+    return text
 
 
 def build(manual_text: str | None = None) -> str:
@@ -340,7 +364,9 @@ def build(manual_text: str | None = None) -> str:
         "",
         "Statuses: complete on automated evidence; complete, performed by a person; complete,",
         "performed by an AI agent; partial. A manual half counts only with a Person, a date, a",
-        "service version, an evidence file and the result pass in the results table.",
+        "service version, an evidence file and the result pass in the results table. A check",
+        "recorded as fail is never complete: its status stays partial, and the text after the",
+        "status begins with failed and names the check and its evidence file.",
         "",
         "The REQ-to-AC map is the one in `Project Requirements.docx`: each criterion's heading",
         "there names its requirements. AC-16 names eight, so those requirements also wait for M6.",
