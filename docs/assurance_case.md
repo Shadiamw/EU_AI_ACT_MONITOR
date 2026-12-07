@@ -191,10 +191,15 @@ verifies, the count has risen and the first entry is newer than the old series.
 
 **Does not claim.** The reset-aware check accepts a restart started by the owner role or by the
 public reset route, so an alteration can hide behind a reset on a shared test deployment. Restart
-lines are visible and are checked against [bookings.md](evidence/bookings.md). The scheduled
-runs from 23 November 2026 failed with an anchor mismatch, because the test resets of that day
-raised the reset count. The reset-aware check is on the integration branch and takes effect only
-after it is merged into main, because scheduled runs use main. The ANCHOR row is not done. The
+lines are visible and are checked against [bookings.md](evidence/bookings.md). From 23 November to
+7 December 2026, scheduled Chain head runs 3 to 16 failed with `anchor: MISMATCH seq=3`, after
+the deployment's `reset_count` rose from 0 to 190 (196 on 6 December 2026). Run 16, on 7 December
+2026, is the last run at the time of writing. Scheduled run 1 on 22 November 2026 also failed,
+with a git error, before the series began. The submitted Phase 5 report said the nightly
+chain-head run had not yet been seen. The failures were disclosed to the instructors in writing
+on 7 December 2026. The reset-aware check is on the integration branch and takes effect only after
+it is merged into main, because scheduled runs use main. The runs keep failing daily until the
+fix is merged into main. The ANCHOR row is not done. The
 resets between 22 November 23:24 UTC and 23 November 13:10 UTC are not fully explained (the
 first part's decisions file calls the count unexplained).
 
