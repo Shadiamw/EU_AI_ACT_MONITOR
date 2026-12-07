@@ -49,8 +49,12 @@ could not be checked, this file says so.
 
 - It sends nothing to the other team and records no reply: none was supplied.
 - It marks no manual check as done. The results table is empty, so every manual half is partial.
-- It does not claim the instructor's sign-off or the other team's agreement to A8. The first
-  line of `pod_contract_phase5.md` says both are pending, and a test fails if that line changes.
+- It does not claim the other team's agreement to A8. On 7 December 2026 the team decided that
+  instructor sign-off of the Change rows is not sought, because the contract is an agreement
+  between the two teams. The first line of `pod_contract_phase5.md` says so, and a test fails if
+  that line changes. Two rulings still await the instructors: whether a check performed by an AI
+  agent satisfies a criterion's wording on manual checks, and whether the US region (LIM-14) is
+  acceptable.
 
 ## Differences from main at 767d657 (General Rule 9)
 

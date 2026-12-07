@@ -1,4 +1,4 @@
-Instructor sign-off of the Change rows Δ1, Δ2, Δ9, A2, A3, A5, A6 and A8, and the other team's agreement to A8, are pending.
+The other team agreed rows Δ1 to Δ11 and A1 to A7 on 22 November 2026. Row A8 is proposed by us and not agreed by the other team. Instructor sign-off of the Change rows is not sought, because the contract is an agreement between the two teams.
 
 # Pod contract, Phase 5 (consolidated)
 
@@ -90,8 +90,9 @@ Success: 204, all events/metrics cleared, baseline fixtures reseeded
 
 ## 2. Agreed changes (22 November 2026): Δ1 to Δ11 and A1 to A7
 
-Kinds: "Change" alters text already in the base contract; "Additive" is new. A Change row also
-needs the instructor's sign-off (pending: Δ1, Δ2, Δ9, A2, A3, A5, A6). The three open points
+Kinds: "Change" alters text already in the base contract; "Additive" is new. Instructor
+sign-off of the Change rows is not sought, because the contract is an agreement between the two
+teams. The three open points
 of the request were agreed with the rows: opaque string ids, bare arrays for the new list
 endpoints, and viewers keeping access to `POST /v1/webhooks` and the test endpoints.
 
@@ -122,7 +123,7 @@ endpoints, and viewers keeping access to `POST /v1/webhooks` and the test endpoi
 | --- | --- | --- | --- | --- |
 | A8 | Change | `GET /v1/events/{event_id}/report` and `GET /v1/reports/{report_id}` | Each successful read appends EVENT_VIEWED for the event and the caller. Proposed, not yet agreed. | Built by Part 1 Rule 7 (`phase6-part1-views`, held) |
 
-Not agreed by the other team and not signed off by the instructor. It was requested on 30
+Not agreed by the other team. It was requested on 30
 November 2026 ([request](phase5/a8_request.md)). It is built on branch
 `phase6-part1-views` and is held until the other team agrees.
 

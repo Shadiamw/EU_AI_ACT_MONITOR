@@ -21,8 +21,10 @@ Line breaks inside a paragraph follow the document the user supplied, not the or
   on 30 November 2026 ([a8_request.md](a8_request.md)) and is proposed, not agreed.
 - **The other team asked for `report.schema.json`.** It is at
   [report.schema.json](report.schema.json). Whether and when it was sent is not recorded here.
-- **Not recorded here:** the instructor's sign-off of the Change rows (Δ1, Δ2, Δ9, A2, A3, A5,
-  A6 and A8), which is pending, and the other team's answers to Q-4 and Q-5.
+- **Instructor sign-off.** Instructor sign-off of the Change rows is not sought, because the
+  contract is an agreement between the two teams. Our request of 22 November, quoted below, said
+  the sign-off would be requested; on 7 December 2026 the team decided not to seek it.
+- **Not recorded here:** the other team's answers to Q-4 and Q-5.
 
 ## The other team's reply
 

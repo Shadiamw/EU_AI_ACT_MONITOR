@@ -1316,7 +1316,8 @@ BASE_URL=http://127.0.0.1:8000 REVIEWER_2_KEY=test-reviewer-key-rev-2-3e8b1f6a9c
   `version` 767d657 when it was last read. The other team agreed the delta rows Δ1 to Δ11 and
   A1 to A7 on 22 November 2026 (`docs/contract/phase5/agreement.md`). Row A8 was requested
   from the other team on 30 November 2026 and awaits their reply
-  (`docs/contract/phase5/a8_request.md`). The Change rows await the instructor's sign-off.
+  (`docs/contract/phase5/a8_request.md`). Instructor sign-off of the Change rows is not sought,
+  because the contract is an agreement between the two teams.
   The consolidated contract file exists: `docs/contract/pod_contract_phase5.md`.
 - Deploying to Fly (`APP_VERSION`, the `REVIEWER_2_KEY` secret) is a team step (OD-1, spec 11.6).
 - The manual checks M1 to M7 are for people to perform; their result fields are empty until

@@ -303,18 +303,19 @@ def test_the_delta_status_line_says_agreed_and_has_row_a8() -> None:
     first = text.split("\n## ")[0]
     assert "agreed for Δ1 to Δ11 and A1 to A7" in first
     assert "A8 awaits the other team" in first
-    assert "the Change rows await" in first
+    assert "is not sought" in first
     assert re.search(r"^\| A8 \| Change \|", text, re.MULTILINE)
     assert "each successful read appends eventviewed" not in text.lower()
     assert "each successful read appends event_viewed for the event and the caller" in text.lower()
 
 
-def test_the_consolidated_contract_starts_with_the_pending_line_and_lists_a8_separately() -> None:
+def test_the_consolidated_contract_starts_with_the_status_line_and_lists_a8_separately() -> None:
     text = read(CONTRACT)
     first = text.splitlines()[0]
     assert first == (
-        "Instructor sign-off of the Change rows Δ1, Δ2, Δ9, A2, A3, A5, A6 and A8, and the "
-        "other team's agreement to A8, are pending."
+        "The other team agreed rows Δ1 to Δ11 and A1 to A7 on 22 November 2026. Row A8 is "
+        "proposed by us and not agreed by the other team. Instructor sign-off of the Change rows "
+        "is not sought, because the contract is an agreement between the two teams."
     )
     assert "Agreement date: 22 November 2026" in text
     assert "Contracts Schemas.docx" in text
@@ -333,6 +334,12 @@ def test_the_contract_does_not_claim_an_approval_that_was_not_given() -> None:
     text = squash(read(CONTRACT)).lower()
     for claim in ("instructor approved", "instructor signed", "a8 is agreed", "a8 was agreed"):
         assert claim not in text
+
+
+def test_no_contract_document_calls_the_instructor_sign_off_pending() -> None:
+    for path in (README, DELTA, CONTRACT, AGREEMENT, A8_REQUEST, ASSURANCE):
+        text = squash(read(path)).lower()
+        assert re.search(r"sign-off[^.]*\bpending\b", text) is None, path.name
 
 
 def test_inv_8_of_the_phase_5_models_says_report_reads_are_to_be_logged() -> None:

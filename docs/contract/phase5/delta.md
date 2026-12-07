@@ -1,11 +1,11 @@
 # Phase 5 contract delta
 
-**Status: agreed for Δ1 to Δ11 and A1 to A7; A8 awaits the other team; the Change rows await
-the instructor.** The other team agreed Δ1 to Δ11 and A1 to A7 on 22 November 2026
-([agreement.md](agreement.md)). Row A8 was requested on 30 November 2026
-([a8_request.md](a8_request.md)) and is proposed, not agreed. A Change row also needs the
-instructor's sign-off, which is pending for Δ1, Δ2, Δ9, A2, A3, A5, A6 and A8. The agreed
-contract is consolidated in [`../pod_contract_phase5.md`](../pod_contract_phase5.md).
+**Status: agreed for Δ1 to Δ11 and A1 to A7; A8 awaits the other team.** The other team
+agreed Δ1 to Δ11 and A1 to A7 on 22 November 2026 ([agreement.md](agreement.md)). Row A8 was
+requested on 30 November 2026 ([a8_request.md](a8_request.md)) and is proposed by us, not
+agreed by the other team. Instructor sign-off of the Change rows is not sought, because the
+contract is an agreement between the two teams. The agreed contract is consolidated in
+[`../pod_contract_phase5.md`](../pod_contract_phase5.md).
 
 "Change" alters text already in the shared contract. "Additive" is a new endpoint, or a new
 optional field or error that existing clients do not see unless they call it. Every row is
