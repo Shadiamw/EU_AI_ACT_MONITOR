@@ -1,0 +1,29 @@
+Runtime diff: main at 767d657 (the version /healthz reported on 6 December 2026) against branch phase6-part4-documents at 7ba50c8.
+PROVISIONAL: run on this branch, which holds Parts 1 to 3 as merged here. Run again after the real merges and before the second merge into main.
+Paths that go into the image: Dockerfile pyproject.toml alembic.ini app migrations tools tests scripts pod_spec.txt
+
+Differences:
+M	scripts/deploy-fly.sh	(see git diff)
+M	tests/acceptance/test_ac01_ingest.py	(see git diff)
+A	tests/fixtures/phase6/heads_2026-11-22.jsonl	(see git diff)
+M	tests/part1/test_ingestion.py	(see git diff)
+A	tests/phase6/__init__.py	(see git diff)
+A	tests/phase6/appendix_texts.py	(see git diff)
+A	tests/phase6/test_chain_head.py	(see git diff)
+A	tests/phase6/test_documents.py	(see git diff)
+A	tests/phase6/test_emit_metrics.py	(see git diff)
+A	tests/phase6/test_evidence_tools.py	(see git diff)
+M	tests/platform5/test_console_phase5.py	(see git diff)
+M	tests/platform5/test_phase5_docs.py	(see git diff)
+A	tests/test_deploy_script.py	(see git diff)
+M	tests/test_stack_config.py	(see git diff)
+A	tools/build_traceability.py	(see git diff)
+A	tools/chain_head.py	(see git diff)
+A	tools/check_erasure_chain.py	(see git diff)
+A	tools/emit_metrics.py	(see git diff)
+A	tools/evidence_run.py	(see git diff)
+A	tools/m7_grants.sql	(see git diff)
+
+Behaviour changes:
+None. Nothing under app/ or migrations/ differs from 767d657. The changes are tools, tests and scripts/deploy-fly.sh.
+Part 1 Rule 7 (logging of report reads, pull request 11) is NOT merged; on this code a stored report read still appends nothing.
