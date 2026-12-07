@@ -76,8 +76,12 @@ is confirmed" is judged on that reading.
 
 **Does not claim.** The deadline runs from the reviewer's assignment, not from the provider
 becoming aware, which differs from Article 73(2), article check row 9. The report shows the
-detection time and the determination time side by side. The other team was asked about this as
-Q-5 and has not answered. The qualifiers "serious" and "irreversible" of Article 3(49)
+detection time and the determination time side by side. **Q-5, the deadline anchor, assumed by
+us, not agreed by the other team:** the deadline keeps counting from the reviewer's first
+disposition, the assignment, and the report shows the detection time and the determination time
+side by side. We asked on 30 November 2026 ([a8_request.md](contract/phase5/a8_request.md)), there
+was no reply by 7 December 2026, and the position takes effect after the end of Wednesday
+9 December 2026, Eastern time, if the other team does not object. The qualifiers "serious" and "irreversible" of Article 3(49)
 are not in any field name (row 5). With `working_days` set a deadline is longer than the Act's
 days (row 10; LIM-15, working days use UTC days). The service sends nothing to an authority
 (row 12). Whether a report is usable as an actual submission is a judgment M3 is meant to make.
@@ -137,10 +141,12 @@ and the time.
 `tests/part2/test_disposition_api.py::test_ac15_a_view_by_the_viewer_and_an_edit_by_the_reviewer_are_both_audited`;
 [test_audit.py](../tests/api/test_audit.py).
 
-**Our reading, awaiting the other team (Q-4).** Event lists show summaries and the ledger export
-shows ledger entries, so neither is a view of an event record, and neither is logged. The other
-team was asked on 30 November 2026 ([a8_request.md](contract/phase5/a8_request.md)). If they
-answer otherwise, this reading is withdrawn.
+**Q-4, assumed by us, not agreed by the other team.** Event lists and the ledger export are not
+views of an event record, so they stay unlogged: lists show summaries and the export shows ledger
+entries. We asked on 30 November 2026 ([a8_request.md](contract/phase5/a8_request.md)), there was
+no reply by 7 December 2026, and the position takes effect after the end of Wednesday 9 December
+2026, Eastern time, if the other team does not object. If they object, this position is
+withdrawn.
 
 **Not yet in the merged code.** A report shows the whole event record. Reading a stored report
 is not logged in the code on this branch. Logging it is Part 1 Rule 7 (contract row A8), built on

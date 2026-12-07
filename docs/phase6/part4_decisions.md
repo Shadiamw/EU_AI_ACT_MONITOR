@@ -49,6 +49,7 @@ could not be checked, this file says so.
 | P4-13 | `docs/contract/pod_contract_phase5.md` merges `Contracts Schemas.docx` with the agreed rows | Part 4 Rule 4. The document's endpoint text matches `pod_spec.txt` word for word, so section 1.1 keeps that block; section 1.2 holds the data schema and the three examples, one paragraph per line. One difference is recorded there: the Event object gives `event_id` as a uuid, and the first open point agreed on 22 November 2026 makes ids opaque strings |
 | P4-14 | REQ-14 carries one gap while `tests/reports/test_report_api.py` has no `test_each_successful_report_read_appends_one_event_viewed` | Without Part 1 Rule 7, report reads are not logged, yet AC-15 tests only detail views and edits, so REQ-14 would compute complete once DEPLOY passes. The tool checks the tree, so the gap disappears once pull request 11 merges |
 | P4-15 | A test checks that every test cited in the INV-8 row of `phase5_models.md` exists in the tree | Pull request 11 renames the cited test; the test fails until the row is updated |
+| P4-16 | `pod_contract_phase5.md` section 4 and the assurance case state the Q-4 and Q-5 positions as assumed by us, not agreed by the other team | The user's instruction of 7 December 2026. Both were asked on 30 November 2026 with no reply by 7 December 2026; they take effect after the end of Wednesday 9 December 2026, Eastern time, if the other team does not object. The 7 December notification said the shared contract would state the Q-5 position |
 
 ## What this part does not do
 

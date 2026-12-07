@@ -413,6 +413,27 @@ def test_the_consolidated_contract_starts_with_the_status_line_and_lists_a8_sepa
     assert "report.schema.json" in text
 
 
+def test_the_q4_and_q5_positions_are_stated_as_assumed_by_us_not_agreed() -> None:
+    contract = squash(section(read(CONTRACT), "## 4. Q-4 and Q-5"))
+    assurance = squash(read(ASSURANCE))
+    for text in (contract, assurance):
+        for fact in (
+            "Q-4",
+            "Q-5",
+            "assumed by us, not agreed by the other team",
+            "30 November 2026",
+            "no reply by 7 December 2026",
+            "after the end of Wednesday 9 December 2026, Eastern time,",
+            "if the other team does not object",
+            "event lists and the ledger export are not views of an event record",
+            "so they stay unlogged",
+            "the deadline keeps counting from the reviewer's first disposition, the assignment",
+            "the detection time and the determination time side by side",
+        ):
+            assert fact.lower() in text.lower(), fact
+    assert "Row A8 stays proposed by us, not agreed by the other team" in contract
+
+
 def test_every_relative_link_in_the_contract_points_at_a_file_that_exists() -> None:
     targets = re.findall(r"\]\(([^)\s]+)\)", read(CONTRACT))
     assert "phase5/report.schema.json" in targets

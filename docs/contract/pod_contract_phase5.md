@@ -207,7 +207,16 @@ team, and built on branch `phase6-part1-views`. It is held until the end of 9 De
 Eastern time, then merged unless the other team objects; if they object, it is removed before
 the merge into main.
 
-## 4. Open questions to the other team (30 November 2026)
+## 4. Q-4 and Q-5: positions assumed by us, not agreed by the other team
 
-- **Q-4:** are event lists and the ledger export views of an event record?
-- **Q-5:** the deadline anchor.
+We asked the other team both questions on 30 November 2026 ([request](phase5/a8_request.md)).
+There was no reply by 7 December 2026. Both positions below are assumed by us, not agreed by the
+other team. They take effect after the end of Wednesday 9 December 2026, Eastern time, if the
+other team does not object. Row A8 stays proposed by us, not agreed by the other team (section 3).
+
+- **Q-4, are event lists and the ledger export views of an event record?** Assumed by us, not
+  agreed by the other team: event lists and the ledger export are not views of an event record,
+  so they stay unlogged.
+- **Q-5, the deadline anchor.** Assumed by us, not agreed by the other team: the deadline keeps
+  counting from the reviewer's first disposition, the assignment, and the report shows the
+  detection time and the determination time side by side.
