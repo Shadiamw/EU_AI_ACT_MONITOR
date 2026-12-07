@@ -7,15 +7,19 @@ will record the date and export the agreed contract"). **Agreement date: 22 Nove
 for rows Δ1 to Δ11 and A1 to A7 ([agreement](phase5/agreement.md)). Row A8 is listed
 separately in section 3 as proposed.
 
-**What this file does not contain.** `Contracts Schemas.docx`, the base contract, was **not
-supplied** to the agent that wrote this file. Its schemas, examples and endpoint text are not
-reproduced. Section 1 holds the endpoint list of `pod_spec.txt`, the repository's copy of the
-pod's endpoint specification, unchanged. The Report object is defined by
-[report.schema.json](phase5/report.schema.json). Where this file and `Contracts Schemas.docx`
-differ, `Contracts Schemas.docx` wins, and the difference is to be recorded in
+**The base contract.** `Contracts Schemas.docx`, "Cross Team Interface Contract that must be
+obeyed", from the project shared folder, read on 7 December 2026. Section 1 holds its endpoint
+text and its data schema with the three examples. The Report object is defined by
+[report.schema.json](phase5/report.schema.json) (row Δ1). Where this file and
+`Contracts Schemas.docx` differ, `Contracts Schemas.docx` wins, and the difference is recorded in
 `docs/phase6/part4_decisions.md`.
 
-## 1. Base endpoint list (`pod_spec.txt`, unchanged)
+## 1. Base contract (`Contracts Schemas.docx`)
+
+### 1.1 Endpoints
+
+The endpoint text of `Contracts Schemas.docx`. It matches `pod_spec.txt`, the repository's copy,
+word for word; the block below is `pod_spec.txt`, unchanged.
 
 ```text
 POST /v1/metrics — ingest a metric sample
@@ -86,6 +90,80 @@ POST /v1/test/reset (test environment only)
 
 Purpose: clean state between test runs
 Success: 204, all events/metrics cleared, baseline fixtures reseeded
+```
+
+### 1.2 Data schema and examples
+
+The rest of `Contracts Schemas.docx`, one paragraph of the document per line, words unchanged.
+Its Event object gives `event_id — string (uuid)`; the first open point, agreed on 22 November
+2026, makes ids opaque strings, as the examples already show (`evt-7f3a`).
+
+```text
+Data Schema that must be obeyed:
+EVENT OBJECT
+Field | Type | Notes event_id — string (uuid) system_id — string
+type — "threshold_breach" or "monitoring_gap" metric_name — string or null (null for monitoring_gap) observed_value — number or null
+threshold_value — number or null detected_at — string, ISO-8601 UTC
+state — "FLAGGED" | "UNDER_REVIEW" | "DISPOSITIONED" | "CLOSED"
+disposition — object or null: { tier, rationale, reviewer_id, assigned_at } deadline_utc — string or null
+revisions — array of { prior_tier, new_tier, reviewer_id, revised_at } harm_fields — object with four HarmField entries (see below): health_safety_harm
+critical_infrastructure_disruption fundamental_rights_infringement property_environmental_damage
+HARM FIELD OBJECT (one of the four above)
+status — "PREFILLED_PENDING_CONFIRMATION" | "CONFIRMED" | "NOT_APPLICABLE"
+evidence — string or null
+confirmed_by — string or null (reviewer id) confirmed_at — string or null (ISO-8601 UTC)
+EXAMPLE 1 — Valid request/response: POST /v1/metrics (supports AC-03) Request:
+{
+"system_id": "sys-42",
+"metric_name": "accuracy_drift", "metric_type": "drift",
+"value": 0.34,
+"timestamp": "2026-09-27T10:05:00Z"
+}
+Response (201 Created):
+{
+"sample_id": "smp-991", "flagged_event_id": "evt-7f3a"
+}
+EXAMPLE 2 — Valid response: GET /v1/events/evt-7f3a
+{
+"event_id": "evt-7f3a",
+"system_id": "sys-42", "type": "threshold_breach",
+"metric_name": "accuracy_drift", "observed_value": 0.34,
+"threshold_value": 0.30,
+"detected_at": "2026-09-27T10:05:00Z", "state": "DISPOSITIONED",
+"disposition": {
+"tier": "OTHER_SERIOUS",
+"rationale": null, "reviewer_id": "rev-1",
+"assigned_at": "2026-09-27T10:12:00Z"
+},
+"deadline_utc": "2026-10-12T10:12:00Z", "revisions": [],
+"harm_fields": { "health_safety_harm": {
+"status": "NOT_APPLICABLE", "evidence": null,
+"confirmed_by": "rev-1", "confirmed_at": "2026-09-27T10:12:00Z"
+},
+"critical_infrastructure_disruption": {
+"status": "CONFIRMED", "evidence": "drift affected routing outputs", "confirmed_by": "rev-1", "confirmed_at": "2026-09-27T10:12:00Z"
+},
+"fundamental_rights_infringement": {
+"status": "NOT_APPLICABLE", "evidence": null,
+"confirmed_by": "rev-1", "confirmed_at": "2026-09-27T10:12:00Z"
+},
+"property_environmental_damage": {
+"status": "NOT_APPLICABLE", "evidence": null,
+"confirmed_by": "rev-1", "confirmed_at": "2026-09-27T10:12:00Z"
+}
+}
+}
+EXAMPLE 3 — Invalid request/error: POST /v1/events/evt-7f3a/disposition (supports AC-09 boundary case)
+Request (rationale omitted while tier = NOT_SERIOUS):
+{
+"tier": "NOT_SERIOUS",
+"harm_fields": { "...all four set to NOT_APPLICABLE..." }
+}
+Response (400 Bad Request):
+{
+"error_code": "RATIONALE_REQUIRED",
+"message": "rationale is required when tier is NOT_SERIOUS"
+}
 ```
 
 ## 2. Agreed changes (22 November 2026): Δ1 to Δ11 and A1 to A7

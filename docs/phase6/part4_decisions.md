@@ -18,14 +18,14 @@ could not be checked, this file says so.
   until the end of 9 December 2026, Eastern time, then merged unless the other team objects; if
   they object, it is removed before the merge into main. Every document says so.
 
-## Inputs that were not supplied (nothing was guessed)
+## Inputs, and what was not supplied (nothing was guessed)
 
 | Input | What was done instead |
 | --- | --- |
-| `Project Requirements.docx` | The REQ-to-AC map in `tools/build_traceability.py` is built from the Phase 5 specification section 0.2, the Final Cycle specification section 8 and README 8.2. Five pairs are inferred and marked UNVERIFIED (P4-1) |
-| `Contracts Schemas.docx` | `docs/contract/pod_contract_phase5.md` holds the agreed rows and the endpoint list of `pod_spec.txt`. It says plainly that the base document was not reproduced |
+| `Project Requirements.docx` | Supplied on 7 December 2026 from the project shared folder; see P4-1 and P4-2 |
+| `Contracts Schemas.docx` | Supplied on 7 December 2026 from the project shared folder; see P4-13 |
 | The text of our 22 November reply, and the sender, time and subject of our request | Recorded as "not supplied" in `agreement.md` |
-| The exact text and recipients of the 30 November request | Recorded as "not supplied" in `a8_request.md` |
+| The exact text of the 30 November request | Recorded as "not supplied" in `a8_request.md`. Its sender, time, recipients and subject were supplied on 7 December 2026 and are recorded there |
 | The shared-folder path of the Phase 5 specification | The extracted `Phase5_Implementation_Spec.pdf` in Downloads was read for the criteria wording and LIM-01 to LIM-15 |
 | The text of LIM-18, LIM-19, LIM-21, LIM-22 and LIM-25 | The assurance case lists them as "text not supplied" |
 | The Phase 6 rubric | Not in the repository. The file set follows the five items of the course description |
@@ -34,8 +34,8 @@ could not be checked, this file says so.
 
 | # | Choice | Reason |
 | --- | --- | --- |
-| P4-1 | The pairs AC-03 to REQ-03, AC-08 to REQ-08a, AC-10 to REQ-09, AC-11 to REQ-10 and AC-17 to REQ-15 are marked "inferred, UNVERIFIED". The others name their source | The specifications pair the other criteria with a requirement and do not pair these five. They follow the test and route names. A person must compare them with Project Requirements.docx |
-| P4-2 | AC-16 is mapped to REQ-12 only | The Final Cycle specification, section 8, lists `REQ-12 AC-16` and also lists REQ-03, 04, 08a, 09 and 10 as complete on automated evidence. The Phase 5 specification, section 0.2, lists more requirements for AC-16 as an end-to-end trace. If those also gate on AC-16, they become partial until M6 passes |
+| P4-1 | The REQ-to-AC map in `tools/build_traceability.py` is the one in `Project Requirements.docx`, and no pair is marked UNVERIFIED | Read on 7 December 2026. Each criterion's heading there names its requirements. The five pairs marked UNVERIFIED before, AC-03 to REQ-03, AC-08 to REQ-08a, AC-10 to REQ-09, AC-11 to REQ-10 and AC-17 to REQ-15, match the document. Of the earlier map only AC-16 differed; no other pair differs |
+| P4-2 | AC-16 maps to REQ-03, 04, 07, 08a, 08b, 09, 10 and 12, as at `Project Requirements.docx` line 157 | Part 4 Rule 5 says the map is that document's, and the user confirmed it on 7 December 2026. Those requirements stay partial until M6 passes. The forecast in the Final Cycle specification, section 8, lists REQ-03, 04, 08a, 09 and 10 as complete on automated evidence; the computed matrix is the record |
 | P4-3 | The row "M2 panels" of the results table does not gate any status | The Rule 5 manual halves name AC-09 M2 only. The panel half is recorded and shown but is not a criterion |
 | P4-4 | A results row's evidence file must exist in the repository (a test), in addition to being non-empty | A named file that is not there is not evidence |
 | P4-5 | The statement that report reads are logged is written as a plan, not a fact | Part 1 Rule 7 is not merged. The INV-8 row of `phase5_models.md` says that on the merged code a stored report read appends nothing, and that the change is built and held |
@@ -46,6 +46,9 @@ could not be checked, this file says so.
 | P4-10 | The article check compares names and time limits only, and marks rows 5, 9, 10 and 12 as differing | The Act's qualifiers, the start of the clock, the kind of days and the transmission to the authority are not in the report's field names or the service |
 | P4-11 | The runtime diff is provisional | It is run on this branch, which holds Parts 1 to 3 as merged here. It must be run again after the real merges and before the second merge into main (Part 3 Rule 15) |
 | P4-12 | `docs/operations.md`, `docs/manual_checks_phase5.md`, `docs/decisions.md` and everything under `app/` are untouched | The specification forbids changing them |
+| P4-13 | `docs/contract/pod_contract_phase5.md` merges `Contracts Schemas.docx` with the agreed rows | Part 4 Rule 4. The document's endpoint text matches `pod_spec.txt` word for word, so section 1.1 keeps that block; section 1.2 holds the data schema and the three examples, one paragraph per line. One difference is recorded there: the Event object gives `event_id` as a uuid, and the first open point agreed on 22 November 2026 makes ids opaque strings |
+| P4-14 | REQ-14 carries one gap while `tests/reports/test_report_api.py` has no `test_each_successful_report_read_appends_one_event_viewed` | Without Part 1 Rule 7, report reads are not logged, yet AC-15 tests only detail views and edits, so REQ-14 would compute complete once DEPLOY passes. The tool checks the tree, so the gap disappears once pull request 11 merges |
+| P4-15 | A test checks that every test cited in the INV-8 row of `phase5_models.md` exists in the tree | Pull request 11 renames the cited test; the test fails until the row is updated |
 
 ## What this part does not do
 

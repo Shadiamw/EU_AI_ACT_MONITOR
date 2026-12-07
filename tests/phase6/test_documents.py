@@ -128,19 +128,39 @@ def test_codes_in_the_readme_and_the_matrix_are_in_the_registries() -> None:
     assert set(re.findall(r"\bREQ-\d\d[ab]?\b", text)) <= set(bt.REQS)
     assert set(bt.ACS) == set(harness._CRITERIA)
     assert set(bt.AC_TO_REQ) == set(bt.ACS)
-    assert {req for req, _ in bt.AC_TO_REQ.values()} <= set(bt.REQS)
+    assert {req for reqs in bt.AC_TO_REQ.values() for req in reqs} <= set(bt.REQS)
 
 
-def test_the_mapping_of_each_criterion_names_its_source_and_marks_inferred_pairs() -> None:
+# The map of Project Requirements.docx: each criterion's heading names its requirements.
+PROJECT_REQUIREMENTS_MAP = {
+    "AC-01": ("REQ-01",),
+    "AC-02": ("REQ-02",),
+    "AC-03": ("REQ-03",),
+    "AC-04": ("REQ-04",),
+    "AC-05": ("REQ-05",),
+    "AC-06": ("REQ-06",),
+    "AC-07": ("REQ-07",),
+    "AC-08": ("REQ-08a",),
+    "AC-09": ("REQ-08b",),
+    "AC-10": ("REQ-09",),
+    "AC-11": ("REQ-10",),
+    "AC-12": ("REQ-11",),
+    "AC-13": ("REQ-12",),
+    "AC-14": ("REQ-13",),
+    "AC-15": ("REQ-14",),
+    "AC-16": ("REQ-03", "REQ-04", "REQ-07", "REQ-08a", "REQ-08b", "REQ-09", "REQ-10", "REQ-12"),
+    "AC-17": ("REQ-15",),
+    "AC-18": ("REQ-16",),
+}
+
+
+def test_the_map_is_the_one_in_project_requirements_and_nothing_is_marked_unverified() -> None:
     text = read(TRACE)
-    assert "UNVERIFIED" in text
+    assert "UNVERIFIED" not in text
     assert "Project Requirements.docx" in text
-    for ac, (_, source) in bt.AC_TO_REQ.items():
-        assert source, ac
-    inferred = [ac for ac, (_, source) in bt.AC_TO_REQ.items() if source == bt.INFERRED]
-    for ac in inferred:
-        [row] = [line for line in text.splitlines() if line.startswith(f"| {ac} |")]
-        assert bt.INFERRED in row
+    assert bt.AC_TO_REQ == PROJECT_REQUIREMENTS_MAP
+    [row] = [line for line in text.splitlines() if line.startswith("| AC-16 |")]
+    assert "| REQ-03, REQ-04, REQ-07, REQ-08a, REQ-08b, REQ-09, REQ-10, REQ-12 |" in row
 
 
 def test_with_no_results_recorded_only_the_automated_criteria_are_complete() -> None:
@@ -149,13 +169,20 @@ def test_with_no_results_recorded_only_the_automated_criteria_are_complete() -> 
     for ac in bt.ACS:
         expected = bt.PARTIAL if ac in manual else bt.AUTOMATED
         assert found[ac].status == expected, ac
-    assert found["REQ-01"].status == bt.AUTOMATED
-    for req in ("REQ-03", "REQ-04", "REQ-05", "REQ-08a", "REQ-09", "REQ-10", "REQ-11"):
+    for req in ("REQ-01", "REQ-05", "REQ-11", "REQ-13", "REQ-15"):
         assert found[req].status == bt.AUTOMATED, req
-    for req in ("REQ-13", "REQ-15"):
-        assert found[req].status == bt.AUTOMATED, req
-    for req in ("REQ-02", "REQ-06", "REQ-07", "REQ-08b", "REQ-12", "REQ-14", "REQ-16"):
+    for req in ("REQ-02", "REQ-06", "REQ-12", "REQ-14", "REQ-16"):
         assert found[req].status == bt.PARTIAL, req
+    # AC-16 gates every requirement it names, so each waits for M6.
+    for req in bt.AC_TO_REQ["AC-16"]:
+        assert found[req].status == bt.PARTIAL, req
+        assert any(item.startswith("AC-16 ") and "M6" in item for item in found[req].missing), req
+
+
+def test_an_automated_requirement_named_by_ac_16_is_complete_once_m6_passes() -> None:
+    found = statuses(results(done("AC-16", "M6", person="Test Person")))
+    for req in ("REQ-03", "REQ-04", "REQ-08a", "REQ-09", "REQ-10"):
+        assert found[req].status == bt.BY_PERSON, req
 
 
 def test_a_manual_half_by_an_ai_agent_is_complete_performed_by_an_ai_agent() -> None:
@@ -191,11 +218,38 @@ def test_a_result_that_is_not_pass_is_partial() -> None:
     assert "fail" in " ".join(found["AC-07"].missing)
 
 
-def test_req_14_is_complete_only_when_its_deploy_row_passes() -> None:
+def _with_report_read_test(monkeypatch: pytest.MonkeyPatch, present: bool) -> None:
+    real = bt.test_exists
+    monkeypatch.setattr(
+        bt, "test_exists", lambda node: present if node == bt.REPORT_READ_TEST else real(node)
+    )
+
+
+def test_req_14_is_complete_only_when_its_deploy_row_passes_and_report_reads_are_logged(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _with_report_read_test(monkeypatch, present=True)
     assert statuses(results())["REQ-14"].status == bt.PARTIAL
     found = statuses(results(done("REQ-14", "DEPLOY")))
     assert found["REQ-14"].status == bt.BY_AGENT
     assert found["AC-15"].status == bt.AUTOMATED
+
+
+def test_req_14_keeps_a_gap_while_report_reads_are_not_logged(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _with_report_read_test(monkeypatch, present=False)
+    found = statuses(results(done("REQ-14", "DEPLOY")))
+    assert found["REQ-14"].status == bt.PARTIAL
+    assert any(bt.REPORT_READ_TEST in item for item in found["REQ-14"].missing)
+    assert found["AC-15"].status == bt.AUTOMATED
+
+
+def test_the_report_read_gap_follows_the_tree() -> None:
+    file, _, name = bt.REPORT_READ_TEST.partition("::")
+    path = ROOT / (file.replace(".", "/") + ".py")
+    assert path.is_file()
+    assert bt.test_exists(bt.REPORT_READ_TEST) == _def_exists(path, name)
 
 
 def test_req_12_needs_m3_m6_and_its_articles_row_and_an_ai_row_makes_it_an_ai_status() -> None:
@@ -340,7 +394,13 @@ def test_the_consolidated_contract_starts_with_the_status_line_and_lists_a8_sepa
     )
     assert "Agreement date: 22 November 2026" in text
     assert "Contracts Schemas.docx" in text
-    assert "was **not supplied**" in squash(text)
+    # Part 4 Rule 4: the base contract is merged in, its endpoints and its data schema.
+    assert "not supplied" not in squash(text)
+    for part in ("Cross Team Interface Contract that must be", "EVENT OBJECT", "HARM FIELD OBJECT"):
+        assert part in text, part
+    for example in ("EXAMPLE 1", "EXAMPLE 2", "EXAMPLE 3", "RATIONALE_REQUIRED"):
+        assert example in text, example
+    assert read(ROOT / "pod_spec.txt").strip() in text
     agreed, _, proposed = text.partition("## 3. Proposed, not agreed: A8")
     delta = read(DELTA)
     for row_id in [f"Δ{n}" for n in range(1, 12)] + [f"A{n}" for n in range(1, 8)]:
@@ -377,6 +437,16 @@ def test_inv_8_of_the_phase_5_models_says_report_reads_are_to_be_logged() -> Non
     [row] = [line for line in read(MODELS).splitlines() if line.startswith("| INV-8 |")]
     assert "Rule 7" in row and "A8" in row
     assert "not yet merged" in row
+
+
+def test_every_test_cited_in_the_inv_8_row_exists_in_the_tree() -> None:
+    [row] = [line for line in read(MODELS).splitlines() if line.startswith("| INV-8 |")]
+    cited = re.findall(r"`(test_\w+)`", row)
+    assert cited
+    sources = [read(path) for path in sorted((ROOT / "tests").rglob("test_*.py"))]
+    for name in cited:
+        pattern = rf"^\s*(async\s+)?def {re.escape(name)}\("
+        assert any(re.search(pattern, text, re.MULTILINE) for text in sources), name
 
 
 # The README ------------------------------------------------------------------------------

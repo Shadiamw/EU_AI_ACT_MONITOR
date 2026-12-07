@@ -58,34 +58,46 @@ REQS = (
 )
 ACS = tuple(f"AC-{n:02d}" for n in range(1, 19))
 
-# The REQ-to-AC map. Project Requirements.docx, which holds the authoritative map, was not
-# supplied to the agent that wrote this file. Each pair names where it comes from. "inferred"
-# pairs are UNVERIFIED: they follow the names of the tests and the routes, and a person must
-# compare them with Project Requirements.docx.
-SPEC5 = "Phase 5 spec 0.2"
-SPEC6 = "Final Cycle spec section 8"
-README = "README 8.2"
-INFERRED = "inferred, UNVERIFIED"
-AC_TO_REQ: dict[str, tuple[str, str]] = {
-    "AC-01": ("REQ-01", SPEC6),
-    "AC-02": ("REQ-02", SPEC5),
-    "AC-03": ("REQ-03", INFERRED),
-    "AC-04": ("REQ-04", README),
-    "AC-05": ("REQ-05", SPEC5),
-    "AC-06": ("REQ-06", SPEC5),
-    "AC-07": ("REQ-07", SPEC5),
-    "AC-08": ("REQ-08a", INFERRED),
-    "AC-09": ("REQ-08b", SPEC5),
-    "AC-10": ("REQ-09", INFERRED),
-    "AC-11": ("REQ-10", INFERRED),
-    "AC-12": ("REQ-11", README),
-    "AC-13": ("REQ-12", SPEC5),
-    "AC-14": ("REQ-13", SPEC5),
-    "AC-15": ("REQ-14", SPEC6),
-    "AC-16": ("REQ-12", SPEC6),
-    "AC-17": ("REQ-15", INFERRED),
-    "AC-18": ("REQ-16", SPEC5),
+# The REQ-to-AC map of Project Requirements.docx (Part 4 Rule 5): each criterion's heading there
+# names its requirements, "AC-01(REQ-01)" to "AC-18(REQ-16)". AC-16 alone names eight
+# requirements, at line 157 of the document as plain text. Read on 7 December 2026.
+SOURCE = "Project Requirements.docx"
+AC_TO_REQ: dict[str, tuple[str, ...]] = {
+    "AC-01": ("REQ-01",),
+    "AC-02": ("REQ-02",),
+    "AC-03": ("REQ-03",),
+    "AC-04": ("REQ-04",),
+    "AC-05": ("REQ-05",),
+    "AC-06": ("REQ-06",),
+    "AC-07": ("REQ-07",),
+    "AC-08": ("REQ-08a",),
+    "AC-09": ("REQ-08b",),
+    "AC-10": ("REQ-09",),
+    "AC-11": ("REQ-10",),
+    "AC-12": ("REQ-11",),
+    "AC-13": ("REQ-12",),
+    "AC-14": ("REQ-13",),
+    "AC-15": ("REQ-14",),
+    "AC-16": (
+        "REQ-03",
+        "REQ-04",
+        "REQ-07",
+        "REQ-08a",
+        "REQ-08b",
+        "REQ-09",
+        "REQ-10",
+        "REQ-12",
+    ),
+    "AC-17": ("REQ-15",),
+    "AC-18": ("REQ-16",),
 }
+
+# REQ-14 covers "views or changes an event record", and a report shows the whole record. Until
+# report reads are logged (Part 1 Rule 7, pull request 11), REQ-14 carries one gap. The tool
+# decides it from the tree: the gap disappears once this test of Rule 7 exists.
+REPORT_READ_TEST = (
+    "tests.reports.test_report_api::test_each_successful_report_read_appends_one_event_viewed"
+)
 
 # The manual half of an AC, and the results-table row that records it (Part 3 Rule 7).
 MANUAL_HALF = {
@@ -260,7 +272,7 @@ def own_row(req: str, rows: list[Row]) -> Row | None:
 
 
 def req_acs(req: str) -> list[str]:
-    return [ac for ac in ACS if AC_TO_REQ[ac][0] == req]
+    return [ac for ac in ACS if req in AC_TO_REQ[ac]]
 
 
 def req_status(req: str, rows: list[Row]) -> Status:
@@ -272,6 +284,11 @@ def req_status(req: str, rows: list[Row]) -> Status:
         missing.extend(f"{ac} {item}" for item in status.missing)
     if not parts:
         missing.append("no criterion mapped")
+    if req == "REQ-14" and not test_exists(REPORT_READ_TEST):
+        missing.append(
+            f"report-read logging: test {REPORT_READ_TEST} not in the tree "
+            "(Part 1 Rule 7, pull request 11)"
+        )
     if req in OWN_ROW:
         row = own_row(req, rows)
         if row is None:
@@ -325,24 +342,21 @@ def build(manual_text: str | None = None) -> str:
         "performed by an AI agent; partial. A manual half counts only with a Person, a date, a",
         "service version, an evidence file and the result pass in the results table.",
         "",
-        "**The REQ-to-AC map is UNVERIFIED in part.** `Project Requirements.docx` was not supplied",
-        "to the agent that wrote this tool. Each pair below names its source; pairs marked",
-        "inferred follow the names of the tests and routes and must be compared with that",
-        "document by a person.",
+        "The REQ-to-AC map is the one in `Project Requirements.docx`: each criterion's heading",
+        "there names its requirements. AC-16 names eight, so those requirements also wait for M6.",
         "",
         "## Acceptance criteria",
         "",
-        "| AC | REQ (source of the pair) | Code files | Test files | Manual check | Evidence file "
-        "| Status |",
+        "| AC | REQ | Code files | Test files | Manual check | Evidence file | Status |",
         "| --- | --- | --- | --- | --- | --- | --- |",
     ]
     for ac in ACS:
-        req, source = AC_TO_REQ[ac]
+        reqs = ", ".join(AC_TO_REQ[ac])
         tests = sorted({test_file(node) for node in required_tests().get(ac, ())})
         manual_cell = MANUAL_HALF.get(ac, "none (automated)")
         evidence = _evidence(rows, [(ac, None)])
         lines.append(
-            f"| {ac} | {req} ({source}) | {_cell(list(CODE[ac]))} | {_cell(tests)} | "
+            f"| {ac} | {reqs} | {_cell(list(CODE[ac]))} | {_cell(tests)} | "
             f"{manual_cell} | {_cell(evidence)} | {_status_text(ac_status(ac, rows))} |"
         )
     lines += [
