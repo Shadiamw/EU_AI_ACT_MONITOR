@@ -270,6 +270,9 @@ Pass: those grants and triggers. Person: the deployer's name.
 In stage 1 every Person, Date, Service version, Evidence file and Result cell is empty.
 The Part 3 agent writes `AI agent` in Person for every row it records. Dates are
 year-month-day. The version is the 7-character commit. The result is pass, fail or empty.
+Each row is either empty or fully recorded. The Evidence file cell is the file's path
+from the repository root. A partly filled row fails
+`test_results_table_rows_are_empty_or_fully_recorded` in `tests/phase6/test_evidence_tools.py`.
 
 | Criterion | Check | Person | Date | Service version | Evidence file | Result |
 | --- | --- | --- | --- | --- | --- | --- |

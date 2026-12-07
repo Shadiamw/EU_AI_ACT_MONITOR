@@ -14,7 +14,7 @@ import subprocess
 import sys
 import threading
 from collections.abc import Iterator
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
@@ -391,8 +391,55 @@ def test_m7_grants_show_insert_select_and_one_blocking_trigger(
             conn.execute(text("REVOKE UPDATE ON TABLE ledger_entry FROM monitor_app"))
 
 
-def test_results_table_cells_are_empty_in_stage_1() -> None:
-    text = MANUAL.read_text(encoding="utf-8")
+RESULT_ROWS = (
+    ("AC-02", "M1"),
+    ("AC-09", "M2, the AC-09 half"),
+    ("M2 panels", "M2, the panel half"),
+    ("AC-13", "M3"),
+    ("AC-07", "M4"),
+    ("AC-18", "M5"),
+    ("AC-16", "M6"),
+    ("AC-06", "M7"),
+    ("REQ-06", "ANCHOR"),
+    ("REQ-14", "DEPLOY"),
+    ("REQ-16", "BACKUP"),
+    ("REQ-12", "ARTICLES"),
+)
+
+
+def _row_problems(cells: list[str], root: Path) -> list[str]:
+    """Why a results row is neither empty nor fully recorded; no problems means it is one of them.
+
+    Empty: the Person, Date, Service version, Evidence file and Result cells are all empty.
+    Fully recorded: Person is "AI agent" or a person's name, Date is a hyphenated
+    year-month-day date, the version is the 7-character commit, the evidence file names a
+    file that exists, given from the repository root, and Result is pass or fail.
+    """
+    person, day, version, evidence, result = cells[2:]
+    if not any(cells[2:]):
+        return []
+    problems: list[str] = []
+    if not person or not any(ch.isalpha() for ch in person):
+        problems.append("Person is not AI agent or a name")
+    elif person.lower() == "ai agent" and person != "AI agent":
+        problems.append("Person must be written exactly AI agent")
+    try:
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", day):
+            raise ValueError(day)
+        date.fromisoformat(day)
+    except ValueError:
+        problems.append("Date is not a hyphenated year-month-day date")
+    if not re.fullmatch(r"[0-9a-f]{7}", version):
+        problems.append("Service version is not a 7-character commit")
+    path = evidence.strip("`")
+    if not path or not (root / path).is_file():
+        problems.append("Evidence file does not name a file that exists")
+    if result not in ("pass", "fail"):
+        problems.append("Result is not pass or fail")
+    return problems
+
+
+def _check_results_table(text: str, root: Path) -> None:
     assert "## Results" in text
     start = text.index("## Results")
     rows = [
@@ -401,10 +448,84 @@ def test_results_table_cells_are_empty_in_stage_1() -> None:
         if line.startswith("| ") and not line.startswith("| Criterion") and "---" not in line
     ]
     assert len(rows) == 12
+    names = []
     for row in rows:
         cells = [cell.strip() for cell in row.strip("|").split("|")]
         assert len(cells) == 7, row
-        assert cells[2:] == ["", "", "", "", ""], row
+        names.append((cells[0], cells[1]))
+        assert _row_problems(cells, root) == [], row
+    assert tuple(names) == RESULT_ROWS
+
+
+def test_results_table_rows_are_empty_or_fully_recorded() -> None:
+    _check_results_table(MANUAL.read_text(encoding="utf-8"), ROOT)
+
+
+EVIDENCE = "docs/evidence/2026-12-10-abc1234/m3/m3-u1-u8.md"
+
+
+def _table_copy_with_ac13(tmp_path: Path, cells: str) -> str:
+    """A temporary copy of the results table: every row empty except AC-13 M3, set to cells.
+
+    The copy starts from the real table's text, so it keeps working after stage 2 fills the
+    real rows, and the evidence file is created under tmp_path, never under docs/.
+    """
+    text = MANUAL.read_text(encoding="utf-8")
+    lines = []
+    for line in text[text.index("## Results") :].splitlines():
+        if line.startswith("| ") and not line.startswith("| Criterion") and "---" not in line:
+            criterion, check = (cell.strip() for cell in line.strip("|").split("|")[:2])
+            filled = cells if (criterion, check) == ("AC-13", "M3") else " | | | |"
+            line = f"| {criterion} | {check} | {filled} |"
+        lines.append(line)
+    evidence = tmp_path / EVIDENCE
+    evidence.parent.mkdir(parents=True)
+    evidence.write_text("performed by an AI agent\n", encoding="utf-8")
+    copy = tmp_path / "manual_checks_copy.md"
+    copy.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return copy.read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize(
+    "cells",
+    [
+        pytest.param("AI agent | | | |", id="person-only"),
+        pytest.param(f" | 2026-12-10 | abc1234 | {EVIDENCE} | pass", id="no-person"),
+        pytest.param(f"AI agent | | abc1234 | {EVIDENCE} | pass", id="no-date"),
+        pytest.param(f"AI agent | 2026-12-10 | | {EVIDENCE} | pass", id="no-version"),
+        pytest.param("AI agent | 2026-12-10 | abc1234 | | pass", id="no-evidence"),
+        pytest.param(f"AI agent | 2026-12-10 | abc1234 | {EVIDENCE} | ", id="no-result"),
+        pytest.param(
+            "AI agent | 2026-12-10 | abc1234 | docs/evidence/missing.md | pass",
+            id="evidence-file-missing",
+        ),
+        pytest.param(
+            f"AI agent | 10/12/2026 | abc1234 | {EVIDENCE} | pass", id="date-not-hyphenated"
+        ),
+        pytest.param(f"AI agent | 2026-12-10 | abc12345 | {EVIDENCE} | pass", id="version-not-7"),
+        pytest.param(
+            f"AI agent | 2026-12-10 | abc1234 | {EVIDENCE} | passed", id="result-not-pass-or-fail"
+        ),
+    ],
+)
+def test_a_partly_filled_results_row_fails(tmp_path: Path, cells: str) -> None:
+    text = _table_copy_with_ac13(tmp_path, cells)
+    with pytest.raises(AssertionError, match=r"\| AC-13 \| M3 \|"):
+        _check_results_table(text, tmp_path)
+
+
+@pytest.mark.parametrize(
+    "cells",
+    [
+        pytest.param(f"AI agent | 2026-12-10 | abc1234 | `{EVIDENCE}` | pass", id="ai-agent-pass"),
+        pytest.param(
+            f"Robin Example | 2026-12-10 | abc1234 | {EVIDENCE} | fail", id="named-person-fail"
+        ),
+    ],
+)
+def test_a_fully_recorded_results_row_passes(tmp_path: Path, cells: str) -> None:
+    text = _table_copy_with_ac13(tmp_path, cells)
+    _check_results_table(text, tmp_path)
 
 
 def test_manual_check_step_lists_name_the_performer_and_the_evidence() -> None:

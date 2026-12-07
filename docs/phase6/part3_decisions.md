@@ -43,6 +43,7 @@ unknown. Stage 2 has not started.
 | P3-8 | The results table Person, Date, Service version, Evidence file and Result cells are empty in stage 1. | Part 3 Rule 7. |
 | P3-9 | Stage 2 is not started. No reset, clock or suite call is made against the deployment. | Part 3 Rule 10. The inputs of Rule 10 are not all present. |
 | P3-10 | `docs/traceability.md` is not written in stage 1. Part 3 rebuilds it in stage 2, in the same commit as each recorded result. | Part 3 files owned, stage 2 only. |
+| P3-11 | `test_results_table_rows_are_empty_or_fully_recorded` replaces `test_results_table_cells_are_empty_in_stage_1`. A row passes when it is empty or fully recorded: Person is `AI agent` or a name, Date is year-month-day with hyphens, the version is seven lowercase hexadecimal characters, the Evidence file is a path from the repository root to a file that exists, and Result is pass or fail. It also checks the twelve row names. | The old test would fail as soon as stage 2 records a result, and Part 3 Rule 15 and D5 allow no test change then. The version is a commit, so it is hexadecimal. The old test did not check the row names; the new one does. |
 
 ## M7 expected output (Compose / local Postgres, application role)
 
