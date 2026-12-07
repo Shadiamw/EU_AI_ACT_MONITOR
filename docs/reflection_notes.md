@@ -53,6 +53,6 @@ directed each commit. The manual checks that an AI agent performs are recorded a
 | LIM-07 dashboard item | Not built; the pinned shape governs (decision 340) | Audit finding F-02 |
 | Purge of retained data | Not built (decision 242, D9) | AC-05 accepts presence at six months and one day |
 | Automatic transmission to an authority, e-mail, named compliance officers, EU hosting | Out of scope | Phase 5 specification, section 1.3 |
-| Report reads | Phase 5 decision D19 said reading a stored report appends nothing. Decision D3 of the Final Cycle specification reverses it | REQ-14 says "views or changes an event record", and a report shows the whole record. Built as Part 1 Rule 7 and held until the other team agrees row A8 |
+| Report reads | Phase 5 decision D19 said reading a stored report appends nothing. Decision D3 of the Final Cycle specification reverses it | REQ-14 says "views or changes an event record", and a report shows the whole record. Built as Part 1 Rule 7. Row A8 is proposed by us, not agreed by the other team; Rule 7 is held until the end of 9 December 2026, Eastern time, then merged unless they object |
 | AC-05 | Tested with a mocked clock | The requirement itself calls this a stated testing limitation |
 | The Phase 6 rubric | Not in the repository | The file set of Part 4 follows the five items of the course description; the team compares it with the real rubric |

@@ -134,7 +134,9 @@ answer otherwise, this reading is withdrawn.
 
 **Not yet in the merged code.** A report shows the whole event record. Reading a stored report
 is not logged in the code on this branch. Logging it is Part 1 Rule 7 (contract row A8), built on
-the branch `phase6-part1-views` and held until the other team agrees to A8. REQ-14 stays
+the branch `phase6-part1-views`. Row A8 is proposed by us, not agreed by the other team. Rule 7
+is held until the end of 9 December 2026, Eastern time, then merged unless the other team
+objects. REQ-14 stays
 partial until the DEPLOY row is recorded (traceability.md).
 
 ## Part B. Cybersecurity

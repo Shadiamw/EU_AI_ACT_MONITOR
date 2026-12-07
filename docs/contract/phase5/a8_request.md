@@ -1,25 +1,45 @@
 # Row A8 request record
 
-What the team sent the other team on 30 November 2026, as far as it was supplied. This file
-records the request. Nothing in this repository sends anything.
+What the team sent the other team about contract row A8, and what followed, as far as it was
+supplied. This file records the messages. Nothing in this repository sends anything.
 
-## What is recorded
+## The request of 30 November 2026
 
-- **Sent:** 30 November 2026, as a **new message**, not as a reply to the 22 November 2026
-  thread ([agreement.md](agreement.md)).
-- **Subject:** "Phase 5 contract: three items to approve, a test window and one question".
-- **Its five points:**
-  1. Agree to contract row A8 ([delta.md](delta.md)): each successful
-     `GET /v1/events/{event_id}/report` and `GET /v1/reports/{report_id}` appends
-     `EVENT_VIEWED` for the event and the caller.
-  2. Answer **Q-4**: are event lists and the ledger export views of an event record?
-  3. Answer **Q-5**: the deadline anchor.
-  4. Send two or three time slots for their AC-16 trace on the deployed service.
-  5. Say whether the 190 resets between 22 November 2026 at 23:24 UTC and 23 November 2026 at
-     13:10 UTC were theirs.
-- **Not supplied:** the exact text as sent, and the list of recipients.
+- **Sent by:** Aayush Singh, on **Monday 30 November 2026 at 6:29 PM Eastern time**, as a
+  **new message**, not as a reply to the 22 November 2026 thread ([agreement.md](agreement.md)).
+- **To:** Aryan Dhillon, Ethan Bar, Shenghong Zhou and Alex Nicholas Ferreira.
+- **Subject:** "Phase 5 contract". The Final Cycle Implementation Specification gives the subject
+  as "Phase 5 contract: three items to approve, a test window and one question". That is not the
+  subject that was sent.
+- **What it asked about:** contract row A8 ([delta.md](delta.md)), **Q-4**, **Q-5**, two or
+  three time slots for the AC-16 trace, and the 190 resets between 22 November 2026 at 23:24 UTC
+  and 23 November 2026 at 13:10 UTC.
+- **Not supplied:** the exact text as sent.
 
-## Status
+The Final Cycle Implementation Specification, Part 4 Rule 3, gives a different subject line and
+describes the points in its own words; that description is not a record of the message. The
+notification of 7 December 2026 repeats a row A8 text under the words "As we wrote"; it is quoted
+in [agreement.md](agreement.md).
 
-Awaiting a reply. Row A8 is proposed, not agreed. If the other team declines, the Part 1 Rule 7
-pull request is closed unmerged, or reverted if it was already merged.
+## What followed
+
+- **No reply** from the other team by 7 December 2026.
+- **7 December 2026: a notification and a correction.** Aayush Singh sent the same four people
+  a notification, subject "Pod H contract decisions", and a correction as a reply on the same
+  thread, subject "Re: Pod H contract decisions". Their send times were not supplied. Both are
+  quoted in [agreement.md](agreement.md), section "Our messages of 7 December 2026". The
+  correction says that the built Rule 7 differs from the A8 text in one
+  case: a report read returns 500 INTERNAL_ERROR and stores nothing if the view cannot be
+  recorded, and concurrent reads wait on the ledger lock. It also says that a first read adds
+  REPORT_ASSEMBLED then EVENT_VIEWED.
+- **7 December 2026: a third message.** A separate message went to the same four people about
+  the Phase 5 autograder result. It is not part of the contract record and is not quoted here or
+  in agreement.md.
+
+## Status and the merge rule
+
+Row A8 is proposed by us and not agreed by the other team. Under the team's decision of
+7 December 2026, Part 1 Rule 7 (pull request 11) is merged only after the end of Wednesday
+9 December 2026, Eastern time, and only if the other team has not objected. If they object, it
+is removed before the merge into main: pull request 11 is closed unmerged, or reverted if it was
+already merged.

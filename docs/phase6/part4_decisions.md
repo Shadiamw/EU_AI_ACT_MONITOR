@@ -13,8 +13,10 @@ could not be checked, this file says so.
   The pull request into `phase6-integration` therefore also carries those two commits until
   they merge. When they do, merge `phase6-integration` into this branch, rebuild the matrix and
   re-run the runtime diff, as section 5 of the specification says.
-- Part 1 Rule 7 (report-read logging, pull request 11) is **not merged** and is held until the
-  other team agrees row A8. Every document says so.
+- Part 1 Rule 7 (report-read logging, pull request 11) is **not merged**. Row A8 is proposed by
+  us, not agreed by the other team. Under the team's decision of 7 December 2026, Rule 7 is held
+  until the end of 9 December 2026, Eastern time, then merged unless the other team objects; if
+  they object, it is removed before the merge into main. Every document says so.
 
 ## Inputs that were not supplied (nothing was guessed)
 

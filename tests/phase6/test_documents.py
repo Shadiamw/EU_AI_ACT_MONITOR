@@ -17,6 +17,7 @@ import pytest
 
 from app import harness
 from tests.phase6.appendix_texts import REPLY, REQUEST
+from tests.phase6.december_texts import CORRECTION, NOTIFICATION
 from tools import build_traceability as bt
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -278,24 +279,44 @@ def test_agreement_md_records_who_when_and_what_was_not_supplied() -> None:
         assert squash(fact) in text, fact
 
 
-def test_a8_request_md_records_the_five_points_and_what_was_not_supplied() -> None:
+def test_a8_request_md_records_the_request_what_followed_and_the_merge_rule() -> None:
     text = squash(read(A8_REQUEST))
     for fact in (
-        "30 November 2026",
+        "Aayush Singh, on **Monday 30 November 2026 at 6:29 PM Eastern time**",
         "new message",
         "not as a reply to the 22 November 2026 thread",
-        "Phase 5 contract: three items to approve, a test window and one question",
-        "agree to contract row A8",
+        "Aryan Dhillon, Ethan Bar, Shenghong Zhou and Alex Nicholas Ferreira",
+        '**Subject:** "Phase 5 contract".',
+        "That is not the subject that was sent",
+        "contract row A8",
         "Q-4",
         "Q-5",
-        "two or three time slots",
+        "two or three time slots for the AC-16 trace",
         "190 resets",
         "22 November 2026 at 23:24 UTC",
         "23 November 2026 at 13:10 UTC",
-        "exact text as sent",
-        "list of recipients",
+        "**Not supplied:** the exact text as sent",
+        "**No reply** from the other team by 7 December 2026",
+        "Pod H contract decisions",
+        "500 INTERNAL_ERROR",
+        "REPORT_ASSEMBLED then EVENT_VIEWED",
+        "proposed by us and not agreed by the other team",
+        "after the end of Wednesday 9 December 2026, Eastern time",
+        "removed before the merge into main",
     ):
         assert squash(fact).lower() in text.lower(), fact
+
+
+def test_agreement_md_quotes_our_messages_of_7_december_exactly_and_in_order() -> None:
+    text = squash(read(AGREEMENT))
+    position = text.index("Our messages of 7 December 2026")
+    for paragraph in (*NOTIFICATION, *CORRECTION):
+        wanted = re.sub(r"\s+", " ", paragraph).strip()
+        found = text.find(wanted, position)
+        assert found != -1, wanted[:80]
+        position = found + len(wanted)
+    for fact in ("Pod H contract decisions", "Re: Pod H contract decisions", "not supplied"):
+        assert fact in text, fact
 
 
 def test_the_delta_status_line_says_agreed_and_has_row_a8() -> None:

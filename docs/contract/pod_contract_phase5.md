@@ -124,8 +124,10 @@ endpoints, and viewers keeping access to `POST /v1/webhooks` and the test endpoi
 | A8 | Change | `GET /v1/events/{event_id}/report` and `GET /v1/reports/{report_id}` | Each successful read appends EVENT_VIEWED for the event and the caller. Proposed, not yet agreed. | Built by Part 1 Rule 7 (`phase6-part1-views`, held) |
 
 Not agreed by the other team. It was requested on 30
-November 2026 ([request](phase5/a8_request.md)). It is built on branch
-`phase6-part1-views` and is held until the other team agrees.
+November 2026 ([request](phase5/a8_request.md)). It is proposed by us, not agreed by the other
+team, and built on branch `phase6-part1-views`. It is held until the end of 9 December 2026,
+Eastern time, then merged unless the other team objects; if they object, it is removed before
+the merge into main.
 
 ## 4. Open questions to the other team (30 November 2026)
 
