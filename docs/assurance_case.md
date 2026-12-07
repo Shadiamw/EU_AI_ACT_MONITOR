@@ -67,12 +67,14 @@ reviewer's first report request (Phase 5 specification, section 3.1). REQ-12's "
 is confirmed" is judged on that reading.
 
 **Does not claim.** The deadline runs from the reviewer's assignment, not from the provider
-becoming aware, which is a difference from Article 73(2) (article check, row 9); the anchor is
-Q-5 and awaits the other team. The qualifiers "serious" and "irreversible" of Article 3(49)
+becoming aware, which differs from Article 73(2), article check row 9. The report shows the
+detection time and the determination time side by side. The other team was asked about this as
+Q-5 and has not answered. The qualifiers "serious" and "irreversible" of Article 3(49)
 are not in any field name (row 5). With `working_days` set a deadline is longer than the Act's
 days (row 10; LIM-15, working days use UTC days). The service sends nothing to an authority
-(row 12). Whether a report is usable as an actual submission is a judgment M3 is meant to make,
-and M3 waits for Q-5. Not done.
+(row 12). Whether a report is usable as an actual submission is a judgment M3 is meant to make.
+M3 is performed on the stated assumption that the deadline keeps counting from the assignment
+with both times shown, and is redone if the other team answers otherwise.
 
 ### A3. Article 12: record-keeping
 

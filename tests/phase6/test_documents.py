@@ -486,6 +486,7 @@ def test_the_assurance_case_states_what_it_must_state() -> None:
         "30 November 2026",
         "severity counts as confirmed at the reviewer's first report request",
         "Q-4",
+        "M3 is performed on the stated assumption that the deadline keeps counting from the assignment",
         "performed by an AI agent",
         "awaits the instructor's ruling",
         "published test keys",
