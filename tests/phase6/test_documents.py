@@ -165,7 +165,7 @@ def test_a_manual_half_by_an_ai_agent_is_complete_performed_by_an_ai_agent() -> 
 
 
 def test_a_manual_half_by_a_named_person_is_complete_performed_by_a_person() -> None:
-    found = statuses(results(done("AC-18", "M5", person="Aryan Dhillon")))
+    found = statuses(results(done("AC-18", "M5", person="Test Person")))
     assert found["AC-18"].status == bt.BY_PERSON
     # REQ-16 also needs its BACKUP row.
     assert found["REQ-16"].status == bt.PARTIAL
@@ -201,7 +201,7 @@ def test_req_14_is_complete_only_when_its_deploy_row_passes() -> None:
 def test_req_12_needs_m3_m6_and_its_articles_row_and_an_ai_row_makes_it_an_ai_status() -> None:
     rows = (
         done("AC-13", "M3"),
-        done("AC-16", "M6", person="Aryan Dhillon"),
+        done("AC-16", "M6", person="Test Person"),
     )
     assert statuses(results(*rows))["REQ-12"].status == bt.PARTIAL
     found = statuses(results(*rows, done("REQ-12", "ARTICLES")))
@@ -345,10 +345,20 @@ def test_the_consolidated_contract_starts_with_the_status_line_and_lists_a8_sepa
     delta = read(DELTA)
     for row_id in [f"Δ{n}" for n in range(1, 12)] + [f"A{n}" for n in range(1, 8)]:
         [line] = re.findall(rf"^\| {row_id} \|.*$", delta, re.MULTILINE)
+        # delta.md sits in phase5/, so its relative links gain that folder in the contract.
+        line = line.replace("](report.schema.json)", "](phase5/report.schema.json)")
         assert line in agreed, row_id
         assert line not in proposed
     assert "| A8 |" in proposed and "| A8 |" not in agreed.split("## 2.")[1]
     assert "report.schema.json" in text
+
+
+def test_every_relative_link_in_the_contract_points_at_a_file_that_exists() -> None:
+    targets = re.findall(r"\]\(([^)\s]+)\)", read(CONTRACT))
+    assert "phase5/report.schema.json" in targets
+    for target in targets:
+        if not target.startswith(("http://", "https://", "#")):
+            assert (CONTRACT.parent / target.split("#")[0]).is_file(), target
 
 
 def test_the_contract_does_not_claim_an_approval_that_was_not_given() -> None:

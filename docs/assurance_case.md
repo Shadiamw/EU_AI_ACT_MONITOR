@@ -10,8 +10,8 @@ requirement and criterion is computed in [traceability.md](traceability.md), not
 
 **Who performed which checks.** The manual checks M1 to M5 and the ANCHOR, DEPLOY and ARTICLES
 rows of the results table in [manual_checks_phase5.md](manual_checks_phase5.md) are performed by
-an AI agent (the Part 3 agent), not by a person. At the time of writing none has been done: the
-results table is empty. Where one is recorded, it is recorded as performed by an AI agent.
+an AI agent (the Part 3 agent), not by a person, and each is recorded there as performed by an AI
+agent. The results table holds each check's result.
 **Whether a check performed by an AI agent satisfies the wording of each criterion on manual
 checks awaits the instructor's ruling.** M6 is performed by a named member of our team, not by
 the other team. M7 and the backup record are for the deployer. Those checks are performed by
