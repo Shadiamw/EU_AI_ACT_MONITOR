@@ -3,7 +3,8 @@
 - docs/decisions.md holds the spec's decision records D1 to D20 as numbers 234 to 253, under
   their own heading, between the Phase 4 integration block and the Part 1 block (spec 12).
 - docs/contract/phase5/delta.md lists the as-built contract changes outside spec 9.2 (audit
-  section 8; decisions 287 and 300).
+  section 8; decisions 287 and 300). Its status line reads agreed for rows Δ1 to Δ11 and A1 to
+  A7 (22 November 2026), and the consolidated contract file now exists (Phase 6 Part 4 Rule 4).
 - Decision 319 and README section 17 record that the LIM-03 advisory slot is not built.
 - The Model 1 diagram draws the ERASED marker (spec 8.2).
 - Manual check M2 covers the report, submission and health panels.
@@ -56,6 +57,13 @@ def test_spec_decisions_d1_to_d20_are_numbers_234_to_253_in_their_own_block() ->
     assert all(counts[n] == 1 for n in range(234, 254))
 
 
+def test_the_delta_status_line_reads_agreed_and_the_contract_file_exists() -> None:
+    first = _read(DELTA).split("\n## ")[0]
+    assert "agreed for Δ1 to Δ11 and A1 to A7" in first
+    assert "22 November 2026" in first
+    assert (DELTA.parent.parent / "pod_contract_phase5.md").exists()
+
+
 def test_the_delta_lists_the_as_built_additions_as_proposed() -> None:
     text = _read(DELTA)
     assert "X-Report-Sha256" in text
@@ -85,7 +93,6 @@ def test_the_delta_lists_the_as_built_additions_as_proposed() -> None:
         assert token in section, token
     assert "| A5 |" in section
     assert section.lower().count("proposed") >= 1
-    assert not (DELTA.parent.parent / "pod_contract_phase5.md").exists()
 
 
 def test_the_lim03_advisory_slot_is_recorded_as_not_built() -> None:

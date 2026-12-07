@@ -1,0 +1,388 @@
+"""Build docs/traceability.md: the status of every REQ and AC, computed from recorded evidence.
+
+    python tools/build_traceability.py            # write docs/traceability.md
+    python tools/build_traceability.py --check    # exit 1 if the committed file is stale
+
+Inputs, all in this repository: the tests that tools/check_acceptance.py names for each
+criterion, the code and manual-check tables below, and the results table of
+docs/manual_checks_phase5.md. Nothing is read from the network and nothing is guessed: a
+status says "partial" and names what is missing until the evidence is recorded (Phase 6 Part 4
+Rule 5, General Rule 6). Whoever records a result rebuilds this file in the same commit.
+"""
+
+from __future__ import annotations
+
+import re
+import sys
+from dataclasses import dataclass
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+MANUAL = ROOT / "docs" / "manual_checks_phase5.md"
+OUTPUT = ROOT / "docs" / "traceability.md"
+
+try:
+    from tools import check_acceptance
+except ModuleNotFoundError:  # run as `python tools/build_traceability.py`
+    sys.path.insert(0, str(ROOT))
+    from tools import check_acceptance
+
+AUTOMATED = "complete on automated evidence"
+BY_PERSON = "complete, performed by a person"
+BY_AGENT = "complete, performed by an AI agent"
+PARTIAL = "partial"
+
+NOTE = (
+    "Complete, performed by an AI agent means an AI agent did the manual check. Whether that "
+    "satisfies the criterion's wording on manual checks awaits the instructor's ruling."
+)
+
+REQS = (
+    "REQ-01",
+    "REQ-02",
+    "REQ-03",
+    "REQ-04",
+    "REQ-05",
+    "REQ-06",
+    "REQ-07",
+    "REQ-08a",
+    "REQ-08b",
+    "REQ-09",
+    "REQ-10",
+    "REQ-11",
+    "REQ-12",
+    "REQ-13",
+    "REQ-14",
+    "REQ-15",
+    "REQ-16",
+)
+ACS = tuple(f"AC-{n:02d}" for n in range(1, 19))
+
+# The REQ-to-AC map. Project Requirements.docx, which holds the authoritative map, was not
+# supplied to the agent that wrote this file. Each pair names where it comes from. "inferred"
+# pairs are UNVERIFIED: they follow the names of the tests and the routes, and a person must
+# compare them with Project Requirements.docx.
+SPEC5 = "Phase 5 spec 0.2"
+SPEC6 = "Final Cycle spec section 8"
+README = "README 8.2"
+INFERRED = "inferred, UNVERIFIED"
+AC_TO_REQ: dict[str, tuple[str, str]] = {
+    "AC-01": ("REQ-01", SPEC6),
+    "AC-02": ("REQ-02", SPEC5),
+    "AC-03": ("REQ-03", INFERRED),
+    "AC-04": ("REQ-04", README),
+    "AC-05": ("REQ-05", SPEC5),
+    "AC-06": ("REQ-06", SPEC5),
+    "AC-07": ("REQ-07", SPEC5),
+    "AC-08": ("REQ-08a", INFERRED),
+    "AC-09": ("REQ-08b", SPEC5),
+    "AC-10": ("REQ-09", INFERRED),
+    "AC-11": ("REQ-10", INFERRED),
+    "AC-12": ("REQ-11", README),
+    "AC-13": ("REQ-12", SPEC5),
+    "AC-14": ("REQ-13", SPEC5),
+    "AC-15": ("REQ-14", SPEC6),
+    "AC-16": ("REQ-12", SPEC6),
+    "AC-17": ("REQ-15", INFERRED),
+    "AC-18": ("REQ-16", SPEC5),
+}
+
+# The manual half of an AC, and the results-table row that records it (Part 3 Rule 7).
+MANUAL_HALF = {
+    "AC-02": "M1",
+    "AC-06": "M7",
+    "AC-07": "M4",
+    "AC-09": "M2",
+    "AC-13": "M3",
+    "AC-16": "M6",
+    "AC-18": "M5",
+}
+# A REQ with a row of its own: the row's Check cell names it.
+OWN_ROW = {"REQ-06": "ANCHOR", "REQ-12": "ARTICLES", "REQ-14": "DEPLOY", "REQ-16": "BACKUP"}
+
+CODE: dict[str, tuple[str, ...]] = {
+    "AC-01": ("app/ingestion.py", "app/api/ingestion_routes.py", "tools/emit_metrics.py"),
+    "AC-02": ("app/gaps.py", "app/worker.py", "app/notifications.py"),
+    "AC-03": ("app/ingestion.py", "app/api/ingestion_routes.py"),
+    "AC-04": ("app/notifications.py", "app/webhooks.py", "app/api/webhook_routes.py"),
+    "AC-05": ("app/retention.py",),
+    "AC-06": (
+        "app/ledger/canonical.py",
+        "app/ledger/service.py",
+        "app/ledger/verify.py",
+        "app/ledger_ops.py",
+        "tools/verify_ledger.py",
+        "tools/chain_head.py",
+        "tools/m7_grants.sql",
+    ),
+    "AC-07": ("app/review.py", "app/evidence.py"),
+    "AC-08": ("app/api/report_routes.py", "app/reports.py"),
+    "AC-09": ("app/dispositions.py", "app/api/disposition_routes.py"),
+    "AC-10": ("app/dispositions.py",),
+    "AC-11": ("app/deadlines.py", "app/dispositions.py"),
+    "AC-12": ("app/escalations.py",),
+    "AC-13": (
+        "app/reports.py",
+        "app/report_template.py",
+        "app/report_render.py",
+        "app/api/report_routes.py",
+        "docs/contract/phase5/report.schema.json",
+    ),
+    "AC-14": ("app/auth.py", "app/api/disposition_routes.py", "app/api/report_routes.py"),
+    "AC-15": ("app/audit.py", "app/ledger/service.py"),
+    "AC-16": ("tools/demo_phase5.py", "app/reports.py", "app/dispositions.py"),
+    "AC-17": ("app/deadlines.py", "app/review.py"),
+    "AC-18": (
+        "app/retention.py",
+        "app/personal_data.py",
+        "app/api/erasure_routes.py",
+        "tools/check_erasure_chain.py",
+    ),
+}
+OWN_ROW_CODE: dict[str, tuple[str, ...]] = {
+    "REQ-06": ("tools/chain_head.py", ".github/workflows/chain-head.yml"),
+    "REQ-12": ("app/report_template.py", "docs/evidence/article_check.md"),
+    "REQ-14": ("scripts/deploy-fly.sh", "app/audit.py"),
+    "REQ-16": ("docs/operations.md",),
+}
+
+COLUMNS = ("Criterion", "Check", "Person", "Date", "Service version", "Evidence file", "Result")
+
+
+@dataclass(frozen=True)
+class Row:
+    """One row of the results table in docs/manual_checks_phase5.md."""
+
+    criterion: str
+    check: str
+    person: str
+    date: str
+    version: str
+    evidence: str
+    result: str
+
+    def missing(self) -> list[str]:
+        gaps = [
+            name
+            for name, value in (
+                ("Person", self.person),
+                ("Date", self.date),
+                ("Service version", self.version),
+                ("Evidence file", self.evidence),
+            )
+            if not value.strip()
+        ]
+        if self.result.strip().lower() != "pass":
+            gaps.append("Result pass" if not self.result.strip() else f"Result {self.result}")
+        return gaps
+
+    def performer_status(self) -> str:
+        return BY_AGENT if self.person.strip().lower() == "ai agent" else BY_PERSON
+
+
+@dataclass(frozen=True)
+class Status:
+    status: str
+    missing: tuple[str, ...] = ()
+
+
+def results_rows(text: str) -> list[Row]:
+    """The rows of the table under '## Results' (Part 3 Rule 7)."""
+    start = text.index("## Results")
+    rows: list[Row] = []
+    header_seen = False
+    for line in text[start:].splitlines()[1:]:
+        if line.startswith("## "):
+            break
+        if not line.startswith("|"):
+            continue
+        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+        if cells[0] == "Criterion":
+            header_seen = tuple(cells) == COLUMNS
+            if not header_seen:
+                raise ValueError(f"unexpected results table header: {cells}")
+            continue
+        if not header_seen or set(cells[0]) <= {"-", " "}:
+            continue
+        if len(cells) != len(COLUMNS):
+            raise ValueError(f"results row has {len(cells)} cells: {line}")
+        rows.append(Row(*cells))
+    if not header_seen:
+        raise ValueError("the results table was not found")
+    return rows
+
+
+def test_exists(node: str) -> bool:
+    """Whether a test named by tools/check_acceptance.py exists in the tree."""
+    module, _, name = node.partition("::")
+    path = ROOT / (module.replace(".", "/") + ".py")
+    if not path.is_file():
+        return False
+    if not name:
+        return True
+    return (
+        re.search(rf"^\s*(async\s+)?def {re.escape(name)}\(", path.read_text("utf-8"), re.M)
+        is not None
+    )
+
+
+def test_file(node: str) -> str:
+    return node.partition("::")[0].replace(".", "/") + ".py"
+
+
+def required_tests() -> dict[str, tuple[str, ...]]:
+    return check_acceptance.required_criteria()
+
+
+def ac_status(ac: str, rows: list[Row]) -> Status:
+    missing = [f"test {node}" for node in required_tests().get(ac, ()) if not test_exists(node)]
+    if not required_tests().get(ac):
+        missing.append("no test named in tools/check_acceptance.py")
+    if missing:
+        return Status(PARTIAL, tuple(missing))
+    if ac not in MANUAL_HALF:
+        return Status(AUTOMATED)
+    found = [row for row in rows if row.criterion == ac]
+    if not found:
+        return Status(PARTIAL, (f"results row {ac} {MANUAL_HALF[ac]}",))
+    row = found[0]
+    gaps = row.missing()
+    if gaps:
+        return Status(PARTIAL, (f"{MANUAL_HALF[ac]}: {', '.join(gaps)}",))
+    return Status(row.performer_status())
+
+
+def own_row(req: str, rows: list[Row]) -> Row | None:
+    for row in rows:
+        if row.criterion == req and row.check == OWN_ROW.get(req):
+            return row
+    return None
+
+
+def req_acs(req: str) -> list[str]:
+    return [ac for ac in ACS if AC_TO_REQ[ac][0] == req]
+
+
+def req_status(req: str, rows: list[Row]) -> Status:
+    parts: list[str] = []
+    missing: list[str] = []
+    for ac in req_acs(req):
+        status = ac_status(ac, rows)
+        parts.append(status.status)
+        missing.extend(f"{ac} {item}" for item in status.missing)
+    if not parts:
+        missing.append("no criterion mapped")
+    if req in OWN_ROW:
+        row = own_row(req, rows)
+        if row is None:
+            missing.append(f"results row {req} {OWN_ROW[req]}")
+        elif row.missing():
+            missing.append(f"{OWN_ROW[req]}: {', '.join(row.missing())}")
+        else:
+            parts.append(row.performer_status())
+    if missing:
+        return Status(PARTIAL, tuple(missing))
+    for wanted in (BY_AGENT, BY_PERSON):
+        if wanted in parts:
+            return Status(wanted)
+    return Status(AUTOMATED)
+
+
+def _cell(items: list[str]) -> str:
+    return "<br>".join(items) if items else "none"
+
+
+def _evidence(rows: list[Row], keys: list[tuple[str, str | None]]) -> list[str]:
+    files: list[str] = []
+    for criterion, check in keys:
+        for row in rows:
+            named = row.evidence.strip()
+            matches = row.criterion == criterion and (check is None or row.check == check)
+            if matches and named and named not in files:
+                files.append(named)
+    return files
+
+
+def _status_text(status: Status) -> str:
+    if not status.missing:
+        return status.status
+    return f"{status.status}. Missing: {'; '.join(status.missing)}"
+
+
+def build(manual_text: str | None = None) -> str:
+    rows = results_rows(manual_text if manual_text is not None else MANUAL.read_text("utf-8"))
+    lines = [
+        "# Traceability matrix",
+        "",
+        NOTE,
+        "",
+        "Built by `tools/build_traceability.py` from the tests named in",
+        "`tools/check_acceptance.py`, the results table of `docs/manual_checks_phase5.md` and the",
+        "tables in the tool. Do not edit it by hand: a CI test fails when this file differs from a",
+        "fresh build. Whoever records a result rebuilds it in the same commit.",
+        "",
+        "Statuses: complete on automated evidence; complete, performed by a person; complete,",
+        "performed by an AI agent; partial. A manual half counts only with a Person, a date, a",
+        "service version, an evidence file and the result pass in the results table.",
+        "",
+        "**The REQ-to-AC map is UNVERIFIED in part.** `Project Requirements.docx` was not supplied",
+        "to the agent that wrote this tool. Each pair below names its source; pairs marked",
+        "inferred follow the names of the tests and routes and must be compared with that",
+        "document by a person.",
+        "",
+        "## Acceptance criteria",
+        "",
+        "| AC | REQ (source of the pair) | Code files | Test files | Manual check | Evidence file "
+        "| Status |",
+        "| --- | --- | --- | --- | --- | --- | --- |",
+    ]
+    for ac in ACS:
+        req, source = AC_TO_REQ[ac]
+        tests = sorted({test_file(node) for node in required_tests().get(ac, ())})
+        manual_cell = MANUAL_HALF.get(ac, "none (automated)")
+        evidence = _evidence(rows, [(ac, None)])
+        lines.append(
+            f"| {ac} | {req} ({source}) | {_cell(list(CODE[ac]))} | {_cell(tests)} | "
+            f"{manual_cell} | {_cell(evidence)} | {_status_text(ac_status(ac, rows))} |"
+        )
+    lines += [
+        "",
+        "## Requirements",
+        "",
+        "| REQ | Criteria | Code files | Test files | Manual checks | Evidence file | Status |",
+        "| --- | --- | --- | --- | --- | --- | --- |",
+    ]
+    for req in REQS:
+        acs = req_acs(req)
+        code = sorted({path for ac in acs for path in CODE[ac]} | set(OWN_ROW_CODE.get(req, ())))
+        tests = sorted({test_file(node) for ac in acs for node in required_tests().get(ac, ())})
+        manual = [MANUAL_HALF[ac] for ac in acs if ac in MANUAL_HALF]
+        keys: list[tuple[str, str | None]] = [(ac, None) for ac in acs]
+        if req in OWN_ROW:
+            manual.append(OWN_ROW[req])
+            keys.append((req, OWN_ROW[req]))
+        lines.append(
+            f"| {req} | {_cell(acs)} | {_cell(code)} | {_cell(tests)} | {_cell(manual)} | "
+            f"{_cell(_evidence(rows, keys))} | {_status_text(req_status(req, rows))} |"
+        )
+    return "\n".join(lines) + "\n"
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = list(sys.argv[1:] if argv is None else argv)
+    if args not in ([], ["--check"]):
+        print("usage: build_traceability.py [--check]", file=sys.stderr)
+        return 2
+    fresh = build()
+    if args == ["--check"]:
+        current = OUTPUT.read_text("utf-8") if OUTPUT.exists() else ""
+        if current.replace("\r\n", "\n") != fresh:
+            print("docs/traceability.md is stale: run python tools/build_traceability.py")
+            return 1
+        return 0
+    OUTPUT.write_text(fresh, encoding="utf-8", newline="\n")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

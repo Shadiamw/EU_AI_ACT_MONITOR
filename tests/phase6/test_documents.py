@@ -1,0 +1,477 @@
+"""Phase 6 Part 4: the documents, the traceability matrix and the links between them.
+
+- docs/traceability.md equals a fresh build, and every status is computed from recorded
+  evidence (Rule 5).
+- Every AC code in the README and the matrix is in the registry _CRITERIA of app/harness.py,
+  and every REQ code is in the REQ list of tools/build_traceability.py (Part 4 tests).
+- docs/contract/phase5/agreement.md quotes both appendix texts exactly (Rule 2).
+- docs/assurance_case.md links only to files and tests that exist (Rule 8).
+"""
+
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+import pytest
+
+from app import harness
+from tests.phase6.appendix_texts import REPLY, REQUEST
+from tools import build_traceability as bt
+
+ROOT = Path(__file__).resolve().parents[2]
+DOCS = ROOT / "docs"
+README = ROOT / "README.md"
+TRACE = DOCS / "traceability.md"
+AGREEMENT = DOCS / "contract" / "phase5" / "agreement.md"
+A8_REQUEST = DOCS / "contract" / "phase5" / "a8_request.md"
+DELTA = DOCS / "contract" / "phase5" / "delta.md"
+CONTRACT = DOCS / "contract" / "pod_contract_phase5.md"
+ASSURANCE = DOCS / "assurance_case.md"
+ARTICLE_CHECK = DOCS / "evidence" / "article_check.md"
+RUNTIME_DIFF = DOCS / "evidence" / "runtime_diff.txt"
+INSTALL = DOCS / "install_and_demo.md"
+REFLECTION = DOCS / "reflection_notes.md"
+MODELS = DOCS / "models" / "phase5_models.md"
+
+IMAGE_PATHS = (
+    "Dockerfile",
+    "pyproject.toml",
+    "alembic.ini",
+    "app",
+    "migrations",
+    "tools",
+    "tests",
+    "scripts",
+    "pod_spec.txt",
+)
+HEALTHZ_KEYS = (
+    "sweeper_last_ran_seconds_ago",
+    "pending_deliveries",
+    "oldest_pending_delivery_seconds",
+    "overdue_escalations",
+    "version",
+    "last_verification",
+    "last_verification_age_seconds",
+    "reset_count",
+)
+
+
+def read(path: Path) -> str:
+    return path.read_text(encoding="utf-8")
+
+
+def section(text: str, heading: str) -> str:
+    start = text.index(heading)
+    following = text.find("\n## ", start + len(heading))
+    return text[start : following if following != -1 else len(text)]
+
+
+def squash(text: str) -> str:
+    """Quote markers removed and every run of whitespace made one space."""
+    unquoted = "\n".join(re.sub(r"^\s*>\s?", "", line) for line in text.splitlines())
+    return re.sub(r"\s+", " ", unquoted).strip()
+
+
+# The traceability matrix -----------------------------------------------------------------
+
+
+def results(*rows: tuple[str, ...]) -> str:
+    header = "| " + " | ".join(bt.COLUMNS) + " |\n| " + " | ".join("---" for _ in bt.COLUMNS) + " |"
+    body = "\n".join("| " + " | ".join(row) + " |" for row in rows)
+    return f"# Manual checks\n\n## Results\n\n{header}\n{body}\n"
+
+
+def statuses(manual: str) -> dict[str, bt.Status]:
+    rows = bt.results_rows(manual)
+    found = {ac: bt.ac_status(ac, rows) for ac in bt.ACS}
+    found.update({req: bt.req_status(req, rows) for req in bt.REQS})
+    return found
+
+
+def done(criterion: str, check: str, person: str = "AI agent") -> tuple[str, ...]:
+    return (criterion, check, person, "2026-12-10", "abc1234", "docs/evidence/x/out.txt", "pass")
+
+
+def test_the_committed_matrix_equals_a_fresh_build() -> None:
+    assert read(TRACE).replace("\r\n", "\n") == bt.build(), (
+        "run python tools/build_traceability.py and commit docs/traceability.md"
+    )
+
+
+def test_the_matrix_has_one_row_per_req_and_per_ac_and_the_required_note() -> None:
+    text = read(TRACE)
+    assert bt.NOTE in text
+    ac_rows = re.findall(r"^\| (AC-\d\d) \|", text, re.MULTILINE)
+    req_rows = re.findall(r"^\| (REQ-\d\d[ab]?) \|", text, re.MULTILINE)
+    assert ac_rows == [f"AC-{n:02d}" for n in range(1, 19)]
+    assert req_rows == [f"REQ-{n:02d}{s}" for n in range(1, 17) for s in _suffixes(n)]
+    assert len(req_rows) == 17
+
+
+def _suffixes(n: int) -> tuple[str, ...]:
+    return ("a", "b") if n == 8 else ("",)
+
+
+def test_every_status_is_one_of_the_four_values() -> None:
+    allowed = (bt.AUTOMATED, bt.BY_PERSON, bt.BY_AGENT, bt.PARTIAL)
+    for line in read(TRACE).splitlines():
+        if re.match(r"^\| (AC|REQ)-", line):
+            status = line.strip().strip("|").split("|")[-1].strip()
+            assert status.startswith(allowed), line
+
+
+def test_codes_in_the_readme_and_the_matrix_are_in_the_registries() -> None:
+    text = read(README) + "\n" + read(TRACE)
+    assert set(re.findall(r"\bAC-\d\d\b", text)) <= set(harness._CRITERIA)
+    assert set(re.findall(r"\bREQ-\d\d[ab]?\b", text)) <= set(bt.REQS)
+    assert set(bt.ACS) == set(harness._CRITERIA)
+    assert set(bt.AC_TO_REQ) == set(bt.ACS)
+    assert {req for req, _ in bt.AC_TO_REQ.values()} <= set(bt.REQS)
+
+
+def test_the_mapping_of_each_criterion_names_its_source_and_marks_inferred_pairs() -> None:
+    text = read(TRACE)
+    assert "UNVERIFIED" in text
+    assert "Project Requirements.docx" in text
+    for ac, (_, source) in bt.AC_TO_REQ.items():
+        assert source, ac
+    inferred = [ac for ac, (_, source) in bt.AC_TO_REQ.items() if source == bt.INFERRED]
+    for ac in inferred:
+        [row] = [line for line in text.splitlines() if line.startswith(f"| {ac} |")]
+        assert bt.INFERRED in row
+
+
+def test_with_no_results_recorded_only_the_automated_criteria_are_complete() -> None:
+    found = statuses(results())
+    manual = set(bt.MANUAL_HALF)
+    for ac in bt.ACS:
+        expected = bt.PARTIAL if ac in manual else bt.AUTOMATED
+        assert found[ac].status == expected, ac
+    assert found["REQ-01"].status == bt.AUTOMATED
+    for req in ("REQ-03", "REQ-04", "REQ-05", "REQ-08a", "REQ-09", "REQ-10", "REQ-11"):
+        assert found[req].status == bt.AUTOMATED, req
+    for req in ("REQ-13", "REQ-15"):
+        assert found[req].status == bt.AUTOMATED, req
+    for req in ("REQ-02", "REQ-06", "REQ-07", "REQ-08b", "REQ-12", "REQ-14", "REQ-16"):
+        assert found[req].status == bt.PARTIAL, req
+
+
+def test_a_manual_half_by_an_ai_agent_is_complete_performed_by_an_ai_agent() -> None:
+    found = statuses(results(done("AC-02", "M1")))
+    assert found["AC-02"].status == bt.BY_AGENT
+    assert found["REQ-02"].status == bt.BY_AGENT
+
+
+def test_a_manual_half_by_a_named_person_is_complete_performed_by_a_person() -> None:
+    found = statuses(results(done("AC-18", "M5", person="Aryan Dhillon")))
+    assert found["AC-18"].status == bt.BY_PERSON
+    # REQ-16 also needs its BACKUP row.
+    assert found["REQ-16"].status == bt.PARTIAL
+    assert "BACKUP" in " ".join(found["REQ-16"].missing)
+
+
+@pytest.mark.parametrize(
+    ("field", "name"),
+    [(2, "Person"), (3, "Date"), (4, "Service version"), (5, "Evidence file"), (6, "Result")],
+)
+def test_a_row_missing_one_cell_is_partial_and_names_it(field: int, name: str) -> None:
+    row = list(done("AC-07", "M4"))
+    row[field] = ""
+    found = statuses(results(tuple(row)))
+    assert found["AC-07"].status == bt.PARTIAL
+    assert name in " ".join(found["AC-07"].missing)
+
+
+def test_a_result_that_is_not_pass_is_partial() -> None:
+    row = (*done("AC-07", "M4")[:6], "fail")
+    found = statuses(results(row))
+    assert found["AC-07"].status == bt.PARTIAL
+    assert "fail" in " ".join(found["AC-07"].missing)
+
+
+def test_req_14_is_complete_only_when_its_deploy_row_passes() -> None:
+    assert statuses(results())["REQ-14"].status == bt.PARTIAL
+    found = statuses(results(done("REQ-14", "DEPLOY")))
+    assert found["REQ-14"].status == bt.BY_AGENT
+    assert found["AC-15"].status == bt.AUTOMATED
+
+
+def test_req_12_needs_m3_m6_and_its_articles_row_and_an_ai_row_makes_it_an_ai_status() -> None:
+    rows = (
+        done("AC-13", "M3"),
+        done("AC-16", "M6", person="Aryan Dhillon"),
+    )
+    assert statuses(results(*rows))["REQ-12"].status == bt.PARTIAL
+    found = statuses(results(*rows, done("REQ-12", "ARTICLES")))
+    assert found["REQ-12"].status == bt.BY_AGENT
+
+
+def test_req_06_needs_its_anchor_row_as_well_as_ac_06() -> None:
+    found = statuses(results(done("AC-06", "M7", person="the deployer")))
+    assert found["AC-06"].status == bt.BY_PERSON
+    assert found["REQ-06"].status == bt.PARTIAL
+    found = statuses(results(done("AC-06", "M7", person="the deployer"), done("REQ-06", "ANCHOR")))
+    assert found["REQ-06"].status == bt.BY_AGENT
+
+
+def test_a_missing_gate_test_makes_a_criterion_partial(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(bt, "test_exists", lambda node: False)
+    found = statuses(results())
+    assert found["AC-01"].status == bt.PARTIAL
+    assert "test tests.part1.test_ingestion" in " ".join(found["AC-01"].missing)
+
+
+def test_every_test_named_by_the_gate_exists() -> None:
+    for ac, names in bt.required_tests().items():
+        for node in names:
+            assert bt.test_exists(node), f"{ac}: {node}"
+
+
+def test_every_code_file_in_the_matrix_exists() -> None:
+    paths = {path for files in bt.CODE.values() for path in files}
+    paths |= {path for files in bt.OWN_ROW_CODE.values() for path in files}
+    assert [p for p in sorted(paths) if not (ROOT / p).exists()] == []
+
+
+def test_every_evidence_file_in_the_results_table_exists() -> None:
+    for row in bt.results_rows(read(DOCS / "manual_checks_phase5.md")):
+        if row.evidence.strip():
+            assert (ROOT / row.evidence.strip()).is_file(), row
+
+
+def test_the_results_table_of_the_manual_checks_has_the_pinned_columns_and_rows() -> None:
+    rows = bt.results_rows(read(DOCS / "manual_checks_phase5.md"))
+    assert len(rows) == 12
+    assert {row.criterion for row in rows} >= set(bt.MANUAL_HALF) | set(bt.OWN_ROW)
+
+
+# The contract documents ------------------------------------------------------------------
+
+
+def test_agreement_md_contains_both_appendix_texts_exactly_and_in_order() -> None:
+    text = squash(read(AGREEMENT))
+    position = 0
+    for paragraph in (*REPLY, *REQUEST):
+        wanted = re.sub(r"\s+", " ", paragraph).strip()
+        found = text.find(wanted, position)
+        assert found != -1, wanted[:80]
+        position = found + len(wanted)
+
+
+def test_agreement_md_records_who_when_and_what_was_not_supplied() -> None:
+    text = squash(read(AGREEMENT))
+    for fact in (
+        "Aryan Dhillon",
+        "Sunday 22 November 2026",
+        "3:53 PM Eastern",
+        "Aayush Singh, Bhanu Adaveni, Arvind Rajagopalan, Arnav Thareja and three others",
+        "3:55 PM Eastern",
+        "The text of that reply was **not supplied**",
+        "Sender, sending time and subject line: not supplied",
+        "Δ1 to Δ11",
+        "A1 to A7",
+        "does not cover it",
+        "A8",
+        "report.schema.json",
+    ):
+        assert squash(fact) in text, fact
+
+
+def test_a8_request_md_records_the_five_points_and_what_was_not_supplied() -> None:
+    text = squash(read(A8_REQUEST))
+    for fact in (
+        "30 November 2026",
+        "new message",
+        "not as a reply to the 22 November 2026 thread",
+        "Phase 5 contract: three items to approve, a test window and one question",
+        "agree to contract row A8",
+        "Q-4",
+        "Q-5",
+        "two or three time slots",
+        "190 resets",
+        "22 November 2026 at 23:24 UTC",
+        "23 November 2026 at 13:10 UTC",
+        "exact text as sent",
+        "list of recipients",
+    ):
+        assert squash(fact).lower() in text.lower(), fact
+
+
+def test_the_delta_status_line_says_agreed_and_has_row_a8() -> None:
+    text = read(DELTA)
+    first = text.split("\n## ")[0]
+    assert "agreed for Δ1 to Δ11 and A1 to A7" in first
+    assert "A8 awaits the other team" in first
+    assert "the Change rows await" in first
+    assert re.search(r"^\| A8 \| Change \|", text, re.MULTILINE)
+    assert "each successful read appends eventviewed" not in text.lower()
+    assert "each successful read appends event_viewed for the event and the caller" in text.lower()
+
+
+def test_the_consolidated_contract_starts_with_the_pending_line_and_lists_a8_separately() -> None:
+    text = read(CONTRACT)
+    first = text.splitlines()[0]
+    assert first == (
+        "Instructor sign-off of the Change rows Δ1, Δ2, Δ9, A2, A3, A5, A6 and A8, and the "
+        "other team's agreement to A8, are pending."
+    )
+    assert "Agreement date: 22 November 2026" in text
+    assert "Contracts Schemas.docx" in text
+    assert "was **not supplied**" in squash(text)
+    agreed, _, proposed = text.partition("## 3. Proposed, not agreed: A8")
+    delta = read(DELTA)
+    for row_id in [f"Δ{n}" for n in range(1, 12)] + [f"A{n}" for n in range(1, 8)]:
+        [line] = re.findall(rf"^\| {row_id} \|.*$", delta, re.MULTILINE)
+        assert line in agreed, row_id
+        assert line not in proposed
+    assert "| A8 |" in proposed and "| A8 |" not in agreed.split("## 2.")[1]
+    assert "report.schema.json" in text
+
+
+def test_the_contract_does_not_claim_an_approval_that_was_not_given() -> None:
+    text = squash(read(CONTRACT)).lower()
+    for claim in ("instructor approved", "instructor signed", "a8 is agreed", "a8 was agreed"):
+        assert claim not in text
+
+
+def test_inv_8_of_the_phase_5_models_says_report_reads_are_to_be_logged() -> None:
+    [row] = [line for line in read(MODELS).splitlines() if line.startswith("| INV-8 |")]
+    assert "Rule 7" in row and "A8" in row
+    assert "not yet merged" in row
+
+
+# The README ------------------------------------------------------------------------------
+
+
+def test_the_readme_opening_describes_every_phase() -> None:
+    opening = read(README).split("## 1. What the ledger is")[0]
+    for phase in ("Phase 3", "Phase 4", "Phase 5", "Phase 6"):
+        assert phase in opening, phase
+
+
+def test_readme_section_9_lists_the_eight_healthz_keys() -> None:
+    text = section(read(README), "## 9. Deployment")
+    for key in HEALTHZ_KEYS:
+        assert f"`{key}`" in text, key
+    assert "eight keys" in text
+
+
+def test_readme_section_17_4_states_the_contract_and_deployment_status() -> None:
+    text = section(read(README), "### 17.4 Not done here")
+    for fact in (
+        "767d657",
+        "22 November 2026",
+        "Δ1 to Δ11",
+        "A1 to A7",
+        "A8",
+        "Change rows",
+        "docs/contract/pod_contract_phase5.md",
+        "LIM-03",
+        "advisory slot",
+    ):
+        assert fact in text, fact
+    assert "is not written" not in text
+
+
+# The evidence documents ------------------------------------------------------------------
+
+
+def test_the_article_check_lists_each_item_as_matching_or_differing_with_source_and_date() -> None:
+    text = read(ARTICLE_CHECK)
+    assert "eur-lex.europa.eu" in text
+    assert re.search(r"\*\*Read on:\*\* \d{1,2} \w+ 2026", text)
+    assert "AI agent" in text
+    verdicts = re.findall(r"\| (Matching|Differing)[^|]*\|\s*$", text, re.MULTILINE)
+    assert len(verdicts) >= 10
+    assert "Differing" in verdicts and "Matching" in verdicts
+    for needle in ("Art. 3(49)(a)", "Art. 3(49)(d)", "Art. 73(2)", "Art. 73(3)", "Art. 73(4)"):
+        assert needle in text, needle
+
+
+def test_the_runtime_diff_lists_only_image_paths_and_marks_behaviour_changes() -> None:
+    text = read(RUNTIME_DIFF)
+    assert "767d657" in text
+    assert "Behaviour changes:" in text
+    for path in IMAGE_PATHS:
+        assert path in text.split("Differences:")[0], path
+    body = text.split("Differences:")[1].split("Behaviour changes:")[0]
+    for line in body.splitlines():
+        match = re.match(r"^([AMD])\t(\S+)\t", line)
+        if match:
+            top = match.group(2).split("/")[0]
+            assert top in IMAGE_PATHS, line
+
+
+def test_the_install_guide_marks_every_command_as_run_or_not_run() -> None:
+    text = read(INSTALL)
+    blocks = re.findall(r"```(?:sh|bash|text)?\n(.*?)```", text, re.DOTALL)
+    assert blocks
+    assert text.count("**Output (run") + text.count("**Not run") >= 5
+    assert "docker compose up" in text and "demo_phase5.py" in text
+
+
+def test_the_reflection_notes_leave_the_reflection_to_the_team() -> None:
+    text = read(REFLECTION)
+    assert "The team writes the reflection itself" in text
+    assert "docs/reflection.md" in text
+    assert "Evidently" in text and "D2" in text and "declined" in text.lower()
+    assert "1 October 2026" in text and "21 November 2026" in text
+
+
+# The assurance case ----------------------------------------------------------------------
+
+
+def _def_exists(path: Path, name: str) -> bool:
+    pattern = rf"^\s*(async\s+)?def {re.escape(name)}\("
+    return re.search(pattern, read(path), re.MULTILINE) is not None
+
+
+def test_every_link_in_the_assurance_case_points_at_a_file_that_exists() -> None:
+    text = read(ASSURANCE)
+    targets = re.findall(r"\]\(([^)\s]+)\)", text)
+    assert len(targets) >= 15
+    for target in targets:
+        if target.startswith(("http://", "https://", "mailto:", "#")):
+            continue
+        assert (DOCS / target.split("#")[0]).resolve().exists(), target
+
+
+def test_every_test_named_in_the_assurance_case_exists() -> None:
+    text = read(ASSURANCE)
+    named = re.findall(r"`(tests/[\w/]+\.py)(?:::(\w+))?`", text)
+    assert len(named) >= 15
+    for file, name in named:
+        path = ROOT / file
+        assert path.is_file(), file
+        if name:
+            assert _def_exists(path, name), f"{file}::{name}"
+
+
+def test_the_assurance_case_states_what_it_must_state() -> None:
+    text = squash(read(ASSURANCE))
+    for fact in (
+        "Article 72",
+        "Article 73",
+        "Article 12",
+        "Article 19",
+        "30 November 2026",
+        "severity counts as confirmed at the reviewer's first report request",
+        "Q-4",
+        "performed by an AI agent",
+        "awaits the instructor's ruling",
+        "published test keys",
+        "unwrapped",
+        "scripts/deploy-fly.sh",
+        "iad",
+        "reset-aware",
+        "backup",
+        "No dependency vulnerability scan",
+    ):
+        assert fact in text, fact
+
+
+def test_every_limitation_from_lim_02_to_lim_25_is_stated() -> None:
+    text = read(ASSURANCE)
+    for number in range(2, 26):
+        assert f"LIM-{number:02d}" in text, number
