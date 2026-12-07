@@ -115,6 +115,17 @@ Checked on 767d657 for decision 9 in section 5.
 11. Rule 7, report-read logging, is built later as its own pull request 2. That pull request is
     built but not merged until the user says so. Contract row A8 is proposed and the other team
     has not answered. No cut-off date is set.
+
+    Note of 7 December 2026: superseded on 7 December 2026. Rule 7 is merged only after the
+    end of Wednesday 9 December 2026, Eastern time, and only if the other team has not
+    objected by then; otherwise it is removed. Contract row A8 stays proposed by us and not
+    agreed by the other team.
+
+    Note of 7 December 2026: the built behaviour differs from the A8 text of 30 November 2026
+    in one case. A report read returns 500 INTERNAL_ERROR and stores nothing when the
+    EVENT_VIEWED entry cannot be recorded, and concurrent report reads wait on the ledger lock
+    (app/ledger/service.py lines 4 to 6 and 60). This was disclosed to the other team in
+    writing on 7 December 2026.
 12. Still open: who made the 190 resets; who may dispatch chain-head.yml; who the deployer is;
     whether the instructor sign-off covers checks performed by an agent.
 
