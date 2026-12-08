@@ -19,11 +19,10 @@ went. Dates are the commit or merge dates in the repository (UTC where a time is
 | 18 to 21 November 2026 | Phase 5: Part 1 (reports), Part 3 (ledger operations), Part 2 (records), Part 4 (platform) merged into `phase5-integration`, which merged into main as pull request 8 on 21 November | git history; decisions 234 to 353 |
 | 22 November 2026 | The other team agreed contract rows Δ1 to Δ11 and A1 to A7 | [agreement.md](contract/phase5/agreement.md) |
 | 22 November 2026 | Scheduled Chain head run 1 failed, with a git error, before the series of failures below began | GitHub Actions, workflow Chain head, run 1 |
-| 23 November to 7 December 2026 | Scheduled Chain head runs 3 to 16 failed with `anchor: MISMATCH seq=3`, after the deployment's `reset_count` rose from 0 to 190 (196 on 6 December 2026). Run 16, on 7 December 2026, is the last run at the time of writing | GitHub Actions, workflow Chain head, runs 3 to 16 |
+| 23 November to 7 December 2026 | Scheduled Chain head runs 3 to 16 failed with `anchor: MISMATCH seq=3`, after the deployment's `reset_count` rose from 0 to 190 (196 on 6 December 2026). Run 16, on 7 December 2026, is the last run at the time of writing. The submitted Phase 5 report had said the nightly chain-head run had not yet been seen | GitHub Actions, workflow Chain head, runs 3 to 16; the team, 7 December 2026, for the Phase 5 report |
 | 30 November 2026 | The Final Cycle Implementation Specification written. The A8 request sent to the other team | [a8_request.md](contract/phase5/a8_request.md) |
 | 1 and 2 December 2026 | Phase 6 Part 1 merged into `phase6-integration` (pull requests 9 and 10): the reset-aware chain-head check, the deploy script and CI changes | git history |
 | 6 December 2026 | Phase 6 Part 2 opened as pull request 12. Part 3 stage 1 pushed to `phase6-part3-evidence` | git history |
-| 7 December 2026 | The submitted Phase 5 report had said the nightly chain-head run had not yet been seen. The failures of the scheduled Chain head runs were disclosed to the instructors in writing, together with the team's decisions of that day | The team, 7 December 2026 |
 | 7 December 2026 | The notification and the correction about row A8, Q-4, Q-5, the AC-16 trace and the resets sent to the other team | [agreement.md](contract/phase5/agreement.md) |
 
 Commit authorship in git, counted on 6 December 2026: 162 commits under the name `Claude`, 18

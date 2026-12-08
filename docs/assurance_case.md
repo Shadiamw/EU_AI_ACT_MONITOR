@@ -202,8 +202,7 @@ lines are visible and are checked against [bookings.md](evidence/bookings.md). F
 the deployment's `reset_count` rose from 0 to 190 (196 on 6 December 2026). Run 16, on 7 December
 2026, is the last run at the time of writing. Scheduled run 1 on 22 November 2026 also failed,
 with a git error, before the series began. The submitted Phase 5 report said the nightly
-chain-head run had not yet been seen. The failures were disclosed to the instructors in writing
-on 7 December 2026. The reset-aware check is on the integration branch and takes effect only after
+chain-head run had not yet been seen. The reset-aware check is on the integration branch and takes effect only after
 it is merged into main, because scheduled runs use main. The runs keep failing daily until the
 fix is merged into main. The ANCHOR row is not done. The
 resets between 22 November 23:24 UTC and 23 November 13:10 UTC are not fully explained (the

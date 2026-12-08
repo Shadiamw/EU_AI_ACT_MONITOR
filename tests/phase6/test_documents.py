@@ -516,6 +516,18 @@ def test_no_contract_document_calls_the_instructor_sign_off_pending() -> None:
         assert re.search(r"sign-off[^.]*\bpending\b", text) is None, path.name
 
 
+def test_no_document_says_the_instructors_were_notified_outside_the_quoted_messages() -> None:
+    claim = re.compile(
+        r"disclosed to the instructors|notif\w* the instructors|instructors? (were|was) "
+        r"(notified|told|informed)|(told|informed) the instructors"
+    )
+    for path in (README, ASSURANCE, REFLECTION, CONTRACT, DELTA, A8_REQUEST, AGREEMENT, INSTALL):
+        own = "\n".join(
+            line for line in read(path).splitlines() if not line.lstrip().startswith(">")
+        )
+        assert claim.search(squash(own).lower()) is None, path.name
+
+
 def test_inv_8_of_the_phase_5_models_says_report_reads_are_to_be_logged() -> None:
     [row] = [line for line in read(MODELS).splitlines() if line.startswith("| INV-8 |")]
     assert "Rule 7" in row and "A8" in row
