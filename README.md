@@ -1163,14 +1163,15 @@ It is built on `phase5-integration`, which already merged Parts 1 to 3 (decision
 
 ### 17.2 Tester model coverage (`coverage.model`)
 
-From Phase 5, the tester's suite report includes `coverage.model` when the tester and the
-target system belong to the same team, and omits it from cross-team reports (Cross-team
-Testing Interface, coverage). Same team means the target is this deployment (the self
-target) or a system URL listed in `SAME_TEAM_SYSTEM_URLS` (comma-separated, for our other
-deployments). For those runs the suite adds twelve design-requirement probes, `M-01` to
-`M-12`, between `T-07` and `T-08`. The self target is `SUITE_BASE_URL` + `/system` (default
-the Fly URL); a self run calls the API over loopback, so on a local stack set
-`SUITE_BASE_URL`, or target the Fly URL, to get a same-team run.
+From Phase 5, the tester's suite report always includes `coverage.model` (Cross-team
+Testing Interface, coverage), so graders can reliably compute eligibility. Same team still
+means the target is this deployment (the self target) or a system URL listed in
+`SAME_TEAM_SYSTEM_URLS` (comma-separated, for our other deployments). For those runs the
+suite adds twelve design-requirement probes, `M-01` to `M-12`, between `T-07` and `T-08`;
+for cross-team runs the suite evaluates none of them, so `coverage.model.covered` is `0`.
+The self target is `SUITE_BASE_URL` + `/system` (default the Fly URL); a self run calls
+the API over loopback, so on a local stack set `SUITE_BASE_URL`, or target the Fly URL, to
+get a same-team run.
 
 - `total` is 26: the rows of the Phase 5 spec's scope table (section 1.1), DR-01 to DR-26.
 - `covered` is the number of those requirements that at least one probe evaluated, that is,
