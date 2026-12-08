@@ -13,6 +13,11 @@ could not be checked, this file says so.
   The pull request into `phase6-integration` therefore also carries those two commits until
   they merge. When they do, merge `phase6-integration` into this branch, rebuild the matrix and
   re-run the runtime diff, as section 5 of the specification says.
+- **Early merge, 8 December 2026.** Parts 2 and 3 merged into `phase6-integration` through pull
+  requests 12 and 14, which then stood at 5648ddb. That commit was merged into this branch with a
+  normal merge commit, 8643407. The merge was clean. `python tools/build_traceability.py --check`
+  passed after it, so the matrix did not change. Pull request 11 is not in `phase6-integration`,
+  and nothing that depends on it changed.
 - Part 1 Rule 7 (report-read logging, pull request 11) is **not merged**. Row A8 is proposed by
   us, not agreed by the other team. Under the team's decision of 7 December 2026, Rule 7 is held
   until the end of 9 December 2026, Eastern time, then merged unless the other team objects; if
@@ -44,7 +49,7 @@ could not be checked, this file says so.
 | P4-8 | The assurance case and the reflection notes name the failed scheduled Chain head runs: run 1 on 22 November 2026 with a git error, and runs 3 to 16 from 23 November to 7 December 2026 with `anchor: MISMATCH seq=3`. Run 16 is the last at the time of writing | Read on 7 December 2026 from the GitHub Actions history with read-only calls; the messages of runs 3 and 16 and the git error of run 1 were read in their logs. The failures were disclosed to the instructors in writing on 7 December 2026 |
 | P4-9 | `reflection_notes.md` states the commit authorship counts from git | It is a fact of the history. It makes no judgment |
 | P4-10 | The article check compares names and time limits only, and marks rows 5, 9, 10 and 12 as differing | The Act's qualifiers, the start of the clock, the kind of days and the transmission to the authority are not in the report's field names or the service |
-| P4-11 | The runtime diff is provisional | It is run on this branch, which holds Parts 1 to 3 as merged here. It must be run again after the real merges and before the second merge into main (Part 3 Rule 15) |
+| P4-11 | The runtime diff is provisional | Written again on 8 December 2026 after the early merge of `phase6-integration` at 5648ddb. It adds `tools/demo_phase5.py`, whose docstring alone was changed by Part 3 in commit b599c20, with no behaviour change, and `tests/phase6/december_texts.py`. It stays provisional until pull request 11 is settled. Before that, it was run on this branch, which held Parts 1 to 3 as merged here. It must be run again after the real merges and before the second merge into main (Part 3 Rule 15) |
 | P4-12 | `docs/operations.md`, `docs/manual_checks_phase5.md`, `docs/decisions.md` and everything under `app/` are untouched | The specification forbids changing them |
 | P4-13 | `docs/contract/pod_contract_phase5.md` merges `Contracts Schemas.docx` with the agreed rows | Part 4 Rule 4. The document's endpoint text matches `pod_spec.txt` word for word, so section 1.1 keeps that block; section 1.2 holds the data schema and the three examples, one paragraph per line. One difference is recorded there: the Event object gives `event_id` as a uuid, and the first open point agreed on 22 November 2026 makes ids opaque strings |
 | P4-14 | REQ-14 carries one gap while `tests/reports/test_report_api.py` has no `test_each_successful_report_read_appends_one_event_viewed` | Without Part 1 Rule 7, report reads are not logged, yet AC-15 tests only detail views and edits, so REQ-14 would compute complete once DEPLOY passes. The tool checks the tree, so the gap disappears once pull request 11 merges |
