@@ -43,6 +43,48 @@ unknown. Stage 2 has not started.
 | P3-8 | The results table Person, Date, Service version, Evidence file and Result cells are empty in stage 1. | Part 3 Rule 7. |
 | P3-9 | Stage 2 is not started. No reset, clock or suite call is made against the deployment. | Part 3 Rule 10. The inputs of Rule 10 are not all present. |
 | P3-10 | `docs/traceability.md` is not written in stage 1. Part 3 rebuilds it in stage 2, in the same commit as each recorded result. | Part 3 files owned, stage 2 only. |
+| P3-11 | `test_results_table_rows_are_empty_or_fully_recorded` replaces `test_results_table_cells_are_empty_in_stage_1`. A row passes when it is empty or fully recorded: Person is `AI agent` or a name, Date is year-month-day with hyphens, the version is seven lowercase hexadecimal characters, the Evidence file is a path from the repository root to a file that exists, and Result is pass or fail. It also checks the twelve row names. | The old test would fail as soon as stage 2 records a result, and Part 3 Rule 15 and D5 allow no test change then. The version is a commit, so it is hexadecimal. The old test did not check the row names; the new one does. |
+
+## Decisions of 7 December 2026
+
+### M3 no longer waits for Q-5 (decision 3)
+
+On 7 December 2026 the team overturned decision D6 of the Final Cycle Implementation
+Spec, which kept M3 waiting for the other team's answer to Q-5, and with it the sixth step
+of Part 3 Rule 12. The reason: the other team has not replied since 22 November 2026.
+
+M3 is now performed after the ARTICLES row is recorded, on this stated assumption: the
+deadline for a report keeps counting from the reviewer's first disposition, the
+assignment, with the detection time and the determination time shown side by side, and
+Q-5 is still unanswered by the other team. The assumption is the first line of
+`m3-u1-u8.md`, and M3 is redone if the other team later answers differently.
+`docs/manual_checks_phase5.md` says this in the M3 row of the first table and at the start
+of the M3 section, and M3 has a new first step that writes the assumption.
+
+### M6 is performed by a named member of our team (decision 5)
+
+On 7 December 2026 the team decided that M6, the AC-16 trace, is performed by a named
+member of our team, not by the other team. This replaces "performed by the other team" in
+Part 3 Rule 6 and the twelve-row table of Part 3 Rule 7, and the third step of Part 3
+Rule 12, which left the deployment to the other team.
+
+The member performs M6 on the deployed service, inside a booked window, including the
+not-serious path and a review of the downloaded report. The evidence file `m6-trace.md`
+says "performed by a member of our team, not by the other team". The member sends their
+full name, the date and the evidence file to the Part 3 agent, which records the AC-16 M6
+row with that person's name in Person, never `AI agent`. No column is added to the results
+table.
+
+The Phase 5 demonstration of completion in Project Requirements.docx says "The other team
+runs the complete AC-16 trace on the deployed service". The AC-16 Method, "Manual/analysis
+trace review — a coherence judgment across stages rather than a single automated
+assertion", does not say who performs it. Our team runs the trace instead.
+
+`docs/manual_checks_phase5.md` changes the M6 row of the first table, the M6 heading, the
+sentence that left the deployment to the other team, and the step list, which gains the
+evidence file and the hand-over steps. `tests/phase6/test_evidence_tools.py` pins the M6
+heading to "a named member of our team". `docs/evidence/README.md` no longer says the other
+team performs a check.
 
 ## M7 expected output (Compose / local Postgres, application role)
 

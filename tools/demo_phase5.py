@@ -11,7 +11,7 @@ defaults to WEBHOOK_SINK_URL).
 Each step prints "S<n> ok: ..." or "S<n> FAILED: ..." (N<n> on path N), and the trace stops
 at the first failed expectation and exits 1. Exit 0 means both paths passed. The event id of
 step S2 (N1 on path N) is carried through every later step, and each step checks it. The
-printed trace is the AC-16 artifact the other team reviews (manual check M6).
+printed trace is the AC-16 artifact our team member reviews (manual check M6).
 
 Expected values come from Phase 5 spec 10.3 and the sections it rests on (3.3 report object,
 3.7 submission, D2 closure report, D17 second reviewer) and Phase 4 spec 2.5 (windows), never
