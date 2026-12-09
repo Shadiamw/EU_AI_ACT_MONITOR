@@ -137,6 +137,34 @@ Tests: `test_runner_refuses_a_wrong_version` checks both versions;
 This changes a file the image copies, `tools/evidence_run.py`, and a test. It does not change the
 service's behaviour. The runtime diff of Part 4 Rule 6 must list it.
 
+### P3-13. Path S of the demo confirms health_safety_harm when it revises to DEATH
+
+Check U3 of M3 reads: "The 1.2 g candidates follow from the tier and the confirmed harm fields,
+and the confirmed evidence text supports the chosen class". The rehearsal found that path S of
+`tools/demo_phase5.py` revises the event to DEATH while `health_safety_harm` stays
+NOT_APPLICABLE, so the report's only confirmed evidence is about fundamental rights. The cause
+is in the demo, as reported: `Trace.dispose` sends every harm field as NOT_APPLICABLE and
+confirms only `fundamental_rights_infringement` for a serious tier, and step S6 used it for
+DEATH. The service is not the cause: `classification_candidates` in `app/report_template.py`
+returns Death for the tier DEATH whatever the harm fields say, and the reviewer chooses them.
+
+`Trace.dispose` takes an optional set of extra fields to confirm, each with evidence text, the
+same CONFIRMED status the demo already sends for the rights field. Step S6 confirms
+`health_safety_harm` with a fixed text that says it is demo data about a simulated scenario
+and that no real person is involved. Unlike the rights field, the health field has no
+pre-filled evidence for `sys-42`, so a CONFIRMED status with null evidence would leave the field
+without text, and U3 asks for evidence text. S6 and S7 now also check that the field is
+CONFIRMED, by the reviser in S6 and with that text in the report in S7. Step S5's
+OTHER_SERIOUS disposition is unchanged.
+
+No printed line changes. "DEATH by rev-2" and every other step line read as before; the
+checks added only print on a failure.
+
+This is a change to a demo, not to the service: nothing under `app` or `migrations` changes,
+and the service behaves as before. `tools/demo_phase5.py` is copied into the image, so the
+runtime diff of Part 4 Rule 6 must list it as a tools change with no behaviour change of the
+service. The in-process trace, `tests/platform5/test_ac16_in_process.py`, still passes.
+
 ## Stage 2
 
 Not done. Rows stay empty until Rule 10 holds.
