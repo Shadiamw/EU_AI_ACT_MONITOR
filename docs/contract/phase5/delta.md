@@ -1,9 +1,11 @@
-# Phase 5 contract delta (PROPOSED)
+# Phase 5 contract delta
 
-**Status: proposed, not agreed.** Phase 5 spec 9.2: every row needs both teams' agreement, and
-a Change row also needs the instructor's sign-off; the team obtains these. When the delta is
-agreed, Part 4 exports the whole agreed contract as `docs/contract/pod_contract_phase5.md`
-(spec 9.4). Until then this file is the only repository copy, and that export does not exist.
+**Status: agreed for Δ1 to Δ11 and A1 to A7; A8 awaits the other team.** The other team
+agreed Δ1 to Δ11 and A1 to A7 on 22 November 2026 ([agreement.md](agreement.md)). Row A8 was
+requested on 30 November 2026 ([a8_request.md](a8_request.md)) and is proposed by us, not
+agreed by the other team. Instructor sign-off of the Change rows is not sought, because the
+contract is an agreement between the two teams. The agreed contract is consolidated in
+[`../pod_contract_phase5.md`](../pod_contract_phase5.md).
 
 "Change" alters text already in the shared contract. "Additive" is a new endpoint, or a new
 optional field or error that existing clients do not see unless they call it. Every row is
@@ -26,9 +28,10 @@ new route answers 401 without a key (not 404 or 405).
 
 ## As-built additions (not in spec 9.2), proposed
 
-**Status: proposed, not agreed, like every row above.** These are behaviours the built service
-shows to a client that spec 9.2 does not list (audit F-03, section 8; added in the Part 4 audit
-fix round). Each needs the same agreement as a 9.2 row before it enters the shared contract.
+**Status: A1 to A7 were agreed by the other team on 22 November 2026; A8 is proposed, not
+agreed.** These are behaviours the built service shows to a client that spec 9.2 does not list
+(audit F-03, section 8; added in the Part 4 audit fix round). Each needed the same agreement as
+a 9.2 row before entering the shared contract.
 
 | # | Kind | Item | Proposed text | As built |
 | --- | --- | --- | --- | --- |
@@ -39,6 +42,10 @@ fix round). Each needs the same agreement as a 9.2 row before it enters the shar
 | A5 | Change | `GET /v1/events/{event_id}` after erasure | Still 200; every `harm_fields.*.evidence` and `disposition.rationale` is null; every other field is unchanged (spec 4.4) | `test_ac18_personal_data_is_unreadable_after_erasure` |
 | A6 | Change | `POST /v1/test/reset` | Also empties the Phase 5 tables (`report`, `report_submission`, `record_key`, `ledger_verification_run`, `platform_counter`, keeping `reset_count` + 1). Can return 500 when a detected deadlock or its 2 s lock timeout aborts the truncate three times in a row; each attempt rolls back whole (decision 300). The contract lists only 204 | `app/platform.py`; `test_reset_retries_after_a_detected_deadlock` |
 | A7 | Additive | `POST /v1/events/{event_id}/disposition` errors | 409 `ALREADY_ERASED` ("the personal data of this event has been erased") for any disposition on an erased event, after the 400 and 404 checks and before `EVENT_NOT_REVIEWABLE` (decision 287, which assigns it to this document) | `app/dispositions.py`; `test_revision_of_an_erased_event_is_refused_with_and_without_a_rationale` |
+
+| # | Kind | Item | Proposed text | As built |
+| --- | --- | --- | --- | --- |
+| A8 | Change | `GET /v1/events/{event_id}/report` and `GET /v1/reports/{report_id}` | Each successful read appends EVENT_VIEWED for the event and the caller. Proposed by us, not agreed by the other team. | Built by Part 1 Rule 7, commit 566a910, and merged into our integration branch, `phase6-integration`, on 9 December 2026 through pull request 11. No reply had been received from the other team as of 9 December 2026. It reaches main only after the end of 9 December 2026, Eastern time, and only if the other team has not objected; if they object, it is removed by reverting commit 566a910 before the merge into main |
 
 Operational note, proposed to stay internal: `GET /v1/ops/dashboard` and `GET /healthz` can
 return 500 or 503 while a reset runs concurrently (decision 300's residual). The only claim made

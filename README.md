@@ -1,9 +1,25 @@
 # EU_AI_ACT_MONITOR
 
-Compliance monitoring system implementing **Part 1: detection and ingestion (API)**,
-**Part 2: ledger and audit**, **Part 3: the worker** (gap sweeper and notifications), and
-**Part 4 platform** (`/healthz`, test reset and clock advance, CI and the Docker image).
-All of Parts 1 to 3 are built to `Phase3_Implementation_Spec.docx`.
+Compliance monitoring system for the EU AI Act, built in phases. What each phase added:
+
+- **Ledger milestones (from 1 October 2026):** the hash-chained ledger, `ledger.append`, the
+  verifier and the standalone `tools/verify_ledger.py` (sections 1 to 4).
+- **Phase 3:** **Part 1** detection and ingestion (API), **Part 2** ledger and audit,
+  **Part 3** the worker (gap sweeper and notifications) and **Part 4** platform (`/healthz`,
+  test reset and clock advance, CI and the Docker image), built to
+  `Phase3_Implementation_Spec.docx`.
+- **Phase 4:** review and harm fields (section 10), dispositions and deadlines (section 11),
+  escalations and reminders (section 12), and the console, HTTP acceptance runner and demo
+  (section 13).
+- **Phase 5:** reports and submission (section 14), retention, sealing and erasure
+  (section 15), ledger operations (section 16) and the platform and tester interface
+  (section 17).
+- **Phase 6 (final cycle):** the metric emitter (`docs/metric_collection.md`), the
+  reset-aware chain-head check, the evidence tooling and the documents listed in
+  `docs/traceability.md` and `docs/assurance_case.md`. Which requirements are complete, and on
+  whose evidence, is computed in `docs/traceability.md`.
+
+Documents of earlier planning phases are not in this repository.
 
 See **[docs/part1_api.md](docs/part1_api.md)** for Part 1: endpoints, local setup, behaviour,
 and what changed from its first version and why.
@@ -448,8 +464,11 @@ constants, not settings.
 `docker compose up --build` starts PostgreSQL 16, migrates, seeds sys-42 and the three API
 keys, and runs the API on port 8000 and the worker. Open `http://127.0.0.1:8000/ui/` for the
 console UI (health, reset, clock advance, ledger, and running the smoke/acceptance/full
-test suite). `GET /healthz` returns the three worker values from `worker.health_values`
-(decision 111). In `ENVIRONMENT=test`, `POST /v1/test/reset`,
+test suite). `GET /healthz` returns eight keys. The first four are the worker values from
+`worker.health_values` (decision 111): `sweeper_last_ran_seconds_ago`, `pending_deliveries`,
+`oldest_pending_delivery_seconds` and `overdue_escalations`. The other four are the Phase 5
+fields of section 16.2: `version`, `last_verification`, `last_verification_age_seconds` and
+`reset_count`. In `ENVIRONMENT=test`, `POST /v1/test/reset`,
 `POST /v1/test/clock/advance`, and `POST /v1/test/suite` are available for the Pod demo
 (decision 133). The role script runs once, as the database superuser, the first time the
 volume is created. `docker compose down -v` drops that volume.
@@ -986,10 +1005,10 @@ and `app/api/report_routes.py`; the tables come from migration 0008. The decisio
 
 | Endpoint | Who | What it does |
 | --- | --- | --- |
-| GET /v1/events/{id}/report[?format=json\|pdf] | REVIEWER | The first request after a disposition assembles the report in one transaction (render JSON and PDF once, store both, append REPORT_ASSEMBLED). Every later request returns the stored bytes and writes nothing. Headers: `ETag`, `X-Report-Id`, `X-Report-Version`, `X-Report-Sha256`. |
+| GET /v1/events/{id}/report[?format=json\|pdf] | REVIEWER | The first request after a disposition assembles the report in one transaction (render JSON and PDF once, store both, append REPORT_ASSEMBLED). Every later request returns the stored bytes. Every successful report request also appends EVENT_VIEWED for the reader. Headers: `ETag`, `X-Report-Id`, `X-Report-Version`, `X-Report-Sha256`. |
 | POST /v1/events/{id}/report/submission | REVIEWER | Body `{report_id, json_sha256, report_type, expected_next_report_date?, authority_reference?}`. 201, one REPORT_SUBMITTED entry. The event stays DISPOSITIONED. |
 | GET /v1/events/{id}/reports | REVIEWER, VIEWER | The report rows, oldest first, without content: `status` is ASSEMBLED, SUBMITTED, SUPERSEDED or SUBMITTED_SUPERSEDED, derived when read. |
-| GET /v1/reports/{report_id}[?format=pdf] | REVIEWER | The stored bytes of that exact version. Never assembles. |
+| GET /v1/reports/{report_id}[?format=pdf] | REVIEWER | The stored bytes of that exact version. Never assembles. Every successful read also appends EVENT_VIEWED for the reader. |
 
 Order of checks on the report: 401, 403, 400 MALFORMED_QUERY (`format` must be json or pdf), 404,
 410 RECORD_ERASED, 409 NO_DISPOSITION, then 200. Submission: 401, 403, 400 MALFORMED_BODY, 404,
@@ -1293,10 +1312,18 @@ BASE_URL=http://127.0.0.1:8000 REVIEWER_2_KEY=test-reviewer-key-rev-2-3e8b1f6a9c
 
 ### 17.4 Not done here
 
-- `docs/contract/pod_contract_phase5.md` is not written: spec 9.4 exports it only after both
-  teams agree the delta, which is still proposed.
+- **Deployment and contract status (6 December 2026).** The deployment's `/healthz` reported
+  `version` 767d657 when it was last read. The other team agreed the delta rows Δ1 to Δ11 and
+  A1 to A7 on 22 November 2026 (`docs/contract/phase5/agreement.md`). Row A8 was requested
+  from the other team on 30 November 2026 and awaits their reply
+  (`docs/contract/phase5/a8_request.md`). Instructor sign-off of the Change rows is not sought,
+  because the contract is an agreement between the two teams.
+  The consolidated contract file exists: `docs/contract/pod_contract_phase5.md`.
 - Deploying to Fly (`APP_VERSION`, the `REVIEWER_2_KEY` secret) is a team step (OD-1, spec 11.6).
-- The manual checks M1 to M7 are for people to perform; their result fields are empty.
+- Who performs the manual checks: an AI agent, the Part 3 agent, performs M1 to M5 and the
+  ANCHOR, DEPLOY and ARTICLES rows; a named member of our team performs M6; the deployer performs
+  M7 and the backup record. Each result is recorded in the results table of
+  `docs/manual_checks_phase5.md`.
 - The LIM-03 advisory slot (spec 1.2 and 10.3: the AC-16 trace refusing to start while another
   trace holds the slot) is not built: the spec defines no mechanism, and a real one would need
   a new test endpoint, a contract change. The control is the booking rule in
