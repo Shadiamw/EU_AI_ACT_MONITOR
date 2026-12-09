@@ -126,6 +126,15 @@ Checked on 767d657 for decision 9 in section 5.
     EVENT_VIEWED entry cannot be recorded, and concurrent report reads wait on the ledger lock
     (app/ledger/service.py lines 4 to 6 and 60). This was disclosed to the other team in
     writing on 7 December 2026.
+
+    Note of 9 December 2026: the team decided on 9 December 2026 to merge Rule 7 into
+    phase6-integration, not into main, on the assumption that the other team does not object.
+    The statement above that Rule 7 is merged only after the end of Wednesday 9 December 2026,
+    Eastern time, now applies to the merge into main: Rule 7 reaches main only after the end of
+    Wednesday 9 December 2026, Eastern time, and only if the other team has not objected by
+    then. If they object, Rule 7 is removed from phase6-integration by reverting its commit on a
+    new branch before any merge into main. Contract row A8 stays proposed by us and not agreed
+    by the other team.
 12. Still open: who made the 190 resets; who may dispatch chain-head.yml; who the deployer is;
     whether the instructor sign-off covers checks performed by an agent.
 
