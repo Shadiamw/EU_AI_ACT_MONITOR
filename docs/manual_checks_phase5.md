@@ -30,6 +30,63 @@ the deployment is `tools/evidence_run.py`, and it runs only in Part 3 stage 2.
 
 No M8 row is added.
 
+## Stage 2 order
+
+Stage 2 runs these steps in this order, inside one booked window that the user has declared
+open in writing and that is recorded in `docs/evidence/bookings.md`. The sections below give
+the details of each step.
+
+1. `/healthz`, as in "Before any check". Save the response as `healthz.json` in the dated
+   folder. It is also the evidence of the DEPLOY row.
+2. The evidence runner, from the repository root, with the four keys in the environment:
+   `python tools/evidence_run.py --booked-window --base-url https://eu-ai-act-monitor-api.fly.dev`
+   followed by `--expected-version` and the seven-character version that step 1 saved, then
+   `--receiver-url` and the public receiver URL that the deployer or a team member gave.
+   Expect exit 0, the line "DEATH by rev-2" in `demo_phase5.txt` and 0 skipped tests. The
+   runner writes its own dated folder and its `performed-by.md`.
+3. If a member of our team performs M6 in this window, they do it now. The Part 3 agent
+   does not perform M6.
+4. M1.
+5. M2.
+6. M4.
+7. M5, last among the checks that use the clock.
+8. ARTICLES.
+9. M3.
+10. DEPLOY, from the `/healthz` response of step 1. ANCHOR is read when the first scheduled
+    chain-head run after the merge into main exists; until then its row stays empty.
+11. The final reset and verify, still inside the window:
+    1. Read `reset_count` from `GET /healthz`. Then `POST /v1/test/reset` once, with the
+       reviewer key. Expect 204. It empties the data, sets the clock offset to 0 and adds 1
+       to `reset_count`.
+    2. `GET /v1/ledger/verify` with the viewer key. Expect `valid` true and
+       `first_mismatch` null, and record `entries_checked`; the local rehearsal read 1.
+       Save `final-verify.json`.
+    3. `GET /healthz` with no key. Expect `version` equal to the version of step 1 and
+       `reset_count` one higher than just before the reset. Save `final-healthz.json`.
+    4. Write `performed-by.md` in the `final` folder, as for every check.
+
+Dates are UTC. A folder name is the UTC date as year-month-day, a hyphen and the
+seven-character version, the same name `tools/evidence_run.py` gives its folder. The Date
+column of the results table is the UTC date on which the check was performed.
+
+## Creating an event
+
+Every reset removes the events made before it, so M2, M4 and M5 create their own. The
+console has no ingest key field and cannot create an event, so this is done over HTTP. It
+needs the booked window, because it calls the clock route.
+
+1. Read the application clock: `POST /v1/test/clock/advance` with the reviewer key and the
+   JSON body that sets `seconds` to 0. It moves nothing and returns `simulated_time`.
+2. `POST /v1/metrics` with the ingest key and a JSON body with `system_id` set to `sys-42`,
+   `metric_name` to `accuracy`, `metric_type` to `performance`, `value` to 0.61 and
+   `timestamp` to the `simulated_time` of step 1. This is the body of step S2 in
+   `tools/demo_phase5.py`. Expect 201 and a `flagged_event_id`, which is the new FLAGGED
+   breach event.
+3. For a second event while the first is still open, send `metric_name` `accuracy_drift`,
+   `metric_type` `drift` and `value` 0.34, as step N1 of the demo does.
+
+Never put real personal data into an event, a rationale or an evidence text.
+
 ## Before any check
 
 1. Call `GET /healthz` with no key. Save the JSON. The `version` field is the 7-character
@@ -53,8 +110,9 @@ Steps:
 2. Register the public receiver with `POST /v1/webhooks` using the reviewer key.
    Body: `{"url": "<public receiver URL>", "event_types": ["flag_notification"]}`.
    Expect 201. Save the request and response as `m1-webhook.json` with the key redacted.
-3. Post one valid sample for `sys-42` with `POST /v1/metrics` using the ingest key.
-   Expect 201. Save `m1-sample.json`.
+3. Post one valid sample for `sys-42` with `POST /v1/metrics` using the ingest key, with
+   the body of "Creating an event" but `value` 0.95, which breaches no threshold. Expect
+   201 and no `flagged_event_id`. Save `m1-sample.json`.
 4. Advance the clock by 600 seconds (`POST /v1/test/clock/advance`, `{"seconds": 600}`).
    That is 2 intervals of 300 s. List events of type `monitoring_gap`. Expect none.
    Read the receiver. Expect no gap `flag_notification`. Save `m1-two-intervals.json`.
@@ -65,6 +123,9 @@ Steps:
    the 3rd missed interval. Save `m1-three-intervals.json` and the receiver log
    `m1-receiver.json`.
 6. Screenshot the console event list showing the gap. Save `m1-console.png`.
+7. Last, write `performed-by.md` in this check's folder. It says that the check was
+   performed by an AI agent, not by a person, and gives the date in UTC, the service
+   version that `/healthz` reported and every command run, without any key.
 
 Evidence folder: `docs/evidence/<date>-<version>/m1/`.
 
@@ -87,19 +148,27 @@ Steps, AC-09 half:
 
 1. Open the console. Paste the viewer key and the reviewer key into the key fields.
    Do not screenshot the key fields.
-2. Load or create a FLAGGED breach event. Open it in Event review.
+2. Create a FLAGGED breach event as in "Creating an event". Enter its id in Event review,
+   choose Reviewer and load it.
 3. Confirm the Disposition control offers exactly four options:
    Death (10-day deadline);
    Critical infrastructure disruption / widespread infringement (2-day deadline);
    Other serious incident (15-day deadline);
    Assessed — not a serious incident (rationale required, no deadline).
-4. Choose NOT_SERIOUS, leave the rationale blank, submit. Expect an on-screen refusal.
-5. Enter a non-blank rationale, submit. Expect the event CLOSED with no deadline.
+4. Mark each of the four harm fields Confirmed or Not applicable. Without that the
+   service refuses any disposition with 409 HARM_FIELDS_UNCONFIRMED. Choose NOT_SERIOUS,
+   leave the rationale blank, submit. Expect the on-screen refusal 400 RATIONALE_REQUIRED.
+5. Enter a non-blank rationale, keep the four harm fields marked, submit. Expect the event
+   CLOSED with no deadline.
 6. Screenshot the four options and the closed event. Save `m2-ac09.png`.
 
 Steps, panel half:
 
-7. For a dispositioned serious event, open **Report and submission**. Get the report
+7. Create a second event as in "Creating an event", step 3, and load it as Reviewer. Mark
+   `health_safety_harm` Confirmed and type a short evidence text that is plainly test data,
+   and mark the other three fields Confirmed or Not applicable. Choose Other serious
+   incident and submit. Expect DISPOSITIONED. M4 and M5 use this event. Then open
+   **Report and submission**. Get the report
    (JSON). Download the PDF. List versions. Record a submission with report type
    Initial. Expect the summary, the PDF download, the version list, and the submission
    kind, id and reviewer. Screenshot. Save `m2-report.png`.
@@ -107,7 +176,17 @@ Steps, panel half:
    run one now. Expect each result on screen. Leave the panel on screen and the tab
    visible for one minute. The browser network view shows one `GET /v1/ops/dashboard`
    about every 30 s. Scroll the panel off screen: the requests stop. Switch to another
-   tab: the requests stop. Save `m2-health.png` and a note of the 30 s observation.
+   tab: the requests stop. Save `m2-health.png` and a note of the 30 s observation. Use a
+   browser in which the tab really becomes hidden: in the rehearsal a headless browser kept
+   the page visible after another tab was brought to the front.
+   No step tests that the requests stop after a failed call: the Phase 5 specification
+   defines no such step. The note records that this part of the pass sentence was not
+   observed on the deployed console, and that
+   `test_the_health_view_polls_the_dashboard_every_30_seconds` in
+   `tests/platform5/test_console_phase5.py` checks it in the console code.
+9. Last, write `performed-by.md` in this check's folder. It says that the check was
+   performed by an AI agent, not by a person, and gives the date in UTC, the service
+   version that `/healthz` reported and every command run, without any key.
 
 Evidence folder: `docs/evidence/<date>-<version>/m2/`.
 
@@ -126,6 +205,13 @@ AC-13 Expected: "Contains event data, all 4 Art. 3(49) fields, reviewer determin
 and detection timestamp, determination timestamp, and report-assembly completion
 timestamp — all non-null and distinct where applicable". Method includes "manual review
 of whether the report is usable as a submission-ready document".
+
+Needs a booked window: steps 2 and 5 run `tools/demo_phase5.py`, and each run resets the
+deployment.
+
+Each of U1 to U8 is judged exactly as written below, and a fail is recorded as fail with
+its reason. No criterion is reinterpreted, relaxed or read in the report's favour, and a
+fail is never retried until it passes without saying so in the evidence file.
 
 Take the path-S PDF and JSON, and the path-N closure report for U8. Compare them with
 the Commission template v1.0.0 and the draft Art. 73 guidance.
@@ -170,10 +256,22 @@ Steps:
    with the detection time and the determination time shown side by side; Q-5 is still
    unanswered by the other team, and M3 is redone if the other team later answers
    differently."
-2. Download the path-S JSON and PDF from the console or with the reviewer key.
-3. Download the path-N closure JSON and PDF.
-4. Record pass or fail for U1 to U8 in `m3-u1-u8.md`, below the assumption.
-5. Write one paragraph on whether the provider could file an Initial report from it.
+2. Run `python tools/demo_phase5.py --path S` with `BASE_URL` set to the deployed service,
+   `WEBHOOK_SINK_URL` set to the public receiver and the four keys in the environment. It
+   resets the deployment once. Note the event id that its S2 line prints.
+3. Download that event's report with the reviewer key, as JSON from
+   `GET /v1/events/{event_id}/report` and as PDF from the same route with `format=pdf`.
+   Save `path-s-report.json` and `path-s-report.pdf`.
+4. Before path N, save `GET /v1/ledger/export` with the viewer key as `path-s-export.json`.
+   U6 needs it, and the reset of path N removes path S.
+5. Run `python tools/demo_phase5.py --path N` the same way. It resets the deployment
+   again. Note the event id that its N1 line prints, and download that event's closure
+   report as JSON and PDF. Save `path-n-closure.json` and `path-n-closure.pdf`.
+6. Record pass or fail for U1 to U8 in `m3-u1-u8.md`, below the assumption.
+7. Write one paragraph on whether the provider could file an Initial report from it.
+8. Last, write `performed-by.md` in this check's folder. It says that the check was
+   performed by an AI agent, not by a person, and gives the date in UTC, the service
+   version that `/healthz` reported and every command run, without any key.
 
 Evidence folder: `docs/evidence/<date>-<version>/m3/`.
 
@@ -188,13 +286,18 @@ and time, and matches what the reviewer did".
 
 Steps:
 
-1. Open a dispositioned event in the console Event review panel, or
-   `GET /v1/events/{event_id}` with the reviewer key.
+1. Use the event dispositioned in M2 step 7, so that what the reviewer did is known. Open
+   it in the console Event review panel and with `GET /v1/events/{event_id}` and the
+   reviewer key. The console's harm cards show the status only; the confirmer and the time
+   are in the JSON.
 2. For each of `health_safety_harm`, `critical_infrastructure_disruption`,
    `fundamental_rights_infringement` and `property_environmental_damage`, read status,
    `confirmed_by` and `confirmed_at`.
 3. Compare those values with the disposition the reviewer recorded.
 4. Save the JSON as `m4-event.json` (keys redacted) and a screenshot `m4-console.png`.
+5. Last, write `performed-by.md` in this check's folder. It says that the check was
+   performed by an AI agent, not by a person, and gives the date in UTC, the service
+   version that `/healthz` reported and every command run, without any key.
 
 Evidence folder: `docs/evidence/<date>-<version>/m4/`.
 
@@ -212,10 +315,11 @@ review of chain integrity post-deletion".
 
 Steps:
 
-1. Create or use an event that has been dispositioned, with personal data in a harm
-   field or rationale. Note `retain_until` from the stored event (or advance until
-   erasure is no longer 409 `RETENTION_NOT_EXPIRED`).
-2. Advance the clock to `retain_until` (or 186 days, which is past six calendar months).
+1. Use the event dispositioned in M2 step 7, whose `health_safety_harm` holds the
+   evidence text typed there.
+2. Advance 186 days: `POST /v1/test/clock/advance` with the reviewer key and `seconds`
+   16070400. 186 days is past six calendar months. Before the advance, erasure answers
+   409 `RETENTION_NOT_EXPIRED`.
 3. Finish any event reads first: a reviewer's `GET /v1/events/{event_id}` appends
    `EVENT_VIEWED`. Then `GET /v1/ledger/export` with the viewer key. Save `m5-before.json`.
 4. `POST /v1/events/{event_id}/erasure` with the reviewer key. Expect 200.
@@ -227,11 +331,99 @@ Steps:
    `RECORD_ERASED`. Save `m5-unreadable.json`.
 8. Run `python tools/verify_ledger.py m5-before.json` and the same on the after file.
    Both print `"valid": true`.
+9. Last, write `performed-by.md` in this check's folder. It says that the check was
+   performed by an AI agent, not by a person, and gives the date in UTC, the service
+   version that `/healthz` reported and every command run, without any key.
 
 Evidence folder: `docs/evidence/<date>-<version>/m5/`.
 
 Pass: every earlier entry identical; both verifiers valid; the erased values unreadable
 through the API. Fail: otherwise. Person: `AI agent`.
+
+## DEPLOY — REQ-14, the deployed version, Part 3 agent
+
+From Part 3 Rule 13: record the `/healthz` response from the first step of stage 2. The row
+passes when `/healthz` reports the main commit that the user approved.
+
+Steps:
+
+1. Take `healthz.json`, saved in step 1 of "Stage 2 order".
+2. Compare its `version` with the seven-character main commit of the first merge into main
+   that the user approved, as the user gave it in writing.
+3. Write `deploy.md` with the response, the approved commit and whether they are equal.
+4. Last, write `performed-by.md` in this check's folder. It says that the check was
+   performed by an AI agent, not by a person, and gives the date in UTC, the service
+   version that `/healthz` reported and every command run, without any key.
+
+Evidence folder: the `deploy` folder inside the dated folder. Evidence file: `deploy.md`.
+
+Pass: `/healthz` reports the main commit that the user approved. Fail: it reports another
+version, or null. Person: `AI agent`.
+
+## ANCHOR — REQ-06, the external chain head, Part 3 agent
+
+From Part 3 Rule 13: read the address and result of the first scheduled chain-head run after
+the merge into main, and read `heads.jsonl` on `chain-heads`. The row passes when the run is
+green and the file has gained a restart line under Part 1 Rule 4.
+
+Steps:
+
+1. Find the first scheduled run of the workflow Chain head, `.github/workflows/chain-head.yml`,
+   that started after the merge into main. Record its address and its result. Read only: do
+   not start the workflow by hand.
+2. Read `heads.jsonl` on the branch `chain-heads` and copy the lines that run added.
+3. Check that the run is green and that the added lines are one line with `series_restart`
+   true followed by a head line.
+4. Compare the restart line with the windows in `docs/evidence/bookings.md`, as
+   `docs/operations.md` item 5 asks, and record whether a booked window covers the resets.
+   This is recorded but does not change the result.
+5. Write `anchor.md` with the address, the result, the copied lines and the comparison.
+6. Last, write `performed-by.md` in this check's folder. It says that the check was
+   performed by an AI agent, not by a person, and gives the date in UTC, the service
+   version that `/healthz` reported and every command run, without any key.
+
+If no scheduled run has happened since the merge into main, the row stays empty.
+
+Evidence folder: the `anchor` folder inside the dated folder. Evidence file: `anchor.md`.
+
+Pass: the run is green and `heads.jsonl` gained a restart line. Fail: otherwise.
+Person: `AI agent`.
+
+## ARTICLES — REQ-12, the article check, Part 3 agent
+
+From Part 3 Rule 13: read `docs/evidence/article_check.md`, written by Part 4 Rule 7, and
+check each marked item against the source it names. The row passes when every item is
+marked and matches the source.
+
+The check is that `docs/evidence/article_check.md` describes the Act accurately. A row marked
+Matching passes when its quoted text matches the source and the service has what the row
+says. A row marked Differing passes when the difference is real and its quoted text matches
+the source. A row fails when its quote does not match the source, or when the match or the
+difference it states is not real.
+
+Source. The agent has no web access to EUR-Lex. The team supplies the text of the cited
+articles, Article 3, point 49, and Article 73 of the EU AI Act, Regulation 2024/1689, as an
+attached file. Without that file the row stays empty, and `articles.md` says why.
+
+Steps:
+
+1. Confirm that the team has supplied the article text. If not, write `articles.md` saying
+   that the source text was not supplied, leave the row empty and stop.
+2. Read `docs/evidence/article_check.md`.
+3. For each row, check that it is marked, that its quoted text matches the supplied source,
+   and that the match or the difference it states is real.
+4. Write `articles.md`. Its first line states the reading above: a row marked Differing
+   passes when the difference is real and its quoted text matches the source. Then one line
+   per row: the row number, pass or fail, and the reason. Name the supplied file.
+5. Last, write `performed-by.md` in this check's folder. It says that the check was
+   performed by an AI agent, not by a person, and gives the date in UTC, the service
+   version that `/healthz` reported and every command run, without any key.
+
+Evidence folder: the `articles` folder inside the dated folder. Evidence file:
+`articles.md`.
+
+Pass: every item is marked and matches the source, under the reading above. Fail:
+otherwise, with the rows that do not. Person: `AI agent`.
 
 ## M6 — AC-16 trace (a named member of our team)
 

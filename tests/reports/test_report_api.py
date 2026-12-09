@@ -2,14 +2,15 @@
 3.9; AC-13, AC-14). The Phase 4 guard (409, then 501) is replaced by the real report."""
 
 import asyncio
+from typing import Any
 
 import httpx
 import pytest
 from sqlalchemy import Engine
 
-from app import personal_data
+from app import audit, personal_data
 from app.main import create_app
-from tests.api.conftest import FORBIDDEN, NOT_FOUND, UNAUTHORIZED, ApiClient
+from tests.api.conftest import FORBIDDEN, INTERNAL, NOT_FOUND, UNAUTHORIZED, ApiClient
 from tests.db_helpers import bearer
 from tests.part2.conftest import add_gap_event
 from tests.reports.conftest import (
@@ -168,6 +169,8 @@ def test_concurrent_first_requests_assemble_one_report(
     assert len(table_rows(owner_engine, "report")) == 1
     types = [e["entry_type"] for e in ledger_rows(owner_engine) if e["subject_id"] == event_id]
     assert types.count("REPORT_ASSEMBLED") == 1
+    # Rule 7: every one of the 20 successful reads is a view.
+    assert types.count("EVENT_VIEWED") == calls
 
 
 def test_report_status_is_ready_then_submitted(client: ApiClient, fake_clock: FakeClock) -> None:
@@ -257,7 +260,8 @@ def test_retrieval_by_id_roles_format_and_unknown_id(
     assert (missing.status_code, missing.json()) == (404, NOT_FOUND)
     before = ledger_rows(owner_engine)
     client.get(url, headers=bearer("rev-1"))
-    assert ledger_rows(owner_engine) == before  # reading by id appends nothing
+    # Rule 7: reading by id appends one EVENT_VIEWED for the report's event.
+    assert appended(owner_engine, before) == [("EVENT_VIEWED", "rev-1", event_id)]
 
 
 def test_an_erased_record_is_410_and_still_lists_its_reports(
@@ -272,3 +276,118 @@ def test_an_erased_record_is_410_and_still_lists_its_reports(
         assert (response.status_code, response.json()) == (410, ERASED)
     [row] = listing(client, event_id).json()
     assert row["report_id"] == report["report_id"] and row["json_sha256"]
+
+
+# Rule 7 (Phase 6, decision D3): a successful report read is a view --------------------------
+
+
+def appended(owner_engine: Engine, before: list[dict[str, Any]]) -> list[tuple[str, str, str]]:
+    """The entries appended since `before`, as (entry_type, actor_id, subject_id). Every
+    earlier entry must be unchanged."""
+    after = ledger_rows(owner_engine)
+    assert after[: len(before)] == before
+    return [(e["entry_type"], e["actor_id"], e["subject_id"]) for e in after[len(before) :]]
+
+
+def test_each_successful_report_read_appends_one_event_viewed(
+    client: ApiClient, owner_engine: Engine, fake_clock: FakeClock
+) -> None:
+    event_id = disposed_event(client, fake_clock, "DEATH")
+    fake_clock.advance(60)
+    assert fetch(client, event_id).status_code == 200  # the first read assembles the report
+    for fmt in ("json", "pdf"):
+        before = ledger_rows(owner_engine)
+        assert fetch(client, event_id, fmt).status_code == 200
+        assert appended(owner_engine, before) == [("EVENT_VIEWED", "rev-1", event_id)], fmt
+        assert ledger_rows(owner_engine)[-1]["payload"] == {}
+
+
+def test_the_first_read_appends_event_viewed_after_report_assembled(
+    client: ApiClient,
+    owner_engine: Engine,
+    fake_clock: FakeClock,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    event_id = disposed_event(client, fake_clock, "DEATH")
+    fake_clock.advance(60)
+    before = ledger_rows(owner_engine)
+    assert fetch(client, event_id).status_code == 200
+    assert appended(owner_engine, before) == [
+        ("REPORT_ASSEMBLED", "rev-1", event_id),
+        ("EVENT_VIEWED", "rev-1", event_id),
+    ]
+    first, second = ledger_rows(owner_engine)[len(before) :]
+    assert second["seq"] == first["seq"] + 1
+
+    # One transaction: when the view cannot be appended, the assembly is rolled back too.
+    def fail(*args: object) -> None:
+        raise RuntimeError("view not recorded")
+
+    other = disposed_event_after(client, fake_clock)
+    monkeypatch.setattr(audit, "record_view", fail)
+    before = ledger_rows(owner_engine)
+    response = fetch(client, other)
+    assert (response.status_code, response.json()) == (500, INTERNAL)
+    assert ledger_rows(owner_engine) == before
+    assert [r["event_id"] for r in table_rows(owner_engine, "report")] == [event_id]
+
+
+def test_a_read_by_id_appends_one_event_viewed_for_its_event(
+    client: ApiClient, owner_engine: Engine, fake_clock: FakeClock
+) -> None:
+    event_id = disposed_event(client, fake_clock, "DEATH")
+    fake_clock.advance(60)
+    report_id = get_report(client, event_id)["report_id"]
+    for query in ("", "?format=json", "?format=pdf"):
+        before = ledger_rows(owner_engine)
+        response = client.get(f"/v1/reports/{report_id}{query}", headers=bearer("rev-1"))
+        assert response.status_code == 200, query
+        assert appended(owner_engine, before) == [("EVENT_VIEWED", "rev-1", event_id)], query
+
+
+def test_a_refused_report_read_appends_nothing(
+    client: ApiClient,
+    owner_engine: Engine,
+    fake_clock: FakeClock,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A guard: on the unchanged code nothing is appended either, so this test passes there."""
+    undisposed = flag(client)
+    event_id = disposed_event_after(client, fake_clock)
+    report_id = get_report(client, event_id)["report_id"]
+    by_id = f"/v1/reports/{report_id}"
+    refused: list[tuple[str, str | None, int]] = [
+        (f"/v1/events/{event_id}/report?format=xml", "rev-1", 400),
+        (f"/v1/events/{event_id}/report", None, 401),
+        (f"/v1/events/{event_id}/report", "viewer-1", 403),
+        ("/v1/events/evt-nope/report", "rev-1", 404),
+        (f"/v1/events/{undisposed}/report", "rev-1", 409),
+        (by_id + "?format=xml", "rev-1", 400),
+        (by_id, None, 401),
+        (by_id, "viewer-1", 403),
+        ("/v1/reports/rpt-nope", "rev-1", 404),
+    ]
+    for url, actor, status in refused:
+        before = ledger_rows(owner_engine)
+        headers = {} if actor is None else bearer(actor)
+        assert client.get(url, headers=headers).status_code == status, (url, actor)
+        assert ledger_rows(owner_engine) == before, (url, actor)
+    monkeypatch.setattr(personal_data, "is_erased", lambda session, event_id: True)
+    for url in (f"/v1/events/{event_id}/report", by_id):
+        before = ledger_rows(owner_engine)
+        response = client.get(url, headers=bearer("rev-1"))
+        assert (response.status_code, response.json()) == (410, ERASED), url
+        assert ledger_rows(owner_engine) == before, url
+
+
+def test_the_report_listing_appends_nothing(
+    client: ApiClient, owner_engine: Engine, fake_clock: FakeClock
+) -> None:
+    """A guard: the listing shows versions only and is not a view, before and after Rule 7."""
+    event_id = disposed_event(client, fake_clock, "DEATH")
+    fake_clock.advance(60)
+    get_report(client, event_id)
+    before = ledger_rows(owner_engine)
+    for actor in ("rev-1", "viewer-1"):
+        assert listing(client, event_id, actor).status_code == 200
+    assert ledger_rows(owner_engine) == before

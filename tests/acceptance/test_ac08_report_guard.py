@@ -67,4 +67,4 @@ def test_after_a_disposition_the_guard_passes_to_the_phase_5_report(api: Api, ti
     assert report["report_kind"] == (
         "NOT_SERIOUS_CLOSURE" if tier == "NOT_SERIOUS" else "SERIOUS_INCIDENT"
     )
-    assert api.entries() == before + 1
+    assert api.entries() == before + 2  # REPORT_ASSEMBLED, then EVENT_VIEWED (Phase 6 Rule 7)

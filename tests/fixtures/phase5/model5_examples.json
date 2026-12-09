@@ -247,6 +247,10 @@
                   "report_kind": "SERIOUS_INCIDENT",
                   "json_sha256": "${report_sha}"
                 }
+              },
+              {
+                "entry_type": "EVENT_VIEWED",
+                "actor_id": "rev-1"
               }
             ]
           },
@@ -561,6 +565,10 @@
                 "payload": {
                   "report_kind": "NOT_SERIOUS_CLOSURE"
                 }
+              },
+              {
+                "entry_type": "EVENT_VIEWED",
+                "actor_id": "rev-1"
               }
             ]
           },

@@ -448,6 +448,14 @@ Phase 5:
   covered by any check.
 - A raised `reset_count` restarts the anchor series, and the restart is trusted only if it is
   compared with the booked windows (item 5).
+- Report reads are views (Phase 6 Part 1 Rule 7, which reverses Phase 5 D19). Every successful
+  `GET /v1/events/{event_id}/report`, JSON or PDF, and every successful
+  `GET /v1/reports/{report_id}` appends one `EVENT_VIEWED` for the event and the caller; the
+  first read appends it after `REPORT_ASSEMBLED`, in the same transaction. The listing
+  `GET /v1/events/{event_id}/reports` appends nothing, and a refused read (400, 401, 403, 404,
+  409 or 410) appends nothing. The extra append takes the ledger lock and holds it until the
+  commit, so concurrent report reads serialize on that lock, and the ledger grows by one entry
+  for every report read.
 - A manual verification that waits longer than `LOCK_TIMEOUT` (5 s on Fly and in compose) for
   another run's verification lock returns 500 `INTERNAL_ERROR`, not a busy answer (audit F-3).
   The nightly step fails the same way, is logged by type name only (`nightly verification

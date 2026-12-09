@@ -16,7 +16,8 @@ Keys never appear in this folder.
 | `<date>-<version>/` | One stage 2 run: `/healthz`, demo output, acceptance output and JUnit, start and end times. |
 | `<date>-<version>/m1/` … `m5/` | Screenshots, receiver logs, exports and helper output for that check. |
 
-`tools/evidence_run.py` writes the dated folder for the evidence run. It is the only
+`tools/evidence_run.py` writes the dated folder for the evidence run. It also writes
+`performed-by.md` there, saying an AI agent performed the checks in that folder. It is the only
 agent-built tool that resets the deployment, and it runs only in stage 2.
 
 The Compose-stack expected output of `tools/m7_grants.sql` is recorded in
