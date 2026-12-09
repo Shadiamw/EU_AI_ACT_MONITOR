@@ -391,21 +391,35 @@ From Part 3 Rule 13: read `docs/evidence/article_check.md`, written by Part 4 Ru
 check each marked item against the source it names. The row passes when every item is
 marked and matches the source.
 
+The check is that `docs/evidence/article_check.md` describes the Act accurately. A row marked
+Matching passes when its quoted text matches the source and the service has what the row
+says. A row marked Differing passes when the difference is real and its quoted text matches
+the source. A row fails when its quote does not match the source, or when the match or the
+difference it states is not real.
+
+Source. The agent has no web access to EUR-Lex. The team supplies the text of the cited
+articles, Article 3, point 49, and Article 73 of the EU AI Act, Regulation 2024/1689, as an
+attached file. Without that file the row stays empty, and `articles.md` says why.
+
 Steps:
 
-1. Read `docs/evidence/article_check.md`.
-2. For each row, check that it is marked and that its text matches the source it names.
-3. Write `articles.md` with one line per row: the row number, matches or does not match,
-   and the reason.
-4. Last, write `performed-by.md` in this check's folder. It says that the check was
+1. Confirm that the team has supplied the article text. If not, write `articles.md` saying
+   that the source text was not supplied, leave the row empty and stop.
+2. Read `docs/evidence/article_check.md`.
+3. For each row, check that it is marked, that its quoted text matches the supplied source,
+   and that the match or the difference it states is real.
+4. Write `articles.md`. Its first line states the reading above: a row marked Differing
+   passes when the difference is real and its quoted text matches the source. Then one line
+   per row: the row number, pass or fail, and the reason. Name the supplied file.
+5. Last, write `performed-by.md` in this check's folder. It says that the check was
    performed by an AI agent, not by a person, and gives the date in UTC, the service
    version that `/healthz` reported and every command run, without any key.
 
 Evidence folder: the `articles` folder inside the dated folder. Evidence file:
 `articles.md`.
 
-Pass: every item is marked and matches the source. Fail: otherwise, with the rows that do
-not. Person: `AI agent`.
+Pass: every item is marked and matches the source, under the reading above. Fail:
+otherwise, with the rows that do not. Person: `AI agent`.
 
 ## M6 — AC-16 trace (a named member of our team)
 

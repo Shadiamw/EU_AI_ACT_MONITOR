@@ -200,6 +200,19 @@ pass sentence in the M2 row is unchanged.
 
 The results table header, its twelve rows and the text of U1 to U8 are unchanged.
 
+### P3-15. How the ARTICLES row is judged, and where its source comes from
+
+Part 3 Rule 13 says the ARTICLES row passes "when every item is marked and matches the source".
+Four rows of `docs/evidence/article_check.md`, 5, 9, 10 and 12, are marked Differing, so the
+rule could be read two ways. On 9 December 2026 the user gave the reading: the check is that
+`article_check.md` describes the Act accurately, and a row marked Differing passes when the
+difference is real and its quoted text matches the source. The ARTICLES section states this,
+and the agent writes it as the first line of `articles.md`.
+
+The agent has no web access to EUR-Lex: in the rehearsal this environment's proxy refused it.
+The team supplies the text of Article 3, point 49, and Article 73 as an attached file. Without
+it the ARTICLES row stays empty, and so M3, which comes after ARTICLES, waits too.
+
 ## Stage 2
 
 Not done. Rows stay empty until Rule 10 holds.
