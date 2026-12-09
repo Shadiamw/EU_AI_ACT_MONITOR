@@ -115,6 +115,17 @@ Checked on 767d657 for decision 9 in section 5.
 11. Rule 7, report-read logging, is built later as its own pull request 2. That pull request is
     built but not merged until the user says so. Contract row A8 is proposed and the other team
     has not answered. No cut-off date is set.
+
+    Note of 7 December 2026: superseded on 7 December 2026. Rule 7 is merged only after the
+    end of Wednesday 9 December 2026, Eastern time, and only if the other team has not
+    objected by then; otherwise it is removed. Contract row A8 stays proposed by us and not
+    agreed by the other team.
+
+    Note of 7 December 2026: the built behaviour differs from the A8 text of 30 November 2026
+    in one case. A report read returns 500 INTERNAL_ERROR and stores nothing when the
+    EVENT_VIEWED entry cannot be recorded, and concurrent report reads wait on the ledger lock
+    (app/ledger/service.py lines 4 to 6 and 60). This was disclosed to the other team in
+    writing on 7 December 2026.
 12. Still open: who made the 190 resets; who may dispatch chain-head.yml; who the deployer is;
     whether the instructor sign-off covers checks performed by an agent.
 
@@ -412,3 +423,89 @@ for milestone 4, not the specification; the user said so on 2 December 2026.
   5 is dropped. Section 13's note that item 4 was left stale no longer holds.
 - Every other mention of deploy-fly.sh or of redeploying in docs/operations.md was read and left
   unchanged, because none tells a person to redeploy by running the whole script.
+
+## 15. Milestone 5, 2 December 2026: Rule 7, report reads are views
+
+Decided by the user on 2 December 2026, under decision D3 of the Phase 6 specification:
+
+- Rule 7 as written in the specification. A successful GET /v1/events/{event_id}/report, in
+  either format, and a successful GET /v1/reports/{report_id} each append one EVENT_VIEWED
+  entry for that event and the caller, through audit.record_view. The first read appends it in
+  the same transaction as REPORT_ASSEMBLED, after it. A refused request appends nothing: 400,
+  401, 403, 404, 409 or 410. GET /v1/events/{event_id}/reports lists versions only and appends
+  nothing. No new entry type is created.
+- This reverses Phase 5 decision D19, decision 252 at docs/decisions.md line 2010, which said
+  that reading a stored report appends nothing. The reason: REQ-14 says the system logs every
+  time someone views or changes an event record, and a report shows the whole record, with the
+  event data, the four harm fields and the determination. docs/decisions.md is not edited.
+- Contract row A8 is proposed, and the other team has not agreed to it. Nothing in the code,
+  the tests or the documents calls it agreed. The pull request for this milestone is opened as
+  a draft and is held: it must not be merged until the user says so.
+
+What changed in the code: app/api/report_routes.py calls audit.record_view after
+reports.assemble_or_get in get_report and commits once, for the first read and for every later
+read; the assembly log line still follows the commit. get_report_by_id calls audit.record_view
+with the stored report's event after the 404 check, then commits. Every refusal is raised
+before record_view, so a refused request appends nothing. In app/reports.py only the module
+docstring, the get_by_id docstring and the step 8 comment changed; they cited D19 and now point
+to this rule. REPORT_ASSEMBLED stays the last write of assembly, so EVENT_VIEWED follows it.
+
+Tests, and why each changed:
+
+- New in tests/reports/test_report_api.py: test_each_successful_report_read_appends_one_event_viewed,
+  test_the_first_read_appends_event_viewed_after_report_assembled (which also shows that when
+  the view cannot be appended the assembly is rolled back with it),
+  test_a_read_by_id_appends_one_event_viewed_for_its_event, test_a_refused_report_read_appends_nothing
+  and test_the_report_listing_appends_nothing. The last two pass on the code before Rule 7 too,
+  because nothing was appended then; they stay as guards.
+- test_retrieval_by_id_roles_format_and_unknown_id: the by-id read now expects one new
+  EVENT_VIEWED by rev-1 for the report's event, in place of no change.
+- test_concurrent_first_requests_assemble_one_report: also asserts exactly 20 EVENT_VIEWED for
+  the 20 reads, and still exactly one REPORT_ASSEMBLED.
+- tests/reports/test_report_storage.py: test_reading_a_stored_report_appends_nothing is renamed
+  test_reading_a_stored_report_appends_one_view_per_read and now expects six EVENT_VIEWED by
+  rev-1 for six reads. In test_the_report_has_one_ledger_entry_and_the_chain_verifies the
+  last-entry assertion now expects REPORT_ASSEMBLED, EVENT_VIEWED, EVENT_VIEWED at the end after
+  the two reads, as the user decided.
+- tests/reports/test_submission.py: in test_submission_hash_mismatch_is_409 the PDF read moves
+  above the ledger snapshot, because that read is now a view. Nothing else in the file changed.
+  The test passes on the code before Rule 7 as well, because there the read appended nothing.
+- tests/acceptance/test_ac08_report_guard.py, outside the file list the user gave for this
+  milestone, changes on line 70 only, which the user approved on 2 December 2026. In
+  test_after_a_disposition_the_guard_passes_to_the_phase_5_report the first report read now
+  adds two entries, REPORT_ASSEMBLED and then EVENT_VIEWED, so the line expects before + 2 in
+  place of before + 1. The test runs only in the HTTP acceptance runner, so the dry run of the
+  plan did not find it; in its old form it fails on the new stack with "assert 6 == (4 + 1)" for
+  both tiers. Its name is unchanged. File, line, old count, new count: test_ac08_report_guard.py,
+  line 70, before + 1, before + 2.
+- The user also allowed, on 2 December 2026, any other test under tests/acceptance whose only
+  needed change is an expected ledger entry count that Rule 7 makes false, keeping every
+  assertion exact. A search of every report read in tests/acceptance found no other such count:
+  test_ac07_harm_fields.py line 72 and test_ac08_report_guard.py lines 28 to 34 assert on a 409
+  refusal, which still appends nothing; test_ac13_report.py lines 75 to 85 assert no count;
+  test_ac14_role_matrix.py lines 146 and 161 assert on denied reads, which still append
+  nothing; test_ac18_erasure.py takes its first export E0 after its report read at line 78, and
+  its later reads at line 120 are refused with 410. test_phase5_contract.py reads unknown ids
+  only. The HTTP acceptance runner passed, 185 tests and 0 skipped, with line 70 the only change.
+- Model 5: in tests/fixtures/phase5/model5_examples.json, example 1 step 8 and example 2 step 8
+  now expect the audit delta REPORT_ASSEMBLED and then EVENT_VIEWED by rev-1. Example 4 step 6,
+  the 409 NO_DISPOSITION read, still expects nothing. tests/fixtures/phase5/README.md changes
+  only in the two passages that describe those report steps. tools/run_model5.py and
+  tools/check_acceptance.py are unchanged, and no name in check_acceptance.py changed.
+
+What Part 4 must be told:
+
+- docs/models/phase5_models.md line 206, the INV-8 row, still cites
+  test_reading_a_stored_report_appends_nothing and says reading a stored report appends
+  nothing. The test is now test_reading_a_stored_report_appends_one_view_per_read, and the row
+  must cite that name.
+- README.md line 989 still says every later report request writes nothing. It is stale under
+  Rule 7 and is Part 4's to fix; Part 1 did not change it.
+
+What Part 3 should know: a report read now appends EVENT_VIEWED. An erasure-chain check, or
+evidence that counts ledger entries across a report read, must expect one more entry per
+successful read, and two on the first read.
+
+How to drop this milestone cleanly: do not merge its pull request and close it, or, if it was
+already merged into phase6-integration, revert its single commit there. Nothing else in Part 1
+depends on it.
