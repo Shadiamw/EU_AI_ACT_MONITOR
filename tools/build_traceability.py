@@ -154,7 +154,7 @@ CODE: dict[str, tuple[str, ...]] = {
 OWN_ROW_CODE: dict[str, tuple[str, ...]] = {
     "REQ-06": ("tools/chain_head.py", ".github/workflows/chain-head.yml"),
     "REQ-12": ("app/report_template.py", "docs/evidence/article_check.md"),
-    "REQ-14": ("scripts/deploy-fly.sh", "app/audit.py"),
+    "REQ-14": ("scripts/deploy-fly.sh", "app/audit.py", "app/api/report_routes.py"),
     "REQ-16": ("docs/operations.md",),
 }
 

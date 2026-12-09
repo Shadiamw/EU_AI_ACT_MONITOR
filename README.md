@@ -1005,7 +1005,7 @@ and `app/api/report_routes.py`; the tables come from migration 0008. The decisio
 
 | Endpoint | Who | What it does |
 | --- | --- | --- |
-| GET /v1/events/{id}/report[?format=json\|pdf] | REVIEWER | The first request after a disposition assembles the report in one transaction (render JSON and PDF once, store both, append REPORT_ASSEMBLED). Every later request returns the stored bytes and writes nothing. Headers: `ETag`, `X-Report-Id`, `X-Report-Version`, `X-Report-Sha256`. |
+| GET /v1/events/{id}/report[?format=json\|pdf] | REVIEWER | The first request after a disposition assembles the report in one transaction (render JSON and PDF once, store both, append REPORT_ASSEMBLED). Every later request returns the stored bytes. Every successful report request also appends EVENT_VIEWED for the reader. Headers: `ETag`, `X-Report-Id`, `X-Report-Version`, `X-Report-Sha256`. |
 | POST /v1/events/{id}/report/submission | REVIEWER | Body `{report_id, json_sha256, report_type, expected_next_report_date?, authority_reference?}`. 201, one REPORT_SUBMITTED entry. The event stays DISPOSITIONED. |
 | GET /v1/events/{id}/reports | REVIEWER, VIEWER | The report rows, oldest first, without content: `status` is ASSEMBLED, SUBMITTED, SUPERSEDED or SUBMITTED_SUPERSEDED, derived when read. |
 | GET /v1/reports/{report_id}[?format=pdf] | REVIEWER | The stored bytes of that exact version. Never assembles. |

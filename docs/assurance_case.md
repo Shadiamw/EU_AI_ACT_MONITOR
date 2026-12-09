@@ -139,7 +139,9 @@ and the time.
 
 **Evidence.**
 `tests/part2/test_disposition_api.py::test_ac15_a_view_by_the_viewer_and_an_edit_by_the_reviewer_are_both_audited`;
-[test_audit.py](../tests/api/test_audit.py).
+[test_audit.py](../tests/api/test_audit.py);
+`tests/reports/test_report_storage.py::test_reading_a_stored_report_appends_one_view_per_read`;
+`tests/reports/test_report_api.py::test_each_successful_report_read_appends_one_event_viewed`.
 
 **Q-4, assumed by us, not agreed by the other team.** Event lists and the ledger export are not
 views of an event record, so they stay unlogged: lists show summaries and the export shows ledger

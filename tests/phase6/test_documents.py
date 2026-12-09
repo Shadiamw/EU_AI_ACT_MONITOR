@@ -314,6 +314,13 @@ def test_the_report_read_gap_follows_the_tree() -> None:
     assert bt.test_exists(bt.REPORT_READ_TEST) == _def_exists(path, name)
 
 
+def test_rule_7_is_in_the_tree_and_req_14_names_the_report_route() -> None:
+    assert bt.test_exists(bt.REPORT_READ_TEST)
+    assert "app/api/report_routes.py" in bt.OWN_ROW_CODE["REQ-14"]
+    [line] = [line for line in read(TRACE).splitlines() if line.startswith("| REQ-14 |")]
+    assert "app/api/report_routes.py" in line
+
+
 def test_req_12_needs_m3_m6_and_its_articles_row_and_an_ai_row_makes_it_an_ai_status() -> None:
     rows = (
         done("AC-13", "M3"),
@@ -528,10 +535,13 @@ def test_no_document_says_the_instructors_were_notified_outside_the_quoted_messa
         assert claim.search(squash(own).lower()) is None, path.name
 
 
-def test_inv_8_of_the_phase_5_models_says_report_reads_are_to_be_logged() -> None:
+def test_inv_8_of_the_phase_5_models_says_report_reads_are_logged() -> None:
     [row] = [line for line in read(MODELS).splitlines() if line.startswith("| INV-8 |")]
     assert "Rule 7" in row and "A8" in row
-    assert "not yet merged" in row
+    assert "**Holds:** every successful report read appends EVENT_VIEWED for the reader" in row
+    assert "`test_reading_a_stored_report_appends_one_view_per_read`" in row
+    assert "`test_each_successful_report_read_appends_one_event_viewed`" in row
+    assert "not yet merged" not in row
 
 
 def test_every_test_cited_in_the_inv_8_row_exists_in_the_tree() -> None:
