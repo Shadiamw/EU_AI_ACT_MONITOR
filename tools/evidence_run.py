@@ -17,9 +17,11 @@ Before it starts it prints that it resets the deployment about 190 times (twice 
 demo and once before each HTTP acceptance test) and that it advances the shared clock.
 It then runs tools/demo_phase5.py and the HTTP acceptance runner, saves both outputs, the
 JUnit file, /healthz before and after, and the start and end times under
-docs/evidence/<date>-<version>/. Every saved file has the key values replaced. After the
-run it fails if any acceptance test was skipped. A demo output that does not contain
-"DEATH by rev-2" fails Part 3 Rule 3.
+docs/evidence/<date>-<version>/. It also writes performed-by.md there, which says that the
+checks in the folder were performed by an AI agent, with the UTC date, the version /healthz
+reported and the command line, which never holds a key. Every saved file has the key values
+replaced. After the run it fails if any acceptance test was skipped. A demo output that does
+not contain "DEATH by rev-2" fails Part 3 Rule 3.
 """
 
 from __future__ import annotations
@@ -27,6 +29,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import shlex
 import subprocess
 import sys
 import urllib.error
@@ -105,7 +108,10 @@ def check_version(health: Mapping[str, Any], expected: str) -> None:
     if version is None:
         raise Refused("/healthz reports a null version")
     if version != expected:
-        raise Refused("/healthz reports a version other than the one given")
+        raise Refused(
+            f"/healthz reports version {version}, a version other than the one given;"
+            f" expected {expected}"
+        )
 
 
 def redact(text: str, keys: Mapping[str, str]) -> str:
@@ -142,6 +148,20 @@ def _write(path: Path, text: str, keys: Mapping[str, str]) -> None:
     path.write_text(redact(text, keys), encoding="utf-8")
 
 
+def performed_by(started: datetime, version: str, argv: Sequence[str]) -> str:
+    """The text of performed-by.md: who performed the checks in the folder (Part 3 Rule 14)."""
+    command = shlex.join(["python", "tools/evidence_run.py", *argv])
+    return (
+        "# Performed by\n"
+        "\n"
+        "The checks in this folder were performed by an AI agent, not by a person.\n"
+        "\n"
+        f"- Date, UTC: {started.astimezone(UTC).date().isoformat()}\n"
+        f"- Service version reported by /healthz: {version}\n"
+        f"- Command line: `{command}`\n"
+    )
+
+
 def run(
     argv: Sequence[str] | None = None,
     *,
@@ -151,7 +171,8 @@ def run(
     now: Callable[[], datetime] | None = None,
     out: Callable[[str], None] = print,
 ) -> int:
-    args = parse_args(argv)
+    arg_list = list(sys.argv[1:] if argv is None else argv)
+    args = parse_args(arg_list)
     env_map = dict(os.environ if environ is None else environ)
     clock = now or _now
     execute = runner or subprocess.run
@@ -171,6 +192,11 @@ def run(
     folder.mkdir(parents=True, exist_ok=True)
     _write(folder / "healthz-before.json", json.dumps(health_before, indent=2) + "\n", keys)
     _write(folder / "started-at.txt", started.isoformat() + "\n", keys)
+    _write(
+        folder / "performed-by.md",
+        performed_by(started, str(health_before["version"]), arg_list),
+        keys,
+    )
 
     child_env = dict(env_map)
     child_env["BASE_URL"] = args.base_url.rstrip("/")

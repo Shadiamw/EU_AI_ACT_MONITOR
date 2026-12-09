@@ -65,6 +65,9 @@ Steps:
    the 3rd missed interval. Save `m1-three-intervals.json` and the receiver log
    `m1-receiver.json`.
 6. Screenshot the console event list showing the gap. Save `m1-console.png`.
+7. Last, write `performed-by.md` in this check's folder. It says that the check was
+   performed by an AI agent, not by a person, and gives the date in UTC, the service
+   version that `/healthz` reported and every command run, without any key.
 
 Evidence folder: `docs/evidence/<date>-<version>/m1/`.
 
@@ -108,6 +111,9 @@ Steps, panel half:
    visible for one minute. The browser network view shows one `GET /v1/ops/dashboard`
    about every 30 s. Scroll the panel off screen: the requests stop. Switch to another
    tab: the requests stop. Save `m2-health.png` and a note of the 30 s observation.
+9. Last, write `performed-by.md` in this check's folder. It says that the check was
+   performed by an AI agent, not by a person, and gives the date in UTC, the service
+   version that `/healthz` reported and every command run, without any key.
 
 Evidence folder: `docs/evidence/<date>-<version>/m2/`.
 
@@ -174,6 +180,9 @@ Steps:
 3. Download the path-N closure JSON and PDF.
 4. Record pass or fail for U1 to U8 in `m3-u1-u8.md`, below the assumption.
 5. Write one paragraph on whether the provider could file an Initial report from it.
+6. Last, write `performed-by.md` in this check's folder. It says that the check was
+   performed by an AI agent, not by a person, and gives the date in UTC, the service
+   version that `/healthz` reported and every command run, without any key.
 
 Evidence folder: `docs/evidence/<date>-<version>/m3/`.
 
@@ -195,6 +204,9 @@ Steps:
    `confirmed_by` and `confirmed_at`.
 3. Compare those values with the disposition the reviewer recorded.
 4. Save the JSON as `m4-event.json` (keys redacted) and a screenshot `m4-console.png`.
+5. Last, write `performed-by.md` in this check's folder. It says that the check was
+   performed by an AI agent, not by a person, and gives the date in UTC, the service
+   version that `/healthz` reported and every command run, without any key.
 
 Evidence folder: `docs/evidence/<date>-<version>/m4/`.
 
@@ -227,6 +239,9 @@ Steps:
    `RECORD_ERASED`. Save `m5-unreadable.json`.
 8. Run `python tools/verify_ledger.py m5-before.json` and the same on the after file.
    Both print `"valid": true`.
+9. Last, write `performed-by.md` in this check's folder. It says that the check was
+   performed by an AI agent, not by a person, and gives the date in UTC, the service
+   version that `/healthz` reported and every command run, without any key.
 
 Evidence folder: `docs/evidence/<date>-<version>/m5/`.
 

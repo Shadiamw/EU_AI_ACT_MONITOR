@@ -107,6 +107,36 @@ Triggers, one each, `BEFORE DELETE OR UPDATE`:
 A granted UPDATE shows up as an extra `UPDATE` row for that table. The test
 `test_m7_grants_show_insert_select_and_one_blocking_trigger` checks both.
 
+## Decisions of 9 December 2026
+
+These follow the Stage 2 dress rehearsal of 8 December 2026, which an AI agent performed on a
+local Compose stack. They are made on branch `phase6-part3-fixes`, cut from
+`origin/phase6-integration` at 5648ddb, before the first merge into main, after which tools may
+not change.
+
+### P3-12. The evidence runner writes performed-by.md and names both versions on a refusal
+
+Part 3 Rule 14 asks every evidence file to state that an AI agent performed the check. The
+rehearsal found that the runner's saved files did not. `tools/evidence_run.py` now writes
+`performed-by.md` into its dated folder as soon as the folder exists, so a failed run carries
+it too. It says that the checks in the folder were performed by an AI agent, not by a person,
+and gives the date in UTC, the version `/healthz` reported and the command line. The command
+line holds no key, because keys are read only from the environment, and the file is redacted
+like every other saved file.
+
+A refusal for a wrong version now names the version `/healthz` reported and the one expected.
+It keeps the words "other than the one given", which an existing test pins.
+
+Each step list of M1 to M5 ends with a step to write `performed-by.md` in that check's folder.
+M6 and M7 do not, because a person performs them and their evidence says so.
+
+Tests: `test_runner_refuses_a_wrong_version` checks both versions;
+`test_the_runner_writes_performed_by_with_the_utc_date_version_and_command` and
+`test_performed_by_is_written_even_when_the_run_fails` are new.
+
+This changes a file the image copies, `tools/evidence_run.py`, and a test. It does not change the
+service's behaviour. The runtime diff of Part 4 Rule 6 must list it.
+
 ## Stage 2
 
 Not done. Rows stay empty until Rule 10 holds.
