@@ -72,6 +72,12 @@ def test_test_clock_is_404_outside_test(client: ApiClient, monkeypatch: pytest.M
     assert client.get("/v1/test/clock", headers=_auth("REVIEWER_KEY")).status_code == 404
 
 
+def test_system_prefix_routes_project_endpoints_without_touching_harness(client: ApiClient) -> None:
+    assert client.get("/system/v1/meta").status_code == 200
+    assert client.get("/system/v1/events").status_code == 401
+    assert client.get("/system/test").status_code == 200
+
+
 def _key(name: str) -> str:
     return os.environ[name]
 
