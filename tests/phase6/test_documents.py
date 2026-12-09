@@ -359,6 +359,69 @@ def test_every_code_file_in_the_matrix_exists() -> None:
     assert [p for p in sorted(paths) if not (ROOT / p).exists()] == []
 
 
+M2_AC09 = ("AC-09", "M2, the AC-09 half")
+M2_PANELS = ("M2 panels", "M2, the panel half")
+
+
+def _m2(half: tuple[str, str], result: str = "pass", evidence: str = "") -> tuple[str, ...]:
+    row = done(*half)
+    return (*row[:5], evidence or row[5], result)
+
+
+def test_ac_09_is_complete_only_when_both_halves_of_m2_pass() -> None:
+    assert bt.EXTRA_ROWS["AC-09"] == (M2_PANELS,)
+    found = statuses(results(_m2(M2_AC09), _m2(M2_PANELS)))
+    assert found["AC-09"].status == bt.BY_AGENT
+    assert found["AC-09"].missing == () and found["AC-09"].failed == ()
+    found = statuses(results(_m2(M2_AC09), _m2(M2_PANELS), done("AC-16", "M6", "Test Person")))
+    assert found["REQ-08b"].status == bt.BY_AGENT
+
+
+def test_ac_09_stays_partial_while_the_panel_row_is_empty() -> None:
+    found = statuses(results(_m2(M2_AC09), (*M2_PANELS, "", "", "", "", "")))
+    assert found["AC-09"].status == bt.PARTIAL
+    assert any(item.startswith("M2 panels: Person") for item in found["AC-09"].missing)
+    assert found["AC-09"].failed == ()
+
+
+def test_ac_09_stays_partial_when_the_panel_row_is_missing_from_the_table() -> None:
+    found = statuses(results(_m2(M2_AC09)))
+    assert found["AC-09"].status == bt.PARTIAL
+    assert "results row M2 panels M2, the panel half" in found["AC-09"].missing
+    assert any("M2 panels" in item for item in found["REQ-08b"].missing)
+
+
+@pytest.mark.parametrize("person", ["AI agent", "Test Person"])
+def test_a_failed_panel_half_keeps_ac_09_partial_and_names_the_fail(person: str) -> None:
+    failed = _m2(M2_PANELS, "fail", "docs/evidence/x/m2/panels.txt")
+    panels = (*failed[:2], person, *failed[3:])
+    found = statuses(results(_m2(M2_AC09), panels))
+    text = "failed, M2, the panel half recorded fail in docs/evidence/x/m2/panels.txt"
+    assert found["AC-09"].status == bt.PARTIAL
+    assert found["AC-09"].failed == (text,)
+    assert text in found["REQ-08b"].failed
+    assert bt._status_text(found["AC-09"]).startswith(f"{bt.PARTIAL}. {text}")
+
+
+def test_a_passed_panel_half_alone_does_not_complete_ac_09() -> None:
+    found = statuses(results((*M2_AC09, "", "", "", "", ""), _m2(M2_PANELS)))
+    assert found["AC-09"].status == bt.PARTIAL
+    assert any(item.startswith("M2: Person") for item in found["AC-09"].missing)
+
+
+def test_the_ac_09_evidence_cell_names_the_panel_half_file_too(tmp_path: Path) -> None:
+    # A temporary results table, never the real docs/manual_checks_phase5.md.
+    table = results(
+        _m2(M2_AC09, evidence="docs/evidence/x/m2/ac09.txt"),
+        _m2(M2_PANELS, evidence="docs/evidence/x/m2/panels.txt"),
+    )
+    (tmp_path / "manual_checks.md").write_text(table, "utf-8")
+    matrix = bt.build((tmp_path / "manual_checks.md").read_text("utf-8"))
+    [line] = [line for line in matrix.splitlines() if line.startswith("| AC-09 |")]
+    assert "docs/evidence/x/m2/ac09.txt<br>docs/evidence/x/m2/panels.txt" in line
+    assert line.endswith(f"| {bt.BY_AGENT} |")
+
+
 def test_every_evidence_file_in_the_results_table_exists() -> None:
     for row in bt.results_rows(read(DOCS / "manual_checks_phase5.md")):
         if row.evidence.strip():

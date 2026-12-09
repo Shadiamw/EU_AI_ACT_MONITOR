@@ -109,6 +109,13 @@ MANUAL_HALF = {
     "AC-16": "M6",
     "AC-18": "M5",
 }
+# A second results row that an AC also needs, as (Criterion, Check) of that row. M2 has two
+# halves, and its pass sentence needs both (docs/manual_checks_phase5.md, M2: "Pass: the AC-09
+# half and the panel half both match the pass sentence in the table"). So AC-09 is complete only
+# when its own row and the "M2 panels" row both pass; a fail or a missing row keeps it partial.
+EXTRA_ROWS: dict[str, tuple[tuple[str, str], ...]] = {
+    "AC-09": (("M2 panels", "M2, the panel half"),),
+}
 # A REQ with a row of its own: the row's Check cell names it.
 OWN_ROW = {"REQ-06": "ANCHOR", "REQ-12": "ARTICLES", "REQ-14": "DEPLOY", "REQ-16": "BACKUP"}
 
@@ -266,16 +273,31 @@ def ac_status(ac: str, rows: list[Row]) -> Status:
         return Status(PARTIAL, tuple(missing))
     if ac not in MANUAL_HALF:
         return Status(AUTOMATED)
-    found = [row for row in rows if row.criterion == ac]
-    if not found:
-        return Status(PARTIAL, (f"results row {ac} {MANUAL_HALF[ac]}",))
-    row = found[0]
-    gaps = row.missing()
-    failure = row.failure()
-    if gaps or failure:
-        empty = (f"{MANUAL_HALF[ac]}: {', '.join(gaps)}",) if gaps else ()
-        return Status(PARTIAL, empty, (failure,) if failure else ())
-    return Status(row.performer_status())
+    empty: list[str] = []
+    failed: list[str] = []
+    performers: list[str] = []
+    wanted = [(ac, None, MANUAL_HALF[ac]), *((c, k, c) for c, k in EXTRA_ROWS.get(ac, ()))]
+    for criterion, check, label in wanted:
+        found = [
+            row
+            for row in rows
+            if row.criterion == criterion and (check is None or row.check == check)
+        ]
+        if not found:
+            empty.append(f"results row {criterion} {check or MANUAL_HALF[ac]}")
+            continue
+        row = found[0]
+        gaps = row.missing()
+        failure = row.failure()
+        if gaps:
+            empty.append(f"{label}: {', '.join(gaps)}")
+        if failure:
+            failed.append(failure)
+        if not gaps and not failure:
+            performers.append(row.performer_status())
+    if empty or failed:
+        return Status(PARTIAL, tuple(empty), tuple(failed))
+    return Status(BY_AGENT if BY_AGENT in performers else BY_PERSON)
 
 
 def own_row(req: str, rows: list[Row]) -> Row | None:
@@ -367,6 +389,7 @@ def build(manual_text: str | None = None) -> str:
         "service version, an evidence file and the result pass in the results table. A check",
         "recorded as fail is never complete: its status stays partial, and the text after the",
         "status begins with failed and names the check and its evidence file.",
+        "AC-09 also needs the results row M2 panels: M2 passes only when both of its halves pass.",
         "",
         "The REQ-to-AC map is the one in `Project Requirements.docx`: each criterion's heading",
         "there names its requirements. AC-16 names eight, so those requirements also wait for M6.",
@@ -380,7 +403,7 @@ def build(manual_text: str | None = None) -> str:
         reqs = ", ".join(AC_TO_REQ[ac])
         tests = sorted({test_file(node) for node in required_tests().get(ac, ())})
         manual_cell = MANUAL_HALF.get(ac, "none (automated)")
-        evidence = _evidence(rows, [(ac, None)])
+        evidence = _evidence(rows, [(ac, None), *EXTRA_ROWS.get(ac, ())])
         lines.append(
             f"| {ac} | {reqs} | {_cell(list(CODE[ac]))} | {_cell(tests)} | "
             f"{manual_cell} | {_cell(evidence)} | {_status_text(ac_status(ac, rows))} |"
@@ -398,6 +421,7 @@ def build(manual_text: str | None = None) -> str:
         tests = sorted({test_file(node) for ac in acs for node in required_tests().get(ac, ())})
         manual = [MANUAL_HALF[ac] for ac in acs if ac in MANUAL_HALF]
         keys: list[tuple[str, str | None]] = [(ac, None) for ac in acs]
+        keys += [extra for ac in acs for extra in EXTRA_ROWS.get(ac, ())]
         if req in OWN_ROW:
             manual.append(OWN_ROW[req])
             keys.append((req, OWN_ROW[req]))
