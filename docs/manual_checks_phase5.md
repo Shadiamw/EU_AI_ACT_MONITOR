@@ -209,6 +209,10 @@ of whether the report is usable as a submission-ready document".
 Needs a booked window: steps 2 and 5 run `tools/demo_phase5.py`, and each run resets the
 deployment.
 
+Each of U1 to U8 is judged exactly as written below, and a fail is recorded as fail with
+its reason. No criterion is reinterpreted, relaxed or read in the report's favour, and a
+fail is never retried until it passes without saying so in the evidence file.
+
 Take the path-S PDF and JSON, and the path-N closure report for U8. Compare them with
 the Commission template v1.0.0 and the draft Art. 73 guidance.
 

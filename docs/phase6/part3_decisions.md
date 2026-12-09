@@ -213,6 +213,13 @@ The agent has no web access to EUR-Lex: in the rehearsal this environment's prox
 The team supplies the text of Article 3, point 49, and Article 73 as an attached file. Without
 it the ARTICLES row stays empty, and so M3, which comes after ARTICLES, waits too.
 
+### P3-16. U1 to U8 are judged as written
+
+In the rehearsal U1 could be read two ways: the report states that its dates are the first ten
+characters of each timestamp, but shows no year-month-day date next to fields 1.2 c and 1.2 d.
+M3 now says that each of U1 to U8 is judged exactly as written and a fail is recorded as fail
+with its reason, as Part 3 Rule 14 requires. The text of U1 to U8 is unchanged.
+
 ## Stage 2
 
 Not done. Rows stay empty until Rule 10 holds.
