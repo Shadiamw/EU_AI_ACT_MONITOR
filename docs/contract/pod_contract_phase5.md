@@ -2,6 +2,38 @@ The other team agreed rows Δ1 to Δ11 and A1 to A7 on 22 November 2026. Row A8 
 
 # Pod contract, Phase 5 (consolidated)
 
+## Status as of 9 December 2026
+
+One row per item, each with its source in the repository.
+
+| Item | Status | Source in the repository |
+| --- | --- | --- |
+| Row Δ1 | Agreed by the other team on 22 November 2026 | Section 2 of this file; row Δ1 of `docs/contract/phase5/delta.md`; `docs/contract/phase5/agreement.md` |
+| Row Δ2 | Agreed by the other team on 22 November 2026 | Section 2 of this file; row Δ2 of `docs/contract/phase5/delta.md`; `docs/contract/phase5/agreement.md` |
+| Row Δ3 | Agreed by the other team on 22 November 2026 | Section 2 of this file; row Δ3 of `docs/contract/phase5/delta.md`; `docs/contract/phase5/agreement.md` |
+| Row Δ4 | Agreed by the other team on 22 November 2026 | Section 2 of this file; row Δ4 of `docs/contract/phase5/delta.md`; `docs/contract/phase5/agreement.md` |
+| Row Δ5 | Agreed by the other team on 22 November 2026 | Section 2 of this file; row Δ5 of `docs/contract/phase5/delta.md`; `docs/contract/phase5/agreement.md` |
+| Row Δ6 | Agreed by the other team on 22 November 2026 | Section 2 of this file; row Δ6 of `docs/contract/phase5/delta.md`; `docs/contract/phase5/agreement.md` |
+| Row Δ7 | Agreed by the other team on 22 November 2026 | Section 2 of this file; row Δ7 of `docs/contract/phase5/delta.md`; `docs/contract/phase5/agreement.md` |
+| Row Δ8 | Agreed by the other team on 22 November 2026 | Section 2 of this file; row Δ8 of `docs/contract/phase5/delta.md`; `docs/contract/phase5/agreement.md` |
+| Row Δ9 | Agreed by the other team on 22 November 2026 | Section 2 of this file; row Δ9 of `docs/contract/phase5/delta.md`; `docs/contract/phase5/agreement.md` |
+| Row Δ10 | Agreed by the other team on 22 November 2026 | Section 2 of this file; row Δ10 of `docs/contract/phase5/delta.md`; `docs/contract/phase5/agreement.md` |
+| Row Δ11 | Agreed by the other team on 22 November 2026 | Section 2 of this file; row Δ11 of `docs/contract/phase5/delta.md`; `docs/contract/phase5/agreement.md` |
+| Row A1 | Agreed by the other team on 22 November 2026 | Section 2 of this file; row A1 of `docs/contract/phase5/delta.md`; `docs/contract/phase5/agreement.md` |
+| Row A2 | Agreed by the other team on 22 November 2026 | Section 2 of this file; row A2 of `docs/contract/phase5/delta.md`; `docs/contract/phase5/agreement.md` |
+| Row A3 | Agreed by the other team on 22 November 2026 | Section 2 of this file; row A3 of `docs/contract/phase5/delta.md`; `docs/contract/phase5/agreement.md` |
+| Row A4 | Agreed by the other team on 22 November 2026 | Section 2 of this file; row A4 of `docs/contract/phase5/delta.md`; `docs/contract/phase5/agreement.md` |
+| Row A5 | Agreed by the other team on 22 November 2026 | Section 2 of this file; row A5 of `docs/contract/phase5/delta.md`; `docs/contract/phase5/agreement.md` |
+| Row A6 | Agreed by the other team on 22 November 2026 | Section 2 of this file; row A6 of `docs/contract/phase5/delta.md`; `docs/contract/phase5/agreement.md` |
+| Row A7 | Agreed by the other team on 22 November 2026 | Section 2 of this file; row A7 of `docs/contract/phase5/delta.md`; `docs/contract/phase5/agreement.md` |
+| Row A8 | Proposed by us, not agreed by the other team. Merged into our integration branch, `phase6-integration`, on 9 December 2026; no reply had been received from the other team as of 9 December 2026 | Section 3 of this file; row A8 of `docs/contract/phase5/delta.md`; `docs/contract/phase5/a8_request.md` |
+| Q-4 | Position assumed by us, not agreed by the other team | Section 4 of this file; `docs/contract/phase5/a8_request.md`; section A5 of `docs/assurance_case.md` |
+| Q-5 | Position assumed by us, not agreed by the other team | Section 4 of this file; `docs/contract/phase5/a8_request.md` |
+| M6 | Performed by a named member of our team, not the other team | The M6 row of `docs/manual_checks_phase5.md`; section 17.4 of `README.md` |
+| Instructor sign-off | Not sought, because the contract is an agreement between the two teams | The first line of this file; the status of `docs/contract/phase5/delta.md` |
+
+## About this file
+
 This is the export of the agreed contract that our request of 22 November 2026 promised ("we
 will record the date and export the agreed contract"). **Agreement date: 22 November 2026**,
 for rows Δ1 to Δ11 and A1 to A7 ([agreement](phase5/agreement.md)). Row A8 is listed

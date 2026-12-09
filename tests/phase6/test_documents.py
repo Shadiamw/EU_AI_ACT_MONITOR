@@ -536,6 +536,76 @@ def test_the_consolidated_contract_starts_with_the_status_line_and_lists_a8_sepa
     assert "report.schema.json" in text
 
 
+AGREED_ROWS = [f"Δ{n}" for n in range(1, 12)] + [f"A{n}" for n in range(1, 8)]
+STATUS_ITEMS = [
+    *(f"Row {row}" for row in AGREED_ROWS),
+    "Row A8",
+    "Q-4",
+    "Q-5",
+    "M6",
+    "Instructor sign-off",
+]
+
+
+def _contract_status() -> dict[str, tuple[str, str]]:
+    text = read(CONTRACT)
+    heading = "## Status as of 9 December 2026"
+    assert text.index(heading) < text.index("## 1. Base contract")
+    rows = [
+        [cell.strip() for cell in line.strip().strip("|").split("|")]
+        for line in section(text, heading).splitlines()
+        if line.startswith("| ") and not line.startswith(("| Item |", "| --- |"))
+    ]
+    assert [row[0] for row in rows] == STATUS_ITEMS
+    return {row[0]: (row[1], row[2]) for row in rows}
+
+
+def test_the_contract_status_table_has_one_row_per_item_and_each_names_an_existing_source() -> None:
+    for item, (status, source) in _contract_status().items():
+        assert status and source, item
+        for path in re.findall(r"`([^`]+)`", source):
+            assert (ROOT / path).is_file(), (item, path)
+
+
+def test_the_contract_status_table_matches_the_rest_of_the_contract() -> None:
+    text = read(CONTRACT)
+    first = text.splitlines()[0]
+    table = _contract_status()
+    agreed = section(text, "## 2. Agreed changes (22 November 2026)")
+    proposed = squash(section(text, "## 3. Proposed, not agreed: A8")).lower()
+    positions = section(text, "## 4. Q-4 and Q-5: positions assumed by us, not agreed")
+    assert "The other team agreed rows Δ1 to Δ11 and A1 to A7 on 22 November 2026." in first
+    for row in AGREED_ROWS:
+        assert table[f"Row {row}"][0] == "Agreed by the other team on 22 November 2026", row
+        assert re.search(rf"^\| {row} \|", agreed, re.MULTILINE), row
+        assert f"row {row} of `docs/contract/phase5/delta.md`" in table[f"Row {row}"][1], row
+    a8 = table["Row A8"][0]
+    assert a8.startswith("Proposed by us, not agreed by the other team.")
+    assert "no reply had been received from the other team as of 9 December 2026" in a8
+    assert "Row A8 is proposed by us and not agreed by the other team." in first
+    assert "| A8 |" in section(text, "## 3. Proposed, not agreed: A8")
+    assert "proposed by us, not agreed by the other team" in proposed
+    assert "no reply had been received from the other team as of 9 december 2026" in proposed
+    for question in ("Q-4", "Q-5"):
+        assert table[question][0] == "Position assumed by us, not agreed by the other team"
+        assert question in positions, question
+    assert "Both positions below are assumed by us, not agreed by the other" in squash(positions)
+    assert table["M6"][0] == "Performed by a named member of our team, not the other team"
+    [m6] = [
+        line
+        for line in read(DOCS / "manual_checks_phase5.md").splitlines()
+        if line.startswith("| M6 |")
+    ]
+    assert "A named member of our team" in m6
+    sign_off = table["Instructor sign-off"][0]
+    assert sign_off == "Not sought, because the contract is an agreement between the two teams"
+    assert (
+        f"Instructor sign-off of the Change rows is {sign_off[0].lower()}{sign_off[1:]}." in first
+    )
+    for item in ("Row A8", "Q-4", "Q-5", "M6", "Instructor sign-off"):
+        assert "agreed by the other team on 22 november 2026" not in table[item][0].lower()
+
+
 def test_the_q4_and_q5_positions_are_stated_as_assumed_by_us_not_agreed() -> None:
     contract = squash(section(read(CONTRACT), "## 4. Q-4 and Q-5"))
     assurance = squash(read(ASSURANCE))
