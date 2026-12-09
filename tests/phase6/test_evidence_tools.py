@@ -147,6 +147,8 @@ def test_runner_refuses_a_wrong_version(
 ) -> None:
     message = _refuse(_args(healthz, tmp_path, version="fffffff"), _env(), capsys)
     assert "other than the one given" in message
+    assert "reports version abc1234" in message
+    assert "expected fffffff" in message
 
 
 @pytest.mark.parametrize(
@@ -219,6 +221,40 @@ def test_a_key_in_the_environment_never_appears_in_a_saved_file(
         text = path.read_text(encoding="utf-8")
         for value in PROBE_KEYS.values():
             assert value not in text, path.name
+
+
+def test_the_runner_writes_performed_by_with_the_utc_date_version_and_command(
+    healthz: str, tmp_path: Path
+) -> None:
+    argv = _args(healthz, tmp_path)
+    code = evidence_run.run(
+        argv,
+        environ=_env(),
+        runner=_fake_runner("S6 ok: DEATH by rev-2\n"),
+        now=lambda: datetime(2026, 12, 6, 23, 30, tzinfo=UTC),
+        out=lambda _line: None,
+    )
+    assert code == 0
+    text = (tmp_path / "2026-12-06-abc1234" / "performed-by.md").read_text(encoding="utf-8")
+    assert "performed by an AI agent, not by a person" in text
+    assert "Date, UTC: 2026-12-06" in text
+    assert "Service version reported by /healthz: abc1234" in text
+    assert "python tools/evidence_run.py --booked-window --base-url" in text
+    assert "--expected-version abc1234" in text
+    for value in PROBE_KEYS.values():
+        assert value not in text
+
+
+def test_performed_by_is_written_even_when_the_run_fails(healthz: str, tmp_path: Path) -> None:
+    code = evidence_run.run(
+        _args(healthz, tmp_path),
+        environ=_env(),
+        runner=_fake_runner("S6 ok: DEATH by rev-2\n", fail_demo=True),
+        now=lambda: datetime(2026, 12, 6, 12, 0, tzinfo=UTC),
+        out=lambda _line: None,
+    )
+    assert code == 1
+    assert (tmp_path / "2026-12-06-abc1234" / "performed-by.md").is_file()
 
 
 def test_demo_output_without_rev2_fails_rule_3(healthz: str, tmp_path: Path) -> None:

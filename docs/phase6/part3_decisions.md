@@ -107,6 +107,119 @@ Triggers, one each, `BEFORE DELETE OR UPDATE`:
 A granted UPDATE shows up as an extra `UPDATE` row for that table. The test
 `test_m7_grants_show_insert_select_and_one_blocking_trigger` checks both.
 
+## Decisions of 9 December 2026
+
+These follow the Stage 2 dress rehearsal of 8 December 2026, which an AI agent performed on a
+local Compose stack. They are made on branch `phase6-part3-fixes`, cut from
+`origin/phase6-integration` at 5648ddb, before the first merge into main, after which tools may
+not change.
+
+### P3-12. The evidence runner writes performed-by.md and names both versions on a refusal
+
+Part 3 Rule 14 asks every evidence file to state that an AI agent performed the check. The
+rehearsal found that the runner's saved files did not. `tools/evidence_run.py` now writes
+`performed-by.md` into its dated folder as soon as the folder exists, so a failed run carries
+it too. It says that the checks in the folder were performed by an AI agent, not by a person,
+and gives the date in UTC, the version `/healthz` reported and the command line. The command
+line holds no key, because keys are read only from the environment, and the file is redacted
+like every other saved file.
+
+A refusal for a wrong version now names the version `/healthz` reported and the one expected.
+It keeps the words "other than the one given", which an existing test pins.
+
+Each step list of M1 to M5 ends with a step to write `performed-by.md` in that check's folder.
+M6 and M7 do not, because a person performs them and their evidence says so.
+
+Tests: `test_runner_refuses_a_wrong_version` checks both versions;
+`test_the_runner_writes_performed_by_with_the_utc_date_version_and_command` and
+`test_performed_by_is_written_even_when_the_run_fails` are new.
+
+This changes a file the image copies, `tools/evidence_run.py`, and a test. It does not change the
+service's behaviour. The runtime diff of Part 4 Rule 6 must list it.
+
+### P3-13. Path S of the demo confirms health_safety_harm when it revises to DEATH
+
+Check U3 of M3 reads: "The 1.2 g candidates follow from the tier and the confirmed harm fields,
+and the confirmed evidence text supports the chosen class". The rehearsal found that path S of
+`tools/demo_phase5.py` revises the event to DEATH while `health_safety_harm` stays
+NOT_APPLICABLE, so the report's only confirmed evidence is about fundamental rights. The cause
+is in the demo, as reported: `Trace.dispose` sends every harm field as NOT_APPLICABLE and
+confirms only `fundamental_rights_infringement` for a serious tier, and step S6 used it for
+DEATH. The service is not the cause: `classification_candidates` in `app/report_template.py`
+returns Death for the tier DEATH whatever the harm fields say, and the reviewer chooses them.
+
+`Trace.dispose` takes an optional set of extra fields to confirm, each with evidence text, the
+same CONFIRMED status the demo already sends for the rights field. Step S6 confirms
+`health_safety_harm` with a fixed text that says it is demo data about a simulated scenario
+and that no real person is involved. Unlike the rights field, the health field has no
+pre-filled evidence for `sys-42`, so a CONFIRMED status with null evidence would leave the field
+without text, and U3 asks for evidence text. S6 and S7 now also check that the field is
+CONFIRMED, by the reviser in S6 and with that text in the report in S7. Step S5's
+OTHER_SERIOUS disposition is unchanged.
+
+No printed line changes. "DEATH by rev-2" and every other step line read as before; the
+checks added only print on a failure.
+
+This is a change to a demo, not to the service: nothing under `app` or `migrations` changes,
+and the service behaves as before. `tools/demo_phase5.py` is copied into the image, so the
+runtime diff of Part 4 Rule 6 must list it as a tools change with no behaviour change of the
+service. The in-process trace, `tests/platform5/test_ac16_in_process.py`, still passes.
+
+### P3-14. The step lists carry the stage 2 order and what an agent needs without the specification
+
+The rehearsal found that an agent with only this repository could not follow stage 2: the
+order of Part 3 Rule 12, the evidence run and three rows existed only in the specification.
+`docs/manual_checks_phase5.md` now has:
+
+- a "Stage 2 order" list: `/healthz`, the runner's command line, M6 if our member performs it
+  in the window, M1, M2, M4, M5 last among the clock checks, ARTICLES, M3, DEPLOY and ANCHOR,
+  and a final reset and verify with the `/healthz` and `/v1/ledger/verify` readings named, as
+  step 10 of section G of the Phase 6 Integration Plan recommends;
+- a statement that folder names and the Date column use UTC, which `tools/evidence_run.py`
+  already uses;
+- a "Creating an event" section, `POST /v1/metrics` with the ingest key and the body of step S2
+  of the demo, its timestamp read by a zero-second clock advance, because every reset removes
+  the events and the console has no ingest key field;
+- in M2, each of the four harm fields marked Confirmed or Not applicable before submitting,
+  because the service otherwise answers 409 HARM_FIELDS_UNCONFIRMED, and a second event
+  dispositioned Other serious incident with health evidence text, which M4 and M5 then use;
+- in M3, how to get the path-S and path-N reports with `tools/demo_phase5.py --path S` and
+  then `--path N`, that each run resets so a booked window is needed, and that the export for
+  U6 is saved before path N;
+- in M5, an advance of 186 days in place of `retain_until`, which the event detail does not
+  return;
+- sections for the DEPLOY, ANCHOR and ARTICLES rows, taken from Part 3 Rule 13, with their
+  evidence files `deploy.md`, `anchor.md` and `articles.md` and their pass wording.
+
+"After a failed call" in M2. The Phase 5 specification, section 7.1, says only that the Health
+view calls the dashboard every 30 seconds. No text there defines a way to make a call fail on
+the deployed console, so no step defines it. The M2 steps now say that the check records this
+part as not observed on the deployed console and point to
+`test_the_health_view_polls_the_dashboard_every_30_seconds`, which checks the code path. The
+pass sentence in the M2 row is unchanged.
+
+The results table header, its twelve rows and the text of U1 to U8 are unchanged.
+
+### P3-15. How the ARTICLES row is judged, and where its source comes from
+
+Part 3 Rule 13 says the ARTICLES row passes "when every item is marked and matches the source".
+Four rows of `docs/evidence/article_check.md`, 5, 9, 10 and 12, are marked Differing, so the
+rule could be read two ways. On 9 December 2026 the user gave the reading: the check is that
+`article_check.md` describes the Act accurately, and a row marked Differing passes when the
+difference is real and its quoted text matches the source. The ARTICLES section states this,
+and the agent writes it as the first line of `articles.md`.
+
+The agent has no web access to EUR-Lex: in the rehearsal this environment's proxy refused it.
+The team supplies the text of Article 3, point 49, and Article 73 as an attached file. Without
+it the ARTICLES row stays empty, and so M3, which comes after ARTICLES, waits too.
+
+### P3-16. U1 to U8 are judged as written
+
+In the rehearsal U1 could be read two ways: the report states that its dates are the first ten
+characters of each timestamp, but shows no year-month-day date next to fields 1.2 c and 1.2 d.
+M3 now says that each of U1 to U8 is judged exactly as written and a fail is recorded as fail
+with its reason, as Part 3 Rule 14 requires. The text of U1 to U8 is unchanged.
+
 ## Stage 2
 
 Not done. Rows stay empty until Rule 10 holds.

@@ -56,6 +56,14 @@ HARM_KEYS = (
     "property_environmental_damage",
 )
 RIGHTS = "fundamental_rights_infringement"
+HEALTH = "health_safety_harm"
+# Step S6's revision to DEATH confirms the health field with this text, so the Death class of
+# template field 1.2 g rests on confirmed evidence (check U3 of M3). Demo data only: the trace
+# simulates the scenario and no real person is involved.
+DEATH_EVIDENCE = (
+    "Demo scenario: the reviewer records that a person died in the incident this trace"
+    " simulates. Synthetic test data; no real person is involved."
+)
 HOUR = 3600
 DAY = 86400
 SINK_WAIT_SECONDS = 60.0
@@ -192,10 +200,16 @@ class Trace:
         rationale: str | None = None,
         role: str = "reviewer",
         status: int = 200,
+        confirm: dict[str, str] | None = None,
     ) -> httpx.Response:
-        fields = {key: {"status": "NOT_APPLICABLE", "evidence": None} for key in HARM_KEYS}
+        """confirm: extra harm fields to send as CONFIRMED, each with its evidence text."""
+        fields: dict[str, dict[str, str | None]] = {
+            key: {"status": "NOT_APPLICABLE", "evidence": None} for key in HARM_KEYS
+        }
         if tier != "NOT_SERIOUS":
             fields[RIGHTS] = {"status": "CONFIRMED", "evidence": None}
+        for key, evidence in (confirm or {}).items():
+            fields[key] = {"status": "CONFIRMED", "evidence": evidence}
         return self.call(
             "POST",
             f"/v1/events/{event_id}/disposition",
@@ -398,8 +412,13 @@ def s6(trace: Trace) -> str:
     revised_from = trace.advance(DAY)
     reviser = "reviewer2" if "reviewer2" in trace.keys else "reviewer"
     reviser_id = "rev-2" if reviser == "reviewer2" else "rev-1"
-    event = trace.dispose(event_id, "DEATH", role=reviser).json()
+    event = trace.dispose(event_id, "DEATH", role=reviser, confirm={HEALTH: DEATH_EVIDENCE}).json()
     check(event["disposition"]["tier"] == "DEATH", f"tier {event['disposition']}")
+    health = event["harm_fields"][HEALTH]
+    check(
+        (health["status"], health["confirmed_by"]) == ("CONFIRMED", reviser_id),
+        f"health field {health}",
+    )
     check(
         event["disposition"]["assigned_at"] == trace.state["E_assigned"],
         f"assigned_at moved to {event['disposition']['assigned_at']}",
@@ -428,6 +447,11 @@ def s7(trace: Trace) -> str:
     check(report["submission_marking"] is None, f"marking {report['submission_marking']}")
     determination = report["determination"]
     check(determination["tier"] == "DEATH", f"tier {determination['tier']}")
+    check(
+        report["harm_fields"][HEALTH]["status"] == "CONFIRMED"
+        and report["harm_fields"][HEALTH]["evidence"] == DEATH_EVIDENCE,
+        f"health field {report['harm_fields'][HEALTH]}",
+    )
     check(determination["deadline_utc"] == trace.state["E_deadline"], f"deadline {determination}")
     stamps = report["timestamps"]
     check(stamps["detected_at"] == trace.state["E_detected"], f"detected_at {stamps}")
