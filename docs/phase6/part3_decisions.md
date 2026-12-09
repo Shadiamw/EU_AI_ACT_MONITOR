@@ -165,6 +165,41 @@ and the service behaves as before. `tools/demo_phase5.py` is copied into the ima
 runtime diff of Part 4 Rule 6 must list it as a tools change with no behaviour change of the
 service. The in-process trace, `tests/platform5/test_ac16_in_process.py`, still passes.
 
+### P3-14. The step lists carry the stage 2 order and what an agent needs without the specification
+
+The rehearsal found that an agent with only this repository could not follow stage 2: the
+order of Part 3 Rule 12, the evidence run and three rows existed only in the specification.
+`docs/manual_checks_phase5.md` now has:
+
+- a "Stage 2 order" list: `/healthz`, the runner's command line, M6 if our member performs it
+  in the window, M1, M2, M4, M5 last among the clock checks, ARTICLES, M3, DEPLOY and ANCHOR,
+  and a final reset and verify with the `/healthz` and `/v1/ledger/verify` readings named, as
+  step 10 of section G of the Phase 6 Integration Plan recommends;
+- a statement that folder names and the Date column use UTC, which `tools/evidence_run.py`
+  already uses;
+- a "Creating an event" section, `POST /v1/metrics` with the ingest key and the body of step S2
+  of the demo, its timestamp read by a zero-second clock advance, because every reset removes
+  the events and the console has no ingest key field;
+- in M2, each of the four harm fields marked Confirmed or Not applicable before submitting,
+  because the service otherwise answers 409 HARM_FIELDS_UNCONFIRMED, and a second event
+  dispositioned Other serious incident with health evidence text, which M4 and M5 then use;
+- in M3, how to get the path-S and path-N reports with `tools/demo_phase5.py --path S` and
+  then `--path N`, that each run resets so a booked window is needed, and that the export for
+  U6 is saved before path N;
+- in M5, an advance of 186 days in place of `retain_until`, which the event detail does not
+  return;
+- sections for the DEPLOY, ANCHOR and ARTICLES rows, taken from Part 3 Rule 13, with their
+  evidence files `deploy.md`, `anchor.md` and `articles.md` and their pass wording.
+
+"After a failed call" in M2. The Phase 5 specification, section 7.1, says only that the Health
+view calls the dashboard every 30 seconds. No text there defines a way to make a call fail on
+the deployed console, so no step defines it. The M2 steps now say that the check records this
+part as not observed on the deployed console and point to
+`test_the_health_view_polls_the_dashboard_every_30_seconds`, which checks the code path. The
+pass sentence in the M2 row is unchanged.
+
+The results table header, its twelve rows and the text of U1 to U8 are unchanged.
+
 ## Stage 2
 
 Not done. Rows stay empty until Rule 10 holds.
