@@ -35,11 +35,14 @@ in [agreement.md](agreement.md).
 - **7 December 2026: a third message.** A separate message went to the same four people about
   the Phase 5 autograder result. It is not part of the contract record and is not quoted here or
   in agreement.md.
+- **9 December 2026: Rule 7 merged into our integration branch.** Pull request 11, Part 1
+  Rule 7, which builds row A8 in commit 566a910, was merged into `phase6-integration` at
+  1:03 PM Eastern time. No reply had been received from the other team as of 9 December 2026.
 
 ## Status and the merge rule
 
-Row A8 is proposed by us and not agreed by the other team. Under the team's decision of
-7 December 2026, Part 1 Rule 7 (pull request 11) is merged only after the end of Wednesday
-9 December 2026, Eastern time, and only if the other team has not objected. If they object, it
-is removed before the merge into main: pull request 11 is closed unmerged, or reverted if it was
-already merged.
+Row A8 is proposed by us and not agreed by the other team. No reply had been received from the
+other team as of 9 December 2026. Part 1 Rule 7, pull request 11, was merged into our integration
+branch, `phase6-integration`, on 9 December 2026. It reaches main only after the end of
+Wednesday 9 December 2026, Eastern time, and only if the other team has not objected. If they
+object, it is removed by reverting commit 566a910 before the merge into main.

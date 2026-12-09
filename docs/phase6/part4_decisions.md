@@ -18,10 +18,17 @@ could not be checked, this file says so.
   normal merge commit, 8643407. The merge was clean. `python tools/build_traceability.py --check`
   passed after it, so the matrix did not change. Pull request 11 is not in `phase6-integration`,
   and nothing that depends on it changed.
-- Part 1 Rule 7 (report-read logging, pull request 11) is **not merged**. Row A8 is proposed by
-  us, not agreed by the other team. Under the team's decision of 7 December 2026, Rule 7 is held
-  until the end of 9 December 2026, Eastern time, then merged unless the other team objects; if
-  they object, it is removed before the merge into main. Every document says so.
+- **Final round, 9 December 2026.** Pull request 15, the Part 3 pre-main fixes through
+  7e31596, and pull request 11, Part 1 Rule 7, merged into `phase6-integration`, which then stood
+  at 09fb694. GitHub gives the merge of pull request 11 as 9 December 2026 at 18:03 UTC, which is
+  1:03 PM Eastern time. That commit was merged into this branch with a normal merge commit,
+  6b0f135. The merge was clean.
+- Part 1 Rule 7, report-read logging, is merged into our integration branch,
+  `phase6-integration`, on 9 December 2026. Row A8 is proposed by us, not agreed by the other
+  team. No reply had been received from the other team as of 9 December 2026. Rule 7 reaches
+  main only after the end of 9 December 2026, Eastern time, and only if the other team has not
+  objected; if they object, it is removed by reverting commit 566a910 before the merge into main.
+  Every document says so.
 
 ## Inputs, and what was not supplied (nothing was guessed)
 
@@ -43,7 +50,7 @@ could not be checked, this file says so.
 | P4-2 | AC-16 maps to REQ-03, 04, 07, 08a, 08b, 09, 10 and 12, as at `Project Requirements.docx` line 157 | Part 4 Rule 5 says the map is that document's, and the user confirmed it on 7 December 2026. Those requirements stay partial until M6 passes. The forecast in the Final Cycle specification, section 8, lists REQ-03, 04, 08a, 09 and 10 as complete on automated evidence; the computed matrix is the record |
 | P4-3 | The row "M2 panels" of the results table does not gate any status | The Rule 5 manual halves name AC-09 M2 only. The panel half is recorded and shown but is not a criterion |
 | P4-4 | A results row's evidence file must exist in the repository (a test), in addition to being non-empty | A named file that is not there is not evidence |
-| P4-5 | The statement that report reads are logged is written as a plan, not a fact | Part 1 Rule 7 is not merged. The INV-8 row of `phase5_models.md` says that on the merged code a stored report read appends nothing, and that the change is built and held |
+| P4-5 | Until 9 December 2026 the statement that report reads are logged was written as a plan, not a fact. Since then it is written as a fact of `phase6-integration`, with the status of row A8 | Part 1 Rule 7 merged into `phase6-integration` on 9 December 2026. The INV-8 row of `phase5_models.md` now holds: every successful report read appends EVENT_VIEWED for the reader. Row A8 is proposed by us, not agreed by the other team, and Rule 7 reaches main only after the end of 9 December 2026, Eastern time, and only if the other team has not objected |
 | P4-6 | The README opening describes the ledger milestones and Phases 3 to 6 | The specification says "all five phases". Documents of earlier planning phases are not in the repository, and the paragraph says so |
 | P4-7 | README 17.4 says the deployment's `/healthz` reported `version` 767d657 when it was last read, on 6 December 2026 | Checked by a plain `GET /healthz` on 6 December 2026. The same reading showed `reset_count` 196. The specification gives 190 for 23 November. The difference has not been investigated |
 | P4-8 | The assurance case and the reflection notes name the failed scheduled Chain head runs: run 1 on 22 November 2026 with a git error, and runs 3 to 16 from 23 November to 7 December 2026 with `anchor: MISMATCH seq=3`. Run 16 is the last at the time of writing | Read on 7 December 2026 from the GitHub Actions history with read-only calls; the messages of runs 3 and 16 and the git error of run 1 were read in their logs. |
@@ -52,7 +59,7 @@ could not be checked, this file says so.
 | P4-11 | The runtime diff is provisional | Written again on 8 December 2026 after the early merge of `phase6-integration` at 5648ddb. It adds `tools/demo_phase5.py`, whose docstring alone was changed by Part 3 in commit b599c20, with no behaviour change, and `tests/phase6/december_texts.py`. It stays provisional until pull request 11 is settled. Before that, it was run on this branch, which held Parts 1 to 3 as merged here. It must be run again after the real merges and before the second merge into main (Part 3 Rule 15) |
 | P4-12 | `docs/operations.md`, `docs/manual_checks_phase5.md`, `docs/decisions.md` and everything under `app/` are untouched | The specification forbids changing them |
 | P4-13 | `docs/contract/pod_contract_phase5.md` merges `Contracts Schemas.docx` with the agreed rows | Part 4 Rule 4. The document's endpoint text matches `pod_spec.txt` word for word, so section 1.1 keeps that block; section 1.2 holds the data schema and the three examples, one paragraph per line. One difference is recorded there: the Event object gives `event_id` as a uuid, and the first open point agreed on 22 November 2026 makes ids opaque strings |
-| P4-14 | REQ-14 carries one gap while `tests/reports/test_report_api.py` has no `test_each_successful_report_read_appends_one_event_viewed` | Without Part 1 Rule 7, report reads are not logged, yet AC-15 tests only detail views and edits, so REQ-14 would compute complete once DEPLOY passes. The tool checks the tree, so the gap disappears once pull request 11 merges |
+| P4-14 | REQ-14 carries one gap while `tests/reports/test_report_api.py` has no `test_each_successful_report_read_appends_one_event_viewed` | Without Part 1 Rule 7, report reads are not logged, yet AC-15 tests only detail views and edits, so REQ-14 would compute complete once DEPLOY passes. The tool checks the tree, so the gap disappears once pull request 11 merges. It did on 9 December 2026, when this branch took in the merge of pull request 11 |
 | P4-15 | A test checks that every test cited in the INV-8 row of `phase5_models.md` exists in the tree | Pull request 11 renames the cited test; the test fails until the row is updated |
 | P4-16 | `pod_contract_phase5.md` section 4 and the assurance case state the Q-4 and Q-5 positions as assumed by us, not agreed by the other team | The user's instruction of 7 December 2026. Both were asked on 30 November 2026 with no reply by 7 December 2026; they take effect after the end of Wednesday 9 December 2026, Eastern time, if the other team does not object. The 7 December notification said the shared contract would state the Q-5 position |
 | P4-17 | A check whose Result is fail keeps the status partial; the text after it begins with "failed" and names the check and its evidence file, for example "partial. failed, M4 recorded fail in docs/evidence/m4/out.txt". Every REQ that names that criterion, or whose own row failed, shows the same text. A fail row never raises, whether Person is "AI agent" or a name | Decision of 7 December 2026: the four values of Rule 5 are kept so that a failure is visible in the text and no pinned name changes. Stage 2 may record a failed check, and tests cannot change after the first merge into main. The tool prints no totals, so there is no count to keep separate |

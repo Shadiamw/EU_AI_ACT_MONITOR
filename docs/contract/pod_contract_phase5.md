@@ -199,13 +199,15 @@ endpoints, and viewers keeping access to `POST /v1/webhooks` and the test endpoi
 
 | # | Kind | Item | Proposed text | As built |
 | --- | --- | --- | --- | --- |
-| A8 | Change | `GET /v1/events/{event_id}/report` and `GET /v1/reports/{report_id}` | Each successful read appends EVENT_VIEWED for the event and the caller. Proposed, not yet agreed. | Built by Part 1 Rule 7 (`phase6-part1-views`, held) |
+| A8 | Change | `GET /v1/events/{event_id}/report` and `GET /v1/reports/{report_id}` | Each successful read appends EVENT_VIEWED for the event and the caller. Proposed by us, not agreed by the other team. | Built by Part 1 Rule 7, commit 566a910, and merged into our integration branch, `phase6-integration`, on 9 December 2026 through pull request 11. No reply had been received from the other team as of 9 December 2026. It reaches main only after the end of 9 December 2026, Eastern time, and only if the other team has not objected; if they object, it is removed by reverting commit 566a910 before the merge into main |
 
-Not agreed by the other team. It was requested on 30
-November 2026 ([request](phase5/a8_request.md)). It is proposed by us, not agreed by the other
-team, and built on branch `phase6-part1-views`. It is held until the end of 9 December 2026,
-Eastern time, then merged unless the other team objects; if they object, it is removed before
-the merge into main.
+Not agreed by the other team. It was requested on 30 November 2026
+([request](phase5/a8_request.md)). Row A8 is proposed by us, not agreed by the other team. Part 1
+Rule 7, which builds it in commit 566a910, was merged into our integration branch,
+`phase6-integration`, on 9 December 2026 through pull request 11. No reply had been received from
+the other team as of 9 December 2026. Rule 7 reaches main only after the end of 9 December 2026,
+Eastern time, and only if the other team has not objected. If they object, it is removed by
+reverting commit 566a910 before the merge into main.
 
 ## 4. Q-4 and Q-5: positions assumed by us, not agreed by the other team
 

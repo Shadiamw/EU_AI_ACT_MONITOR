@@ -45,7 +45,7 @@ a 9.2 row before entering the shared contract.
 
 | # | Kind | Item | Proposed text | As built |
 | --- | --- | --- | --- | --- |
-| A8 | Change | `GET /v1/events/{event_id}/report` and `GET /v1/reports/{report_id}` | Each successful read appends EVENT_VIEWED for the event and the caller. Proposed, not yet agreed. | Built by Part 1 Rule 7 (`phase6-part1-views`, held) |
+| A8 | Change | `GET /v1/events/{event_id}/report` and `GET /v1/reports/{report_id}` | Each successful read appends EVENT_VIEWED for the event and the caller. Proposed by us, not agreed by the other team. | Built by Part 1 Rule 7, commit 566a910, and merged into our integration branch, `phase6-integration`, on 9 December 2026 through pull request 11. No reply had been received from the other team as of 9 December 2026. It reaches main only after the end of 9 December 2026, Eastern time, and only if the other team has not objected; if they object, it is removed by reverting commit 566a910 before the merge into main |
 
 Operational note, proposed to stay internal: `GET /v1/ops/dashboard` and `GET /healthz` can
 return 500 or 503 while a reset runs concurrently (decision 300's residual). The only claim made

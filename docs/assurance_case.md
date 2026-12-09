@@ -150,12 +150,14 @@ no reply by 7 December 2026, and the position takes effect after the end of Wedn
 2026, Eastern time, if the other team does not object. If they object, this position is
 withdrawn.
 
-**Not yet in the merged code.** A report shows the whole event record. Reading a stored report
-is not logged in the code on this branch. Logging it is Part 1 Rule 7 (contract row A8), built on
-the branch `phase6-part1-views`. Row A8 is proposed by us, not agreed by the other team. Rule 7
-is held until the end of 9 December 2026, Eastern time, then merged unless the other team
-objects. REQ-14 stays
-partial until the DEPLOY row is recorded (traceability.md).
+**Report reads, contract row A8.** A report shows the whole event record. Every successful
+report read appends EVENT_VIEWED for the reader. This is Part 1 Rule 7, commit 566a910, merged
+into our integration branch, `phase6-integration`, on 9 December 2026 through pull request 11.
+Row A8 is proposed by us, not agreed by the other team. No reply had been received from the other
+team as of 9 December 2026. Rule 7 reaches main only after the end of 9 December 2026, Eastern
+time, and only if the other team has not objected; if they object, it is removed by reverting
+commit 566a910 before the merge into main. REQ-14 stays partial until the DEPLOY row is recorded
+(traceability.md).
 
 ## Part B. Cybersecurity
 

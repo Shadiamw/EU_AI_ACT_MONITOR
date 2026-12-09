@@ -34,6 +34,7 @@ RUNTIME_DIFF = DOCS / "evidence" / "runtime_diff.txt"
 INSTALL = DOCS / "install_and_demo.md"
 REFLECTION = DOCS / "reflection_notes.md"
 MODELS = DOCS / "models" / "phase5_models.md"
+PART4_DECISIONS = DOCS / "phase6" / "part4_decisions.md"
 
 IMAGE_PATHS = (
     "Dockerfile",
@@ -425,9 +426,62 @@ def test_a8_request_md_records_the_request_what_followed_and_the_merge_rule() ->
         "REPORT_ASSEMBLED then EVENT_VIEWED",
         "proposed by us and not agreed by the other team",
         "after the end of Wednesday 9 December 2026, Eastern time",
-        "removed before the merge into main",
+        "removed by reverting commit 566a910 before the merge into main",
+        "1:03 PM Eastern time",
     ):
         assert squash(fact).lower() in text.lower(), fact
+
+
+A8_STATUS = (
+    "proposed by us",
+    "not agreed by the other team",
+    "merged into our integration branch, `phase6-integration`, on 9 December 2026",
+    "no reply had been received from the other team as of 9 December 2026",
+    "reaches main only after the end of",
+    "9 December 2026, eastern time, and only if the other team has not objected",
+    "if they object, it is removed by reverting commit 566a910 before the merge into main",
+)
+A8_HELD = (
+    "held until",
+    "built and held",
+    "phase6-part1-views",
+    "unless the other team objects",
+    "unless they object",
+    "proposed, not yet agreed",
+)
+
+
+def _a8_passages() -> dict[str, str]:
+    return {
+        "delta.md row A8": next(
+            line for line in read(DELTA).splitlines() if line.startswith("| A8 |")
+        ),
+        "contract section 3": section(read(CONTRACT), "## 3. Proposed, not agreed: A8"),
+        "assurance case A5": section(read(ASSURANCE), "### A5."),
+        "reflection notes": next(
+            line for line in read(REFLECTION).splitlines() if line.startswith("| Report reads |")
+        ),
+        "part4_decisions.md baseline": section(read(PART4_DECISIONS), "## Baseline"),
+        "a8_request.md status": section(read(A8_REQUEST), "## Status and the merge rule"),
+    }
+
+
+@pytest.mark.parametrize("name", list(_a8_passages()))
+def test_every_a8_passage_states_the_9_december_status(name: str) -> None:
+    text = squash(_a8_passages()[name]).lower()
+    for fact in A8_STATUS:
+        if name == "a8_request.md status" and fact.startswith("9 december"):
+            fact = "wednesday " + fact
+        assert squash(fact).lower() in text, (name, fact)
+
+
+@pytest.mark.parametrize(
+    "path", [DELTA, CONTRACT, ASSURANCE, REFLECTION, PART4_DECISIONS, A8_REQUEST, MODELS]
+)
+def test_no_document_still_says_rule_7_is_held(path: Path) -> None:
+    text = squash(read(path)).lower()
+    for held in A8_HELD:
+        assert held not in text, (path.name, held)
 
 
 def test_agreement_md_quotes_our_messages_of_7_december_exactly_and_in_order() -> None:
