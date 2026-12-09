@@ -115,6 +115,10 @@ ROUTES = [
         {"reviewer": 409},
     ),
     Route("GET /v1/ops/dashboard", _get("/v1/ops/dashboard"), READERS),
+    # Pod interface discovery and clock (openapi x-phase 3). GET /v1/meta has no key and is
+    # exempt from this matrix (tests/platform5/test_route_inventory.py).
+    Route("GET /v1/me", _get("/v1/me"), {"system": 200, "viewer": 200, "reviewer": 200}),
+    Route("GET /v1/test/clock", _get("/v1/test/clock"), READERS),
 ]
 CASES = [
     pytest.param(route, role, id=f"{route.name} as {role}") for route in ROUTES for role in ROLES

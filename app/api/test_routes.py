@@ -70,6 +70,17 @@ TestReader = Annotated[Principal, Depends(_require_test("REVIEWER", "VIEWER"))]
 TestReviewer = Annotated[Principal, Depends(_require_test("REVIEWER"))]
 
 
+@router.get("/v1/test/clock")
+def test_clock_read(_principal: TestReader) -> JSONResponse:
+    """Current simulated time (openapi readClock, x-phase 3): test deployments only."""
+    return JSONResponse(
+        {
+            "simulated_time": api_time(clock.now()),
+            "offset_seconds": clock.offset_seconds(),
+        }
+    )
+
+
 @router.post("/v1/test/reset")
 def test_reset(_principal: TestReader) -> Response:
     platform.reset()

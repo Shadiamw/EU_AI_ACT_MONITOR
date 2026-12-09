@@ -9,6 +9,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app import config, deadlines, errors, observability
 from app.api import (
+    discovery_routes,
     disposition_routes,
     erasure_routes,
     harness_routes,
@@ -38,6 +39,7 @@ def create_app() -> FastAPI:
     app.include_router(disposition_routes.router)
     app.include_router(report_routes.router)
     app.include_router(erasure_routes.router)
+    app.include_router(discovery_routes.router)
     app.include_router(health_routes.router)
     app.include_router(test_routes.router)
     app.include_router(ops_routes.router)
