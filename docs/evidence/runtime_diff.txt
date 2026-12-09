@@ -1,10 +1,15 @@
-Runtime diff: main at 767d657, the version /healthz reported on 6 December 2026, against branch phase6-part4-documents at the merge of phase6-integration 5648ddb on 8 December 2026.
-PROVISIONAL until pull request 11, Part 1 Rule 7, is settled: phase6-integration holds Parts 1 to 3 but not Rule 7. Run again after pull request 11 merges or is closed, and before the second merge into main.
+Runtime diff: main at 767d657, the version /healthz reported on 6 December 2026, against branch phase6-part4-documents at ccb102b on 9 December 2026. That branch holds phase6-integration at 09fb694, with pull request 15, the Part 3 pre-main fixes, and pull request 11, Part 1 Rule 7, both merged into phase6-integration on 9 December 2026.
+Written from: git diff --name-status 767d657 HEAD -- Dockerfile pyproject.toml alembic.ini app migrations tools tests scripts pod_spec.txt
 Paths that go into the image: Dockerfile pyproject.toml alembic.ini app migrations tools tests scripts pod_spec.txt
 
 Differences:
+M	app/api/report_routes.py	see git diff
+M	app/reports.py	see git diff
 M	scripts/deploy-fly.sh	see git diff
 M	tests/acceptance/test_ac01_ingest.py	see git diff
+M	tests/acceptance/test_ac08_report_guard.py	see git diff
+M	tests/fixtures/phase5/README.md	see git diff
+M	tests/fixtures/phase5/model5_examples.json	see git diff
 A	tests/fixtures/phase6/heads_2026-11-22.jsonl	see git diff
 M	tests/part1/test_ingestion.py	see git diff
 A	tests/phase6/__init__.py	see git diff
@@ -16,6 +21,9 @@ A	tests/phase6/test_emit_metrics.py	see git diff
 A	tests/phase6/test_evidence_tools.py	see git diff
 M	tests/platform5/test_console_phase5.py	see git diff
 M	tests/platform5/test_phase5_docs.py	see git diff
+M	tests/reports/test_report_api.py	see git diff
+M	tests/reports/test_report_storage.py	see git diff
+M	tests/reports/test_submission.py	see git diff
 A	tests/test_deploy_script.py	see git diff
 M	tests/test_stack_config.py	see git diff
 A	tools/build_traceability.py	see git diff
@@ -27,6 +35,15 @@ A	tools/evidence_run.py	see git diff
 A	tools/m7_grants.sql	see git diff
 
 Behaviour changes:
-None. Nothing under app/ or migrations/ differs from 767d657. The changes are tools, tests and scripts/deploy-fly.sh.
-tools/demo_phase5.py changes only its docstring, by Part 3 in commit b599c20: the printed trace is reviewed by our team member, not the other team. No behaviour change.
-Part 1 Rule 7, the logging of report reads in pull request 11, is NOT merged; on this code a stored report read still appends nothing.
+1. Part 1 Rule 7, row A8, in app/api/report_routes.py and app/reports.py, commit 566a910, merged into phase6-integration through pull request 11 on 9 December 2026.
+   Every successful report read appends EVENT_VIEWED for the event and the reader, on GET /v1/events/{event_id}/report in either format and on GET /v1/reports/{report_id}. On the first read after a disposition it comes after REPORT_ASSEMBLED, in the same transaction.
+   A report read returns 500 INTERNAL_ERROR, and stores nothing, if the view cannot be recorded.
+   Report reads take the ledger lock until commit, so concurrent reads wait on it.
+   Row A8 is proposed by us, not agreed by the other team. If they object, Rule 7 is removed by reverting commit 566a910 before the merge into main.
+2. scripts/deploy-fly.sh, commit e7aeb96, Part 1 Rule 9, on 2 December 2026. The deploy script refuses to run when the working tree has uncommitted changes, and it passes the short commit to fly deploy as the build argument GIT_SHA. The Dockerfile, unchanged, sets APP_VERSION from GIT_SHA, which /healthz reports as version. This changes the deploy step, not the service code.
+Nothing under migrations differs from 767d657, and Dockerfile, pyproject.toml, alembic.ini and pod_spec.txt are unchanged. Under app, only the two Rule 7 files differ.
+
+Changes with no change to service behaviour:
+tools/evidence_run.py, added by Part 3 in commit 622ca10 and changed in commit 61d16a5. It is the guarded evidence runner of Part 3 stage 2, a client that calls the service over HTTP; the service does not import it.
+tools/demo_phase5.py, changed by Part 3 in commits b599c20, the docstring, and aa523e3, in which demo path S confirms health_safety_harm when it revises to DEATH. It is a client of the service; the service does not import it.
+The other files under tools and tests are tools and tests. From tools, the service imports only tools/seed_part1.py, which is unchanged. The acceptance runner of the service, app/suite_runner.py, runs tests/acceptance as a subprocess; tests/acceptance/test_ac01_ingest.py, changed by Part 2 in commit 44602e9, now imports tools/emit_metrics.py, and tests/acceptance/test_ac08_report_guard.py was changed with Rule 7 in commit 566a910.

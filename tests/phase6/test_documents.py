@@ -803,6 +803,32 @@ def test_the_runtime_diff_lists_only_image_paths_and_marks_behaviour_changes() -
             assert top in IMAGE_PATHS, line
 
 
+def test_the_runtime_diff_is_final_and_names_every_behaviour_change() -> None:
+    text = read(RUNTIME_DIFF)
+    assert "provisional" not in text.lower()
+    assert "git diff --name-status 767d657 HEAD" in text
+    differences = text.split("Differences:")[1].split("Behaviour changes:")[0]
+    behaviours, _, no_change = text.split("Behaviour changes:")[1].partition(
+        "Changes with no change to service behaviour:"
+    )
+    service = ("app/", "migrations/", "Dockerfile", "pyproject.toml", "alembic.ini", "scripts/")
+    for line in differences.splitlines():
+        match = re.match(r"^([AMD])\t(\S+)\t", line)
+        if match and match.group(2).startswith((*service, "pod_spec.txt")):
+            assert match.group(2) in behaviours, line
+    for fact in (
+        "app/api/report_routes.py and app/reports.py",
+        "566a910",
+        "Every successful report read appends EVENT_VIEWED",
+        "500 INTERNAL_ERROR",
+        "ledger lock until commit",
+        "scripts/deploy-fly.sh, commit e7aeb96",
+    ):
+        assert fact in behaviours, fact
+    for path in ("tools/evidence_run.py", "tools/demo_phase5.py"):
+        assert path in no_change and path not in behaviours, path
+
+
 def test_the_install_guide_marks_every_command_as_run_or_not_run() -> None:
     text = read(INSTALL)
     blocks = re.findall(r"```(?:sh|bash|text)?\n(.*?)```", text, re.DOTALL)
