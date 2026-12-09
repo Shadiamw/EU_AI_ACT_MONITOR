@@ -4,8 +4,8 @@ contract-delta route (spec 9.2 and 10.2; audit F-09).
 The project routes are the app's OpenAPI paths, without the cross-team harness (/system and
 /tester, which have their own interface and tests) and without the routes in EXEMPT. Adding or
 removing a route without updating the role matrix (tests/acceptance/test_ac14_role_matrix.py),
-the contract test's DELTA_ROUTES (tests/acceptance/test_phase5_contract.py) and PHASE4_ROUTES
-below fails here.
+the contract test's DELTA_ROUTES (tests/acceptance/test_phase5_contract.py), PHASE4_ROUTES and
+POD_INTERFACE_ROUTES below fails here.
 """
 
 from __future__ import annotations
@@ -21,7 +21,14 @@ EXEMPT = {
     ("GET", "/"): "the console redirect; no key, no data",
     ("GET", "/healthz"): "no key by design (spec 7.4: 200 for every caller); runner AC-06 tests",
     ("GET", "/livez"): "liveness probe, no key, no data",
+    ("GET", "/v1/meta"): "pod interface discovery, no key by design (openapi: No authentication)",
     ("GET", "/pod_spec.txt"): "the published pod contract text, no key",
+}
+
+# Pod interface operations with x-phase 3 that are not Phase 4 or Phase 5 delta routes.
+POD_INTERFACE_ROUTES = {
+    ("GET", "/v1/me"),
+    ("GET", "/v1/test/clock"),
 }
 
 # The Phase 4 project routes (main d9205f2, before Phase 5), in the matrix's {id} notation.
@@ -66,5 +73,5 @@ def test_every_project_route_is_in_the_role_matrix_and_the_contract_inventory() 
     assert len(matrix) == len(ROUTES)
     assert project == matrix
     delta = {(method, _template(path)) for _, method, path in DELTA_ROUTES}
-    assert project == PHASE4_ROUTES | delta
+    assert project == PHASE4_ROUTES | delta | POD_INTERFACE_ROUTES
     assert not set(EXEMPT) & matrix
