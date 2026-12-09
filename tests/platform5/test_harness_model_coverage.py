@@ -22,11 +22,9 @@ def _results(outcome: str, ids: list[str]) -> list[dict[str, Any]]:
 def test_a_cross_team_plan_and_report_have_no_model_coverage() -> None:
     assert [t["test_id"] for t in harness._planned_tests(False)] == BASE_IDS
     coverage = harness._coverage_from_results(_results("pass", BASE_IDS), None, False)
-    assert set(coverage) == {"code", "component", "system", "model"}
-    assert (coverage["model"]["covered"], coverage["model"]["total"]) == (0, 26)
+    assert set(coverage) == {"code", "component", "system"}
     session = harness.TesterSession(session_id="s", target_url="https://other.example/system")
-    assert session.report()["coverage"]["model"]["covered"] == 0
-    assert session.report()["coverage"]["model"]["total"] == 26
+    assert "model" not in session.report()["coverage"]
 
 
 def test_a_same_team_plan_runs_the_probes_before_the_coverage_pull() -> None:

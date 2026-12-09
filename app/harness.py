@@ -870,14 +870,7 @@ def _coverage_from_results(
         "component": _coverage_entry(len(covered_components), len(_COMPONENTS), _COMPONENT_BASIS),
         "system": _coverage_entry(len(covered_criteria), len(_CRITERIA), _SYSTEM_BASIS),
     }
-    # Evidence-shape stability: always include `coverage.model` so the
-    # incoming-peer / cross-team grader can safely compute eligibility.
-    #
-    # For cross-team runs the suite never evaluates M-01..M-12, so
-    # model_coverage() returns covered=0 and total=26.
     if same_team:
-        coverage["model"] = harness_model.model_coverage(results)
-    else:
         coverage["model"] = harness_model.model_coverage(results)
     return coverage
 

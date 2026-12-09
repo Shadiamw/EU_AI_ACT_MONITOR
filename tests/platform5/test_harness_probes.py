@@ -180,12 +180,12 @@ def test_a_self_run_reports_model_coverage_and_stores_the_same_report(
     assert stored.json() == report
 
 
-def test_a_cross_team_run_has_no_probes_and_model_coverage_shows_nothing_was_evaluated(
+def test_a_cross_team_run_has_no_probes_and_no_model_coverage(
     harness_client: ApiClient,
 ) -> None:
     """Another team's system (any URL that is neither the self target nor listed in
-    SAME_TEAM_SYSTEM_URLS): the plan is T-01 to T-08 and model coverage reflects that the
-    suite evaluated no design requirements via M-01..M-12."""
+    SAME_TEAM_SYSTEM_URLS): the plan is T-01 to T-08 and coverage has no model entry, in the
+    run's report and in the stored one."""
     setup = harness_client.request(
         "POST",
         "/tester/test/setup",
@@ -197,13 +197,11 @@ def test_a_cross_team_run_has_no_probes_and_model_coverage_shows_nothing_was_eva
     assert run.status_code == 200, run.text
     report = run.json()
     assert [row["test_id"] for row in report["results"]] == BASE_IDS
-    assert set(report["coverage"]) == {"code", "component", "system", "model"}
+    assert set(report["coverage"]) == {"code", "component", "system"}
     assert report["coverage"]["system"]["total"] == 18
     assert report["coverage"]["component"]["total"] == 10
     stored = harness_client.get(f"/tester/test/report?session_id={session_id}").json()
-    assert stored == report
-    assert stored["coverage"]["model"]["covered"] == 0
-    assert stored["coverage"]["model"]["total"] == 26
+    assert "model" not in stored["coverage"] and stored == report
 
 
 def test_total_is_the_number_of_listed_requirements_and_covered_never_exceeds_it() -> None:
