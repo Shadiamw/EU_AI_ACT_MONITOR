@@ -744,6 +744,16 @@ def test_every_test_cited_in_the_inv_8_row_exists_in_the_tree() -> None:
 # The README ------------------------------------------------------------------------------
 
 
+def test_the_readme_report_rows_say_every_successful_read_is_logged() -> None:
+    lines = read(README).splitlines()
+    [by_event] = [line for line in lines if line.startswith("| GET /v1/events/{id}/report[")]
+    [by_id] = [line for line in lines if line.startswith("| GET /v1/reports/{report_id}[")]
+    assert "Every successful report request also appends EVENT_VIEWED for the reader" in by_event
+    assert "Never assembles." in by_id
+    assert "Every successful read also appends EVENT_VIEWED for the reader" in by_id
+    assert "writes nothing" not in by_event + by_id
+
+
 def test_the_readme_opening_describes_every_phase() -> None:
     opening = read(README).split("## 1. What the ledger is")[0]
     for phase in ("Phase 3", "Phase 4", "Phase 5", "Phase 6"):
