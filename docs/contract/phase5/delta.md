@@ -1,9 +1,9 @@
 # Phase 5 contract delta
 
-**Status: agreed for Δ1 to Δ11 and A1 to A7; A8 awaits the other team.** The other team
+**Status: agreed for Δ1 to Δ11 and A1 to A7; A8 is proposed by us, not agreed; no objection was received by the deadline; kept at the team's decision on 10 December 2026.** The other team
 agreed Δ1 to Δ11 and A1 to A7 on 22 November 2026 ([agreement.md](agreement.md)). Row A8 was
-requested on 30 November 2026 ([a8_request.md](a8_request.md)) and is proposed by us, not
-agreed by the other team. Instructor sign-off of the Change rows is not sought, because the
+requested on 30 November 2026 ([a8_request.md](a8_request.md)). The deadline was the end of Wednesday 9 December 2026, Eastern time, and no reply from the other team had been received by 2:12 PM Eastern on 10 December 2026. Its effects on a
+cross-team tester are in section 3 of the consolidated contract. Instructor sign-off of the Change rows is not sought, because the
 contract is an agreement between the two teams. The agreed contract is consolidated in
 [`../pod_contract_phase5.md`](../pod_contract_phase5.md).
 
@@ -28,8 +28,7 @@ new route answers 401 without a key (not 404 or 405).
 
 ## As-built additions (not in spec 9.2), proposed
 
-**Status: A1 to A7 were agreed by the other team on 22 November 2026; A8 is proposed, not
-agreed.** These are behaviours the built service shows to a client that spec 9.2 does not list
+**Status: A1 to A7 were agreed by the other team on 22 November 2026; A8 is proposed by us, not agreed; no objection was received by the deadline; kept at the team's decision on 10 December 2026.** These are behaviours the built service shows to a client that spec 9.2 does not list
 (audit F-03, section 8; added in the Part 4 audit fix round). Each needed the same agreement as
 a 9.2 row before entering the shared contract.
 
@@ -45,7 +44,7 @@ a 9.2 row before entering the shared contract.
 
 | # | Kind | Item | Proposed text | As built |
 | --- | --- | --- | --- | --- |
-| A8 | Change | `GET /v1/events/{event_id}/report` and `GET /v1/reports/{report_id}` | Each successful read appends EVENT_VIEWED for the event and the caller. Proposed by us, not agreed by the other team. | Built by Part 1 Rule 7, commit 566a910, and merged into our integration branch, `phase6-integration`, on 9 December 2026 through pull request 11. No reply had been received from the other team as of 9 December 2026. It reaches main only after the end of 9 December 2026, Eastern time, and only if the other team has not objected; if they object, it is removed by reverting commit 566a910 before the merge into main |
+| A8 | Change | `GET /v1/events/{event_id}/report` and `GET /v1/reports/{report_id}` | Each successful read appends EVENT_VIEWED for the event and the caller. Proposed by us, not agreed; no objection was received by the deadline; kept at the team's decision on 10 December 2026. | Built by Part 1 Rule 7, commit 566a910, merged into `phase6-integration` on 9 December 2026 through pull request 11. Not live until the merge into main and the redeploy |
 
 Operational note, proposed to stay internal: `GET /v1/ops/dashboard` and `GET /healthz` can
 return 500 or 503 while a reset runs concurrently (decision 300's residual). The only claim made

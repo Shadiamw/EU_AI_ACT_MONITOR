@@ -474,7 +474,8 @@ fields of section 16.2: `version`, `last_verification`, `last_verification_age_s
 volume is created. `docker compose down -v` drops that volume.
 
 **Pod interface routes (`docs/phase6/pod_interface_decisions.md`).** Three read-only routes and
-a path prefix, from commits e4bdf4c and ea9ecb2:
+a path prefix, from commits e0194bb and 943c868 on `phase6-integration`; the decisions file
+gives where they came from:
 
 | Route | Who may call it | What it returns |
 | --- | --- | --- |
@@ -1330,10 +1331,15 @@ BASE_URL=http://127.0.0.1:8000 REVIEWER_2_KEY=test-reviewer-key-rev-2-3e8b1f6a9c
 
 ### 17.4 Not done here
 
-- **Deployment and contract status (6 December 2026).** The deployment's `/healthz` reported
-  `version` 767d657 when it was last read. The other team agreed the delta rows Δ1 to Δ11 and
+- **Deployment and contract status.** These are dated readings from the nightly Chain head
+  workflow. Runs 3 to 17 logged `version` 767d657, the commit of main. Run 18 (id 48355990732,
+  9 December 2026 at 16:59 UTC) logged `reset_count=200` and `version=ea9ecb2`, and failed at
+  its anchor step with `anchor: MISMATCH seq=3`, the same failure as runs 3 to 17. Commit
+  ea9ecb2 is not on main; `phase6-integration` carries the same two route commits as
+  patch-equivalent copies with new hashes (`docs/phase6/pod_interface_decisions.md`). The
+  deployer is Bhanu Adaveni. The other team agreed the delta rows Δ1 to Δ11 and
   A1 to A7 on 22 November 2026 (`docs/contract/phase5/agreement.md`). Row A8 was requested
-  from the other team on 30 November 2026 and awaits their reply
+  from the other team on 30 November 2026; it is proposed by us, not agreed; no objection was received by the deadline; kept at the team's decision on 10 December 2026
   (`docs/contract/phase5/a8_request.md`). Instructor sign-off of the Change rows is not sought,
   because the contract is an agreement between the two teams.
   The consolidated contract file exists: `docs/contract/pod_contract_phase5.md`.

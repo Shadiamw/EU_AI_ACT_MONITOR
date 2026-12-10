@@ -1,9 +1,20 @@
 # Evidence folder (Phase 6 Part 3)
 
 Dated evidence from Part 3 stage 2, from the M6 check performed by a named member of our
-team, and from the deployer's checks goes here. Stage 1 (the tooling) writes no dated results. Stage 2 has not started: the
-user has not approved the merge into main, the deployer has not redeployed, and no booked
-window is recorded as open.
+team, and from the deployer's checks goes here. Stage 1 (the tooling) writes no dated results.
+As of 10 December 2026, stage 2 has not started and no booked window is recorded as open. Row A8
+is proposed by us, not agreed; no objection was received by the deadline; kept at the team's decision on 10 December 2026. The merge into main waits for the team's decision.
+
+The deployer is Bhanu Adaveni. The deployment has been redeployed since main: run 18 of the
+Chain head workflow (id 48355990732, 9 December 2026 at 16:59 UTC) logged `reset_count=200`
+and `version=ea9ecb2`, and failed at its anchor step with `anchor: MISMATCH seq=3`, the same
+failure as runs 3 to 17. Commit ea9ecb2 is not on main; `phase6-integration` carries the same
+two route commits as patch-equivalent copies with new hashes
+(`docs/phase6/pod_interface_decisions.md`).
+
+Not yet named as of 10 December 2026: the host that runs stage 2, the public receiver host
+that `tools/evidence_run.py --receiver-url` and checks M1 and M6 need, and the person who does
+the real-browser half of check M2.
 
 Folder names are `YYYY-MM-DD-<7-char version>`, matching `/healthz` `version`. Every file
 that records a check performed by the Part 3 agent states that an AI agent performed it.

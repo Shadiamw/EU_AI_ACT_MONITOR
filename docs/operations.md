@@ -67,11 +67,15 @@ made from it is **UNVERIFIED**.
   **UNVERIFIED**; the Postgres machine is in another app and stays stopped, so the download
   fails either way.
 
-**Version at the last check.** The last version seen running was `767d657`. The nightly
-chain-head run of 1 December 2026 at 21:30 UTC (run 11, id 46749580769) logged
-`reset_count=190 version=767d657` from `/healthz`. Nothing was checked after that run, so the
-live state of the deployment today, its version included, is unknown. Who deploys the service is
-unknown.
+**Version at the last check.** These are dated readings from the nightly Chain head workflow,
+which logs `reset_count` and `version` from `/healthz`. Runs 3 to 17 logged version `767d657`;
+run 11, on 1 December 2026 at 21:30 UTC (id 46749580769), logged `reset_count=190`. Run 18, on
+9 December 2026 at 16:59 UTC (id 48355990732), logged `reset_count=200 version=ea9ecb2`, and it
+failed at its anchor step with `anchor: MISMATCH seq=3`, the same failure as runs 3 to 17.
+Commit ea9ecb2 is not on main; `phase6-integration` carries the same two route commits as
+patch-equivalent copies with new hashes, e0194bb and 943c868
+(`docs/phase6/pod_interface_decisions.md`). Run 18 is the last run read for this note; the live
+state after it is not recorded here. The deployer is Bhanu Adaveni.
 
 **Deploying with a version.** After the merge into main, the redeploy uses the direct command,
 not the whole script (Phase 6 specification, section 5):
@@ -87,7 +91,10 @@ before running it, check by hand that `git status --porcelain` prints nothing, u
 included. The Dockerfile's `ARG GIT_SHA` becomes `ENV APP_VERSION` (Dockerfile lines 6 and 7),
 which `/healthz` and the dashboard report as `version` (decision 295). After the redeploy,
 `GET /healthz` must report those same seven characters as `version`, and every manual check is
-recorded against that version; whoever redeploys reads it there. Null or any other value means
+recorded against that version; whoever redeploys reads it there. The redeploy switches report-read
+behaviour from appending nothing to appending EVENT_VIEWED for each successful read (Rule 7,
+row A8): the version that Chain head run 18 logged on 9 December 2026, ea9ecb2, does not contain
+Rule 7. So the redeploy notice to the other team must give the time of the switch. Null or any other value means
 the image was not built from that checkout with the argument. Before a deploy that adds
 migrations, back up the database (item 7): an image at an older head cannot start on a newer
 database.
@@ -288,8 +295,8 @@ its rules `deletion` and `non_fast_forward`. Who may dispatch the workflow by ha
 
 The repository variable `POD_BASE_URL`, the secret `POD_VIEWER_KEY` and the branch `chain-heads`
 all exist (decisions 311, 312). The run of 1 December 2026 at 21:30 UTC (run 11, id 46749580769)
-downloaded the export with HTTP 200, and `chain-heads` is at `62c3991`, the new-series run of 22
-November 2026 (run 2, id 45083092748). The workflow runs from main, so the Phase 6 version above
+downloaded the export with HTTP 200. On 10 December 2026 `chain-heads` was at `62c3991`, the
+new-series run of 22 November 2026 (run 2, id 45083092748). The workflow runs from main, so the Phase 6 version above
 runs only once it is merged into main.
 
 **A restart must be explained by a booked reset.** Rule 4 accepts a restart on a raised
@@ -301,12 +308,13 @@ the database owner role, since the application role may only read `platform_coun
 restart with no booked window that covers it is treated as possible tampering (item 4, tamper
 response).
 
-**The first restart.** The last head has seq 3 and, under Rule 2, `reset_count` 0, and run 11
-read `reset_count` 190. So the first scheduled run after the merge, if the deployment is still as
-run 11 saw it, will append a restart line from 0 to 190 and a new head. It covers the 190 resets
-made between 22 November 2026 at 23:24 UTC and 23 November 2026 at 13:10 UTC. That restart passes
-mechanically only: who made those resets is unknown, no booked window covers them, and they must
-not be reported as explained.
+**The first restart.** The last head has seq 3 and, under Rule 2, `reset_count` 0. Run 11 read
+`reset_count` 190 on 1 December 2026, and run 18 read `reset_count` 200 on 9 December 2026. So
+the first scheduled run after the merge into main, if the deployment is still as run 18 saw it,
+will append a restart line from 0 to 200 and a new head. It covers the 190 resets made between
+22 November 2026 at 23:24 UTC and 23 November 2026 at 13:10 UTC, and the 10 more resets made
+between run 11 and run 18. That restart passes mechanically only: who made those resets is
+unknown, no booked window covers them, and they must not be reported as explained.
 
 **Scheduled runs start late.** Runs 3 to 11 of the schedule were created between 11:58 and 21:30
 UTC, 8 to 18 hours after the 03:17 UTC cron time. So a scheduled run can fall inside a booked

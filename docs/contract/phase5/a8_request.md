@@ -38,11 +38,49 @@ in [agreement.md](agreement.md).
 - **9 December 2026: Rule 7 merged into our integration branch.** Pull request 11, Part 1
   Rule 7, which builds row A8 in commit 566a910, was merged into `phase6-integration` at
   1:03 PM Eastern time. No reply had been received from the other team as of 9 December 2026.
+- **10 December 2026: no reply by 2:12 PM Eastern; A8 kept.** The deadline, the end of
+  Wednesday 9 December 2026, Eastern time, passed with no objection received. The team decided
+  on 10 December 2026 to keep row A8.
 
 ## Status and the merge rule
 
-Row A8 is proposed by us and not agreed by the other team. No reply had been received from the
-other team as of 9 December 2026. Part 1 Rule 7, pull request 11, was merged into our integration
-branch, `phase6-integration`, on 9 December 2026. It reaches main only after the end of
-Wednesday 9 December 2026, Eastern time, and only if the other team has not objected. If they
-object, it is removed by reverting commit 566a910 before the merge into main.
+Row A8 is proposed by us, not agreed; no objection was received by the deadline; kept at the team's decision on 10 December 2026. The deadline was the end of Wednesday 9 December 2026, Eastern time, and no reply from the other team had been received by 2:12 PM Eastern on 10 December 2026. Rule 7, commit 566a910, was merged into `phase6-integration` on 9 December 2026 through pull request 11. It is not live until the merge into main and the redeploy, which wait for the team's decision.
+
+**Effects on a cross-team tester.** Taken from the code and the tests on `phase6-integration`;
+where an effect could not be confirmed from a test, this says so.
+
+- **Ledger entries grow with each successful report read.** Each successful
+  `GET /v1/events/{event_id}/report`, in JSON or PDF, and each successful
+  `GET /v1/reports/{report_id}` appends one EVENT_VIEWED. The first read after a disposition
+  appends REPORT_ASSEMBLED and then EVENT_VIEWED, in one transaction. Code:
+  `app/api/report_routes.py`, which calls `audit.record_view`. Tests:
+  `test_each_successful_report_read_appends_one_event_viewed`,
+  `test_the_first_read_appends_event_viewed_after_report_assembled` and
+  `test_a_read_by_id_appends_one_event_viewed_for_its_event` in `tests/reports/test_report_api.py`.
+- **The actor recorded.** The entry's `actor_id` is the actor of the key that made the read, its
+  subject is the event, for a read by report id the report's event, and its payload is empty.
+  Code: `audit.record_view` in `app/audit.py`. The same tests expect the reviewer key's actor,
+  `rev-1`, and an empty payload.
+- **A VIEWER reading a report.** Both report routes are REVIEWER only, so a VIEWER key gets 403
+  and nothing is appended. A VIEWER may list a report's versions with
+  `GET /v1/events/{event_id}/reports`, which appends nothing. Tests:
+  `test_ac14_the_reviewer_gets_the_report_and_others_are_denied`,
+  `test_a_refused_report_read_appends_nothing` and `test_the_report_listing_appends_nothing`.
+- **What appends nothing.** Report listings, event lists, the ledger export and refused reads,
+  that is 400, 401, 403, 404, 409 and 410, append nothing. Tests:
+  `test_the_report_listing_appends_nothing` and `test_a_refused_report_read_appends_nothing` in
+  `tests/reports/test_report_api.py`, `test_list_accepts_every_role_and_writes_nothing` in
+  `tests/part1/test_events_api.py`, and `test_export_writes_nothing_and_its_rows_verify` in
+  `tests/api/test_export_verify.py`.
+- **A failed append.** If the view cannot be recorded, the read returns 500 INTERNAL_ERROR and
+  stores nothing; on a first read the assembly is rolled back with it. Test:
+  `test_the_first_read_appends_event_viewed_after_report_assembled`.
+- **Waiting on the ledger lock.** The append takes the ledger's transaction-scoped advisory lock
+  and holds it until the read commits (`app/ledger/service.py`), so concurrent reads wait on it.
+  `fly.toml` and `docker-compose.yml` set `LOCK_TIMEOUT` to `5s`, and `app/errors.py` turns any
+  unexpected error into 500 INTERNAL_ERROR, so a wait over 5 seconds becomes a 500. No test
+  drives a lock timeout on a report read: this effect is confirmed from the configuration and the
+  code, not from a test.
+- **Not live yet.** A8 is not live until the merge into main and the redeploy. The version that
+  Chain head run 18 logged on 9 December 2026, ea9ecb2, does not contain Rule 7: commit 566a910 is
+  not in its history, so on that deployment a report read appends nothing.
