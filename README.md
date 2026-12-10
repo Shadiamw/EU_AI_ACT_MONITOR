@@ -473,6 +473,23 @@ fields of section 16.2: `version`, `last_verification`, `last_verification_age_s
 (decision 133). The role script runs once, as the database superuser, the first time the
 volume is created. `docker compose down -v` drops that volume.
 
+**Pod interface routes (`docs/phase6/pod_interface_decisions.md`).** Three read-only routes and
+a path prefix, from commits e4bdf4c and ea9ecb2:
+
+| Route | Who may call it | What it returns |
+| --- | --- | --- |
+| `GET /v1/meta` | Anyone; no key is checked | `interface_version` (`1.0.0-draft`), `phases` (`[3, 4, 5]`), `test_routes` (true only when `ENVIRONMENT=test`) and `build` (`APP_VERSION`, or `unknown`) |
+| `GET /v1/me` | SYSTEM, REVIEWER or VIEWER; no key or an unknown key is 401 | `actor_id`, `role` (lower case) and `system_id` of the presented key |
+| `GET /v1/test/clock` | REVIEWER or VIEWER (SYSTEM 403, no key 401); outside `ENVIRONMENT=test` the standard 404 before any key check | `simulated_time` and `offset_seconds` |
+
+None of the three writes to the database, appends a ledger entry or takes an advisory lock.
+**The `/system` prefix:** a request whose path starts with `/system/v1/`, `/system/healthz` or
+`/system/livez` is served as if `/system` were not there (`/system/v1/events` is
+`/v1/events`), for every method and with the same keys and checks. It is a path rewrite in the
+outermost middleware, not a second mount: the route table and the generated OpenAPI schema list
+only the unprefixed paths, and the request log records the rewritten path. The harness routes
+under `/system/test` are unchanged.
+
 The same UI can be hosted on **Vercel** (`vercel.json` builds `web/` from `app/static`).
 Set `API_BASE_URL` to a publicly reachable API (Docker behind a tunnel, or any host running
 compose). Vercel only serves the static console; it does not run Postgres, the worker, or
@@ -836,6 +853,7 @@ demo script, and the deployment notes that sit on top of the base commit.
 | `POST /v1/test/reset` | REVIEWER or VIEWER; **204** empty body; truncates Phase 4 tables when present |
 | `POST /v1/test/clock/advance` | REVIEWER or VIEWER; body `{ "seconds": <int≥0> }`; **200** `{ "simulated_time" }` only; then `gaps.sweep` → `escalations.fire_due` → `notifications.deliver_due` |
 | `POST /v1/test/suite` | REVIEWER only (named exception to the common matrix). Scopes `smoke` and `acceptance` only; anything else is 400 |
+| `GET /v1/test/clock` | REVIEWER or VIEWER; **200** `{ "simulated_time", "offset_seconds" }`; reads only (Pod interface, section 9) |
 | Outside `ENVIRONMENT=test` | Standard 404 **before** any key check |
 | `/healthz` | Adds `overdue_escalations`; **503** when the database is unreachable (LIM-09) or the sweeper is stale |
 
