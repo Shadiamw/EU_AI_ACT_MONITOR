@@ -91,13 +91,34 @@ before running it, check by hand that `git status --porcelain` prints nothing, u
 included. The Dockerfile's `ARG GIT_SHA` becomes `ENV APP_VERSION` (Dockerfile lines 6 and 7),
 which `/healthz` and the dashboard report as `version` (decision 295). After the redeploy,
 `GET /healthz` must report those same seven characters as `version`, and every manual check is
-recorded against that version; whoever redeploys reads it there. The redeploy switches report-read
-behaviour from appending nothing to appending EVENT_VIEWED for each successful read (Rule 7,
-row A8): the version that Chain head run 18 logged on 9 December 2026, ea9ecb2, does not contain
-Rule 7. So the redeploy notice to the other team must give the time of the switch. Null or any other value means
-the image was not built from that checkout with the argument. Before a deploy that adds
-migrations, back up the database (item 7): an image at an older head cannot start on a newer
-database.
+recorded against that version; whoever redeploys reads it there. Null or any other value means
+the image was not built from that checkout with the argument.
+
+**What the redeploy changes, and the notice.** The redeploy does two things at one time, and the
+redeploy notice to the other team must give that time and name both:
+
+1. It switches report reads from appending nothing to appending EVENT_VIEWED for each successful
+   read (Rule 7, row A8). The version that Chain head run 18 logged on 9 December 2026,
+   ea9ecb2, does not contain Rule 7.
+2. It applies migration 0011, which revokes DELETE from the application role on twelve tables
+   (event, harm_field, metric_sample and nine others). No code path deletes rows as the
+   application role, so no request changes behaviour; a direct DELETE by that role fails with
+   a permission error. UPDATE is not changed (LIM-26 in [assurance_case.md](assurance_case.md)).
+
+How the migration runs, read from `fly.toml` and `app/runtime.py` on 10 December 2026, without
+running anything against Fly: `fly deploy` runs the release command `prepare`
+(`[deploy] release_command`) before the new machines start. `prepare` waits for PostgreSQL,
+runs `alembic upgrade head` as the owner role from `DATABASE_ADMIN_URL`, which applies 0011 with
+the role name taken from `DATABASE_URL`, and then installs the seed fixtures and sets the
+simulated clock offset to 0. The new `api` and `worker` processes wait until the database is at
+their head, 0011, before they start. `scripts/deploy-fly.sh` runs no migration itself: it sets
+the secrets and calls `fly deploy`, so the release command does it. The deploy never runs a
+downgrade.
+
+Before a deploy that adds migrations, back up the database (item 7): an image at an older head
+cannot start on a newer database. To go back to an image without 0011, run
+`alembic downgrade 0010` as the owner role first; it grants DELETE back on the same twelve
+tables and changes nothing else.
 
 **The whole script is for a first deploy only.** Besides deploying, `scripts/deploy-fly.sh`
 attaches the database, re-runs the role setup in `scripts/cloud-bootstrap-db.sql` and sets the

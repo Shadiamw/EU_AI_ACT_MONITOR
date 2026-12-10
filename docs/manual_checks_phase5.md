@@ -26,7 +26,7 @@ the deployment is `tools/evidence_run.py`, and it runs only in Part 3 stage 2.
 | M4 | Part 3 agent | AC-07 confirmation record review on the deployed console. | Each of the four harm fields shows status, confirmer and time, and matches what the reviewer did. |
 | M5 | Part 3 agent | AC-18 chain integrity after erasure, with two exports and `tools/check_erasure_chain.py`. | Personal-data fields become unreadable; the record's position and hash in the tamper-evident chain remain unchanged and still verify. |
 | M6 | A named member of our team | AC-16 trace review on the deployed service, inside a booked window, including the not-serious path and a review of the downloaded report. | One event id per path, consistent across every stage; the path-S report downloaded and reviewed; path N shows no deadline, no reminder, and a refused submission. |
-| M7 | The deployer | AC-06 storage-layer permissions, with `tools/m7_grants.sql` on the deployed database. | The application role has INSERT and SELECT only, and one trigger rejects UPDATE and DELETE, on each of the five insert-only tables. |
+| M7 | The deployer | AC-06 storage-layer permissions, with `tools/m7_grants.sql` on the deployed database. | The application role has INSERT and SELECT only, and one trigger rejects UPDATE and DELETE, on each of the five insert-only tables; on each of the twelve mutable tables it has SELECT, INSERT and UPDATE and no DELETE (migration 0011). |
 
 No M8 row is added.
 
@@ -468,10 +468,20 @@ Steps:
 4. Confirm INSERT and SELECT only on `ledger_entry`, `disposition`, `report`,
    `report_submission` and `ledger_verification_run`, and one UPDATE/DELETE-blocking
    trigger on each.
+5. Confirm SELECT, INSERT and UPDATE, and no DELETE, on each of the twelve mutable tables
+   that the third query lists: `api_key`, `breach_series`, `escalation`, `event`,
+   `harm_field`, `metric_sample`, `monitored_system`, `notification`,
+   `notification_delivery`, `sweeper_heartbeat`, `threshold_version` and `webhook`.
+   Migration 0011 revoked DELETE on them on 10 December 2026. UPDATE is still held: that is
+   a known limitation (LIM-26 in `docs/assurance_case.md`), not a failure of M7. A DELETE
+   row on any of them means migration 0011 has not run on the deployed database: the check
+   fails.
 
 Evidence folder: `docs/evidence/<date>-<version>/m7/`.
 
-Pass: those grants and triggers. Person: the deployer's name.
+Pass: those grants and triggers. Person: the deployer's name. The deployed service must run
+a version that includes migration 0011; before the merge into main and the redeploy it does
+not, and M7 would fail on step 5.
 
 ## Results
 

@@ -116,6 +116,39 @@ MANUAL_HALF = {
 EXTRA_ROWS: dict[str, tuple[tuple[str, str], ...]] = {
     "AC-09": (("M2 panels", "M2, the panel half"),),
 }
+# Known limitations that no results row closes. An audit of main at 767d657 found each one;
+# on 10 December 2026 the team decided to revoke DELETE (migration 0011) and to state the rest as
+# known limitations, with no further code change before the merge into main (Part 4 decisions
+# P4-31 to P4-38; docs/assurance_case.md, LIM-26 to LIM-30). Each keeps its criterion or
+# requirement partial whatever the results table says. A requirement also shows the known
+# limitations of its criteria. An entry is removed only in the commit that adds the evidence
+# that closes it.
+KNOWN_LIMITS: dict[str, tuple[str, ...]] = {
+    "AC-02": (
+        "a notification with no matching webhook gets no delivery and raises no alert, because "
+        "alert A4 reads only PENDING delivery rows (LIM-29)",
+    ),
+    "AC-04": (
+        "the retest at a 5 minute bound checks only the within_bound label on a latency the "
+        "test sets; no test measures a delivery against that bound (LIM-28)",
+        "a notification with no matching webhook gets no delivery and raises no alert, because "
+        "alert A4 reads only PENDING delivery rows (LIM-29)",
+    ),
+    "AC-06": (
+        "direct UPDATEs of event, harm_field and metric_sample rows by the application role, "
+        "and of disposition rows by the database owner with the blocking trigger disabled, can "
+        "pass the hash-chain check and the projection check (LIM-26, LIM-27)",
+    ),
+    "REQ-14": (
+        "event lists and the ledger export are not logged as views; that is our position Q-4, "
+        "which the other team has not agreed",
+    ),
+    "REQ-15": (
+        "the indicator before classification is shown only by the console, its test checks "
+        "source strings, and no one has observed it as a reviewer sees it (LIM-30)",
+    ),
+}
+
 # A REQ with a row of its own: the row's Check cell names it.
 OWN_ROW = {"REQ-06": "ANCHOR", "REQ-12": "ARTICLES", "REQ-14": "DEPLOY", "REQ-16": "BACKUP"}
 
@@ -215,6 +248,7 @@ class Status:
     status: str
     missing: tuple[str, ...] = ()
     failed: tuple[str, ...] = ()
+    known: tuple[str, ...] = ()
 
 
 def results_rows(text: str) -> list[Row]:
@@ -266,13 +300,14 @@ def required_tests() -> dict[str, tuple[str, ...]]:
 
 
 def ac_status(ac: str, rows: list[Row]) -> Status:
+    known = KNOWN_LIMITS.get(ac, ())
     missing = [f"test {node}" for node in required_tests().get(ac, ()) if not test_exists(node)]
     if not required_tests().get(ac):
         missing.append("no test named in tools/check_acceptance.py")
     if missing:
-        return Status(PARTIAL, tuple(missing))
+        return Status(PARTIAL, tuple(missing), known=known)
     if ac not in MANUAL_HALF:
-        return Status(AUTOMATED)
+        return Status(PARTIAL, known=known) if known else Status(AUTOMATED)
     empty: list[str] = []
     failed: list[str] = []
     performers: list[str] = []
@@ -295,8 +330,8 @@ def ac_status(ac: str, rows: list[Row]) -> Status:
             failed.append(failure)
         if not gaps and not failure:
             performers.append(row.performer_status())
-    if empty or failed:
-        return Status(PARTIAL, tuple(empty), tuple(failed))
+    if empty or failed or known:
+        return Status(PARTIAL, tuple(empty), tuple(failed), known)
     return Status(BY_AGENT if BY_AGENT in performers else BY_PERSON)
 
 
@@ -315,11 +350,13 @@ def req_status(req: str, rows: list[Row]) -> Status:
     parts: list[str] = []
     missing: list[str] = []
     failed: list[str] = []
+    known: list[str] = list(KNOWN_LIMITS.get(req, ()))
     for ac in req_acs(req):
         status = ac_status(ac, rows)
         parts.append(status.status)
         missing.extend(f"{ac} {item}" for item in status.missing)
         failed.extend(item for item in status.failed if item not in failed)
+        known.extend(f"{ac}: {item}" for item in status.known)
     if not parts:
         missing.append("no criterion mapped")
     if req == "REQ-14" and not test_exists(REPORT_READ_TEST):
@@ -339,8 +376,8 @@ def req_status(req: str, rows: list[Row]) -> Status:
                 missing.append(f"{OWN_ROW[req]}: {', '.join(row.missing())}")
             elif not failure:
                 parts.append(row.performer_status())
-    if missing or failed:
-        return Status(PARTIAL, tuple(missing), tuple(failed))
+    if missing or failed or known:
+        return Status(PARTIAL, tuple(missing), tuple(failed), tuple(known))
     for wanted in (BY_AGENT, BY_PERSON):
         if wanted in parts:
             return Status(wanted)
@@ -363,10 +400,13 @@ def _evidence(rows: list[Row], keys: list[tuple[str, str | None]]) -> list[str]:
 
 
 def _status_text(status: Status) -> str:
-    """The pinned status, then each recorded fail (starting "failed"), then what is missing."""
+    """The pinned status, then each recorded fail (starting "failed"), then each known
+    limitation, then what is missing."""
     text = status.status
     if status.failed:
         text += f". {'; '.join(status.failed)}"
+    if status.known:
+        text += f". Known limitation: {'; '.join(status.known)}"
     if status.missing:
         text += f". Missing: {'; '.join(status.missing)}"
     return text
@@ -390,6 +430,9 @@ def build(manual_text: str | None = None) -> str:
         "recorded as fail is never complete: its status stays partial, and the text after the",
         "status begins with failed and names the check and its evidence file.",
         "AC-09 also needs the results row M2 panels: M2 passes only when both of its halves pass.",
+        "A known limitation keeps a status partial whatever the results table says. The team",
+        "decided on 10 December 2026 to state these as known limitations; they are listed in",
+        "`docs/assurance_case.md` (LIM-26 to LIM-30) and in `docs/phase6/part4_decisions.md`.",
         "",
         "The REQ-to-AC map is the one in `Project Requirements.docx`: each criterion's heading",
         "there names its requirements. AC-16 names eight, so those requirements also wait for M6.",

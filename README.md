@@ -17,7 +17,11 @@ Compliance monitoring system for the EU AI Act, built in phases. What each phase
 - **Phase 6 (final cycle):** the metric emitter (`docs/metric_collection.md`), the
   reset-aware chain-head check, the evidence tooling and the documents listed in
   `docs/traceability.md` and `docs/assurance_case.md`. Which requirements are complete, and on
-  whose evidence, is computed in `docs/traceability.md`.
+  whose evidence, is computed in `docs/traceability.md`. What changed in the service since
+  main at 767d657: Rule 7 (every successful report read appends EVENT_VIEWED),
+  `scripts/deploy-fly.sh`, the three Pod interface routes with the `/system/v1` prefix, and
+  migration 0011, which revokes DELETE from the application role
+  (`docs/evidence/runtime_diff.txt`). Nothing else changes service behaviour.
 
 Documents of earlier planning phases are not in this repository.
 
@@ -249,6 +253,11 @@ for Part 4's migration 0001, which owns the real roles:
 | `monitor_owner` | migrations and test-only reset (`DATABASE_ADMIN_URL`) | owner |
 | `monitor_app` | the application (`DATABASE_URL`) | `INSERT`, `SELECT` only |
 
+On the other tables the application role has at most SELECT, INSERT and UPDATE. Since
+migration 0011 (10 December 2026) it holds DELETE on no table. It still holds UPDATE on
+`event`, `harm_field` and `metric_sample`, and some direct UPDATEs there are not detected: a
+known limitation (LIM-26 and LIM-27 in `docs/assurance_case.md`).
+
 Neither role is a superuser, because a superuser bypasses the grants under test. The test suite
 refuses to run if either one is (`tests/conftest.py`).
 
@@ -285,12 +294,14 @@ The three seeded keys (spec 5) are also required by the app: `INGEST_KEY_SYS_42`
 
 ```sh
 .venv/bin/alembic upgrade head      # runs as DATABASE_ADMIN_URL
-.venv/bin/alembic current           # expect: 0007 (head)
+.venv/bin/alembic current           # expect: 0011 (head)
 ```
 
 The chain follows spec 4.4: 0001 Platform (Part 4), 0002 Ledger, 0003 Detection (Part 1) and
 0004 Notifications (Part 3, section 8), then Phase 4's 0005 Review, 0006 Dispositions and 0007
-Escalations (sections 10 to 12). Migration 0002 grants ledger privileges to the user named in
+Escalations (sections 10 to 12), Phase 5's 0008 Reports, 0009 Personal data and 0010 Ledger
+operations (sections 14 to 16), and Phase 6's 0011, which revokes DELETE from the application
+role. Migration 0002 grants ledger privileges to the user named in
 `DATABASE_URL`. It refuses to run if that user is the role running the migration. The stubs
 Part 4 replaced are listed in [integration_notes.md](integration_notes.md), section 10.
 
@@ -1348,8 +1359,8 @@ BASE_URL=http://127.0.0.1:8000 REVIEWER_2_KEY=test-reviewer-key-rev-2-3e8b1f6a9c
 - Deploying to Fly (`APP_VERSION`, the `REVIEWER_2_KEY` secret) is a team step (OD-1, spec 11.6).
 - Who performs the manual checks: an AI agent, the Part 3 agent, performs M1 to M5 and the
   ANCHOR, DEPLOY and ARTICLES rows; a named member of our team performs M6; the deployer performs
-  M7 and the backup record. Each result is recorded in the results table of
-  `docs/manual_checks_phase5.md`.
+  M7 and the backup record. Each result is to be recorded in the results table of
+  `docs/manual_checks_phase5.md`; on 10 December 2026 that table is empty.
 - The LIM-03 advisory slot (spec 1.2 and 10.3: the AC-16 trace refusing to start while another
   trace holds the slot) is not built: the spec defines no mechanism, and a real one would need
   a new test endpoint, a contract change. The control is the booking rule in

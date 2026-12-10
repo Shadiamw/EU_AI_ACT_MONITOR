@@ -1,0 +1,80 @@
+    role     
+-------------
+ monitor_app
+(1 row)
+
+       table_name        | privilege_type 
+-------------------------+----------------
+ disposition             | INSERT
+ disposition             | SELECT
+ ledger_entry            | INSERT
+ ledger_entry            | SELECT
+ ledger_verification_run | INSERT
+ ledger_verification_run | SELECT
+ report                  | INSERT
+ report                  | SELECT
+ report_submission       | INSERT
+ report_submission       | SELECT
+(10 rows)
+
+       table_name        |                trigger_name                 |                                                                                                definition                                                                                                 
+-------------------------+---------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ disposition             | disposition_block_update_delete             | CREATE TRIGGER disposition_block_update_delete BEFORE DELETE OR UPDATE ON public.disposition FOR EACH STATEMENT EXECUTE FUNCTION disposition_block_update_delete_fn()
+ ledger_entry            | ledger_entry_block_update_delete            | CREATE TRIGGER ledger_entry_block_update_delete BEFORE DELETE OR UPDATE ON public.ledger_entry FOR EACH STATEMENT EXECUTE FUNCTION ledger_entry_block_update_delete_fn()
+ ledger_verification_run | ledger_verification_run_block_update_delete | CREATE TRIGGER ledger_verification_run_block_update_delete BEFORE DELETE OR UPDATE ON public.ledger_verification_run FOR EACH STATEMENT EXECUTE FUNCTION ledger_verification_run_block_update_delete_fn()
+ report                  | report_block_update_delete                  | CREATE TRIGGER report_block_update_delete BEFORE DELETE OR UPDATE ON public.report FOR EACH STATEMENT EXECUTE FUNCTION report_block_update_delete_fn()
+ report_submission       | report_submission_block_update_delete       | CREATE TRIGGER report_submission_block_update_delete BEFORE DELETE OR UPDATE ON public.report_submission FOR EACH STATEMENT EXECUTE FUNCTION report_block_update_delete_fn()
+(5 rows)
+
+      table_name       | privilege_type 
+-----------------------+----------------
+ api_key               | DELETE
+ api_key               | INSERT
+ api_key               | SELECT
+ api_key               | UPDATE
+ breach_series         | DELETE
+ breach_series         | INSERT
+ breach_series         | SELECT
+ breach_series         | UPDATE
+ escalation            | DELETE
+ escalation            | INSERT
+ escalation            | SELECT
+ escalation            | UPDATE
+ event                 | DELETE
+ event                 | INSERT
+ event                 | SELECT
+ event                 | UPDATE
+ harm_field            | DELETE
+ harm_field            | INSERT
+ harm_field            | SELECT
+ harm_field            | UPDATE
+ metric_sample         | DELETE
+ metric_sample         | INSERT
+ metric_sample         | SELECT
+ metric_sample         | UPDATE
+ monitored_system      | DELETE
+ monitored_system      | INSERT
+ monitored_system      | SELECT
+ monitored_system      | UPDATE
+ notification          | DELETE
+ notification          | INSERT
+ notification          | SELECT
+ notification          | UPDATE
+ notification_delivery | DELETE
+ notification_delivery | INSERT
+ notification_delivery | SELECT
+ notification_delivery | UPDATE
+ sweeper_heartbeat     | DELETE
+ sweeper_heartbeat     | INSERT
+ sweeper_heartbeat     | SELECT
+ sweeper_heartbeat     | UPDATE
+ threshold_version     | DELETE
+ threshold_version     | INSERT
+ threshold_version     | SELECT
+ threshold_version     | UPDATE
+ webhook               | DELETE
+ webhook               | INSERT
+ webhook               | SELECT
+ webhook               | UPDATE
+(48 rows)
+
