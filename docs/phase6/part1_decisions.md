@@ -135,7 +135,8 @@ Checked on 767d657 for decision 9 in section 5.
     then. If they object, Rule 7 is removed from phase6-integration by reverting its commit on a
     new branch before any merge into main. Contract row A8 stays proposed by us and not agreed
     by the other team.
-12. Still open: who made the 190 resets; who may dispatch chain-head.yml; who the deployer is;
+12. Still open: who made the 190 resets; who may dispatch chain-head.yml; who the deployer is,
+    answered on 10 December 2026: Bhanu Adaveni;
     whether the instructor sign-off covers checks performed by an agent.
 
 ## 6. Differences found against the specification, and how each was settled
@@ -206,11 +207,17 @@ merged until the user says so.
 - Who made the 190 resets between 22 November 2026 at 23:24 UTC and 23 November at 13:10 UTC:
   unknown, spec open question 2.
 - Who may dispatch chain-head.yml by hand: unknown, spec open question 3.
-- Who the deployer is: unknown, spec open question 8.
+- Who the deployer is: unknown, spec open question 8. Note of 10 December 2026, by the Part 4
+  agent: the deployer is Bhanu Adaveni.
 - Whether the instructor's sign-off covers checks performed by an agent: unknown, spec open
   question 9.
-- The live deployment was not called in milestone 0. Its last known state is from run 11 on
-  2026-12-01 at 21:30 UTC: version 767d657, reset_count 190.
+- The live deployment was not called in milestone 0. Its last known state then was from run 11
+  on 2026-12-01 at 21:30 UTC: version 767d657, reset_count 190. Note of 10 December 2026, by
+  the Part 4 agent: a later dated reading is run 18, id 48355990732, on 2026-12-09 at 16:59 UTC,
+  which logged reset_count=200 and version=ea9ecb2 and failed at its anchor step with
+  anchor: MISMATCH seq=3, the same failure as runs 3 to 17. Commit ea9ecb2 is not on main;
+  phase6-integration carries the same two route commits as patch-equivalent copies with new
+  hashes.
 
 ## 10. Local proof for milestone 0
 
@@ -448,8 +455,14 @@ Decided by the user on 2 December 2026, under decision D3 of the Phase 6 specifi
   time someone views or changes an event record, and a report shows the whole record, with the
   event data, the four harm fields and the determination. docs/decisions.md is not edited.
 - Contract row A8 is proposed, and the other team has not agreed to it. Nothing in the code,
-  the tests or the documents calls it agreed. The pull request for this milestone is opened as
-  a draft and is held: it must not be merged until the user says so.
+  the tests or the documents calls it agreed. The pull request for this milestone was opened as
+  a draft and held until the user said so.
+
+  Note of 10 December 2026, by the Part 4 agent: the hold has ended for `phase6-integration`.
+  Rule 7 merged into it on 9 December 2026 as pull request 11. All four parts, the Rule 7
+  change and the Pod interface routes (pull request 17, 10 December 2026) are now on
+  `phase6-integration`. The merge into main is held until the check for an objection to row A8
+  after the end of 9 December 2026, Eastern time, and until the team decides.
 
 What changed in the code: app/api/report_routes.py calls audit.record_view after
 reports.assemble_or_get in get_report and commits once, for the first read and for every later
@@ -510,6 +523,10 @@ What Part 4 must be told:
   must cite that name.
 - README.md line 989 still says every later report request writes nothing. It is stale under
   Rule 7 and is Part 4's to fix; Part 1 did not change it.
+
+Note of 10 December 2026, by the Part 4 agent: both were done in pull request 13, merged into
+phase6-integration on 9 December 2026. The INV-8 row cites the new test name, and both README
+report rows say every successful read appends EVENT_VIEWED for the reader.
 
 What Part 3 should know: a report read now appends EVENT_VIEWED. An erasure-chain check, or
 evidence that counts ledger entries across a report read, must expect one more entry per

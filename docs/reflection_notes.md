@@ -19,12 +19,14 @@ went. Dates are the commit or merge dates in the repository (UTC where a time is
 | 18 to 21 November 2026 | Phase 5: Part 1 (reports), Part 3 (ledger operations), Part 2 (records), Part 4 (platform) merged into `phase5-integration`, which merged into main as pull request 8 on 21 November | git history; decisions 234 to 353 |
 | 22 November 2026 | The other team agreed contract rows Δ1 to Δ11 and A1 to A7 | [agreement.md](contract/phase5/agreement.md) |
 | 22 November 2026 | Scheduled Chain head run 1 failed, with a git error, before the series of failures below began | GitHub Actions, workflow Chain head, run 1 |
-| 23 November to 7 December 2026 | Scheduled Chain head runs 3 to 16 failed with `anchor: MISMATCH seq=3`, after the deployment's `reset_count` rose from 0 to 190 (196 on 6 December 2026). Run 16, on 7 December 2026, is the last run at the time of writing. The submitted Phase 5 report had said the nightly chain-head run had not yet been seen | GitHub Actions, workflow Chain head, runs 3 to 16; the team, 7 December 2026, for the Phase 5 report |
+| 23 November to 9 December 2026 | Scheduled Chain head runs 3 to 18 failed with `anchor: MISMATCH seq=3`, after the deployment's `reset_count` rose from 0 to 190; run 11 read 190 on 1 December 2026. Run 18, on 9 December 2026 at 16:59 UTC, logged `reset_count=200` and `version=ea9ecb2`, and failed at its anchor step like runs 3 to 17. Run 18 is the last run these notes read. The submitted Phase 5 report had said the nightly chain-head run had not yet been seen | GitHub Actions, workflow Chain head, runs 3 to 18, run 18 id 48355990732; the team, 7 December 2026, for the Phase 5 report |
 | 30 November 2026 | The Final Cycle Implementation Specification written. The A8 request sent to the other team | [a8_request.md](contract/phase5/a8_request.md) |
 | 1 and 2 December 2026 | Phase 6 Part 1 merged into `phase6-integration` (pull requests 9 and 10): the reset-aware chain-head check, the deploy script and CI changes | git history |
 | 6 December 2026 | Phase 6 Part 2 opened as pull request 12. Part 3 stage 1 pushed to `phase6-part3-evidence` | git history |
 | 7 December 2026 | The notification and the correction about row A8, Q-4, Q-5, the AC-16 trace and the resets sent to the other team | [agreement.md](contract/phase5/agreement.md) |
 | 9 December 2026 | Pull request 15, the Part 3 pre-main fixes, and pull request 11, Part 1 Rule 7, merged into `phase6-integration`. No reply about row A8 had been received from the other team as of that date | GitHub pull requests 11 and 15 |
+| 9 December 2026 | Pull request 16, a dated Part 1 note on Rule 7, and pull request 13, the Part 4 documents, merged into `phase6-integration` | GitHub pull requests 13 and 16 |
+| 10 December 2026 | Pull request 17, the Pod interface routes by Bhanu Adaveni, merged into `phase6-integration`: `GET /v1/meta`, `GET /v1/me`, `GET /v1/test/clock` and the `/system/v1` prefix | GitHub pull request 17; [pod_interface_decisions.md](phase6/pod_interface_decisions.md) |
 
 Commit authorship in git, counted on 6 December 2026: 162 commits under the name `Claude`, 18
 `arajabucks23`, 13 `bhanuada1154`, 8 `Shadiamw` and 1 `atharej`. The repository does not say who
@@ -48,7 +50,8 @@ directed each commit. The manual checks that an AI agent performs are recorded a
   test. Part 3 stage 1: the evidence tooling and the manual-check lists. Part 4: the documents
   in this folder. Part 1 Rule 7, the logging of report reads, was merged into our integration
   branch, `phase6-integration`, on 9 December 2026. Row A8, which it builds, is proposed by us,
-  not agreed by the other team.
+  not agreed by the other team. The Pod interface routes followed on 10 December 2026
+  ([pod_interface_decisions.md](phase6/pod_interface_decisions.md)).
 
 ## What was cut or changed, and why
 
