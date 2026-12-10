@@ -607,6 +607,7 @@ STATUS_ITEMS = [
     "Q-5",
     "M6",
     "Instructor sign-off",
+    "Pod interface routes",
 ]
 
 

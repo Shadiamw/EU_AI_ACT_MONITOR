@@ -31,6 +31,7 @@ One row per item, each with its source in the repository.
 | Q-5 | Position assumed by us, not agreed by the other team | Section 4 of this file; `docs/contract/phase5/a8_request.md` |
 | M6 | Performed by a named member of our team, not the other team | The M6 row of `docs/manual_checks_phase5.md`; section 17.4 of `README.md` |
 | Instructor sign-off | Not sought, because the contract is an agreement between the two teams | The first line of this file; the status of `docs/contract/phase5/delta.md` |
+| Pod interface routes | Additive routes (`GET /v1/meta`, `GET /v1/me`, `GET /v1/test/clock` and the `/system/v1` prefix), not in any agreed row, to be named in the redeploy notice | `docs/phase6/pod_interface_decisions.md` |
 
 ## About this file
 
