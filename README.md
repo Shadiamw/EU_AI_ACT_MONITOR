@@ -36,6 +36,8 @@ Where to look:
   N" below means entry N there.
 - **[docs/ac06_storage_evidence.md](docs/ac06_storage_evidence.md):** the storage-layer evidence
   for AC-06: the table grants and the trigger definition.
+- **[docs/tester_access.md](docs/tester_access.md):** for staff and cross-team testers: the
+  `/system` and `/tester` bases, the harness flow and its checks.
 
 ## 1. What the ledger is
 
