@@ -153,10 +153,9 @@ withdrawn.
 **Report reads, contract row A8.** A report shows the whole event record. Every successful
 report read appends EVENT_VIEWED for the reader. This is Part 1 Rule 7, commit 566a910, merged
 into our integration branch, `phase6-integration`, on 9 December 2026 through pull request 11.
-Row A8 is proposed by us, not agreed by the other team. No reply had been received from the other
-team as of 9 December 2026. Rule 7 reaches main only after the end of 9 December 2026, Eastern
-time, and only if the other team has not objected; if they object, it is removed by reverting
-commit 566a910 before the merge into main. REQ-14 stays partial until the DEPLOY row is recorded
+Row A8 is proposed by us, not agreed; no objection was received by the deadline; kept at the team's decision on 10 December 2026. Rule 7 is not live until the merge into main and the
+redeploy. Its effects on a cross-team tester, from the code and the tests, are in
+[section 3 of the contract](contract/pod_contract_phase5.md). REQ-14 stays partial until the DEPLOY row is recorded
 (traceability.md).
 
 ## Part B. Cybersecurity

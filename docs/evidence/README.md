@@ -2,9 +2,8 @@
 
 Dated evidence from Part 3 stage 2, from the M6 check performed by a named member of our
 team, and from the deployer's checks goes here. Stage 1 (the tooling) writes no dated results.
-As of 10 December 2026, stage 2 has not started and no booked window is recorded as open. The
-merge into main is held until the check for an objection to row A8 after the end of 9 December
-2026, Eastern time, and until the team decides.
+As of 10 December 2026, stage 2 has not started and no booked window is recorded as open. Row A8
+is proposed by us, not agreed; no objection was received by the deadline; kept at the team's decision on 10 December 2026. The merge into main waits for the team's decision.
 
 The deployer is Bhanu Adaveni. The deployment has been redeployed since main: run 18 of the
 Chain head workflow (id 48355990732, 9 December 2026 at 16:59 UTC) logged `reset_count=200`

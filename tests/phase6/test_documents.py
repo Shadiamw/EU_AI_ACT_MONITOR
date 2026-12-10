@@ -487,22 +487,22 @@ def test_a8_request_md_records_the_request_what_followed_and_the_merge_rule() ->
         "Pod H contract decisions",
         "500 INTERNAL_ERROR",
         "REPORT_ASSEMBLED then EVENT_VIEWED",
-        "proposed by us and not agreed by the other team",
-        "after the end of Wednesday 9 December 2026, Eastern time",
-        "removed by reverting commit 566a910 before the merge into main",
+        A8_KEPT,
+        "the end of Wednesday 9 December 2026, Eastern time",
+        "no reply by 2:12 PM Eastern",
+        "not live until the merge into main and the redeploy",
         "1:03 PM Eastern time",
     ):
         assert squash(fact).lower() in text.lower(), fact
 
 
+A8_KEPT = (
+    "proposed by us, not agreed; no objection was received by the deadline; kept at the team's "
+    "decision on 10 December 2026"
+)
 A8_STATUS = (
-    "proposed by us",
-    "not agreed by the other team",
-    "merged into our integration branch, `phase6-integration`, on 9 December 2026",
-    "no reply had been received from the other team as of 9 December 2026",
-    "reaches main only after the end of",
-    "9 December 2026, eastern time, and only if the other team has not objected",
-    "if they object, it is removed by reverting commit 566a910 before the merge into main",
+    A8_KEPT,
+    "not live until the merge into main and the redeploy",
 )
 A8_HELD = (
     "held until",
@@ -511,6 +511,8 @@ A8_HELD = (
     "unless the other team objects",
     "unless they object",
     "proposed, not yet agreed",
+    "only if the other team has not objected",
+    "removed by reverting commit 566a910",
 )
 
 
@@ -533,8 +535,6 @@ def _a8_passages() -> dict[str, str]:
 def test_every_a8_passage_states_the_9_december_status(name: str) -> None:
     text = squash(_a8_passages()[name]).lower()
     for fact in A8_STATUS:
-        if name == "a8_request.md status" and fact.startswith("9 december"):
-            fact = "wednesday " + fact
         assert squash(fact).lower() in text, (name, fact)
 
 
@@ -563,7 +563,7 @@ def test_the_delta_status_line_says_agreed_and_has_row_a8() -> None:
     text = read(DELTA)
     first = text.split("\n## ")[0]
     assert "agreed for Δ1 to Δ11 and A1 to A7" in first
-    assert "A8 awaits the other team" in first
+    assert f"A8 is {A8_KEPT}" in first
     assert "is not sought" in first
     assert re.search(r"^\| A8 \| Change \|", text, re.MULTILINE)
     assert "each successful read appends eventviewed" not in text.lower()
@@ -575,7 +575,7 @@ def test_the_consolidated_contract_starts_with_the_status_line_and_lists_a8_sepa
     first = text.splitlines()[0]
     assert first == (
         "The other team agreed rows Δ1 to Δ11 and A1 to A7 on 22 November 2026. Row A8 is "
-        "proposed by us and not agreed by the other team. Instructor sign-off of the Change rows "
+        f"{A8_KEPT}. Instructor sign-off of the Change rows "
         "is not sought, because the contract is an agreement between the two teams."
     )
     assert "Agreement date: 22 November 2026" in text
@@ -644,12 +644,12 @@ def test_the_contract_status_table_matches_the_rest_of_the_contract() -> None:
         assert re.search(rf"^\| {row} \|", agreed, re.MULTILINE), row
         assert f"row {row} of `docs/contract/phase5/delta.md`" in table[f"Row {row}"][1], row
     a8 = table["Row A8"][0]
-    assert a8.startswith("Proposed by us, not agreed by the other team.")
-    assert "no reply had been received from the other team as of 9 December 2026" in a8
-    assert "Row A8 is proposed by us and not agreed by the other team." in first
+    assert a8.startswith(A8_KEPT[0].upper() + A8_KEPT[1:] + ".")
+    assert "not live until the merge into main and the redeploy" in a8
+    assert f"Row A8 is {A8_KEPT}." in first
     assert "| A8 |" in section(text, "## 3. Proposed, not agreed: A8")
-    assert "proposed by us, not agreed by the other team" in proposed
-    assert "no reply had been received from the other team as of 9 december 2026" in proposed
+    assert A8_KEPT.lower() in proposed
+    assert "not live until the merge into main and the redeploy" in proposed
     for question in ("Q-4", "Q-5"):
         assert table[question][0] == "Position assumed by us, not agreed by the other team"
         assert question in positions, question
@@ -688,7 +688,7 @@ def test_the_q4_and_q5_positions_are_stated_as_assumed_by_us_not_agreed() -> Non
             "the detection time and the determination time side by side",
         ):
             assert fact.lower() in text.lower(), fact
-    assert "Row A8 stays proposed by us, not agreed by the other team" in contract
+    assert f"Row A8 is {A8_KEPT}" in contract
 
 
 def test_every_relative_link_in_the_contract_points_at_a_file_that_exists() -> None:

@@ -91,7 +91,10 @@ before running it, check by hand that `git status --porcelain` prints nothing, u
 included. The Dockerfile's `ARG GIT_SHA` becomes `ENV APP_VERSION` (Dockerfile lines 6 and 7),
 which `/healthz` and the dashboard report as `version` (decision 295). After the redeploy,
 `GET /healthz` must report those same seven characters as `version`, and every manual check is
-recorded against that version; whoever redeploys reads it there. Null or any other value means
+recorded against that version; whoever redeploys reads it there. The redeploy switches report-read
+behaviour from appending nothing to appending EVENT_VIEWED for each successful read (Rule 7,
+row A8): the version that Chain head run 18 logged on 9 December 2026, ea9ecb2, does not contain
+Rule 7. So the redeploy notice to the other team must give the time of the switch. Null or any other value means
 the image was not built from that checkout with the argument. Before a deploy that adds
 migrations, back up the database (item 7): an image at an older head cannot start on a newer
 database.

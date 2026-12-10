@@ -20,8 +20,8 @@ repository's history; where a fact comes from somewhere else, it says so.
      keys and checks. It is a rewrite, not a mount: the route table and the generated OpenAPI
      schema gain no `/system/v1` path. The harness routes under `/system/test` are unchanged.
 
-   The commit messages and code comments label the routes "openapi x-phase 3". The OpenAPI
-   document that label refers to is not in this repository.
+   The commit messages and code comments label the routes "openapi x-phase 3". No document that
+   defines that label is in this repository; item 8 gives where the routes come from.
 
 2. **Authorship, and why they are kept.** Both commits are by bhanuada1154 (Bhanu Adaveni):
    e4bdf4c (the three routes) and ea9ecb2 (the prefix), dated 8 December 2026, Eastern time,
@@ -52,7 +52,7 @@ repository's history; where a fact comes from somewhere else, it says so.
    (`docs/evidence/runtime_diff.txt`).
 
 6. **Not part of any agreed contract row.** The other team agreed rows Δ1 to Δ11 and A1 to A7
-   on 22 November 2026. Row A8 is proposed by us and not agreed by the other team. None of these
+   on 22 November 2026. Row A8 is proposed by us, not agreed; no objection was received by the deadline; kept at the team's decision on 10 December 2026. None of these
    rows covers the three routes or the prefix (`docs/contract/pod_contract_phase5.md`).
 
 7. **Not yet announced.** The routes and the prefix have not yet been announced to the other
@@ -68,5 +68,7 @@ repository's history; where a fact comes from somewhere else, it says so.
      be told apart in the logs.
    - `GET /v1/meta` is hardcoded to `interface_version` `1.0.0-draft` and `phases` 3, 4 and 5.
      It does not list Phase 6.
-   - The document that defines "openapi x-phase 3" is not in the repository, and the team has
-     not yet identified it.
+   - Where the routes come from. According to the team, Bhanu Adaveni reverse engineered what
+     the incoming cross-team tester expects and added these routes to fix a cross-testing
+     problem. No specification document for them exists in the repository. This comes from the
+     team and was not verified from a document.

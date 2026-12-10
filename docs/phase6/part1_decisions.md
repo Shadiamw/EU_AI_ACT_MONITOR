@@ -461,8 +461,8 @@ Decided by the user on 2 December 2026, under decision D3 of the Phase 6 specifi
   Note of 10 December 2026, by the Part 4 agent: the hold has ended for `phase6-integration`.
   Rule 7 merged into it on 9 December 2026 as pull request 11. All four parts, the Rule 7
   change and the Pod interface routes (pull request 17, 10 December 2026) are now on
-  `phase6-integration`. The merge into main is held until the check for an objection to row A8
-  after the end of 9 December 2026, Eastern time, and until the team decides.
+  `phase6-integration`. Row A8 is proposed by us, not agreed; no objection was received by the deadline; kept at the team's decision on 10 December 2026. The merge into main waits for the team's
+  decision.
 
 What changed in the code: app/api/report_routes.py calls audit.record_view after
 reports.assemble_or_get in get_report and commits once, for the first read and for every later

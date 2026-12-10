@@ -18,7 +18,7 @@ Line breaks inside a paragraph follow the document the user supplied, not the or
   answered were **not supplied**.
 - **Row A8 is not covered.** Decision D3 of the Final Cycle Implementation Specification adds
   row A8 after this agreement. The 22 November agreement does not cover it. Row A8 was requested
-  on 30 November 2026 ([a8_request.md](a8_request.md)) and is proposed, not agreed.
+  on 30 November 2026 ([a8_request.md](a8_request.md)). Row A8 is proposed by us, not agreed; no objection was received by the deadline; kept at the team's decision on 10 December 2026.
 - **The other team asked for `report.schema.json`.** It is at
   [report.schema.json](report.schema.json). Whether and when it was sent is not recorded here.
 - **Instructor sign-off.** Instructor sign-off of the Change rows is not sought, because the

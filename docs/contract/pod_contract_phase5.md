@@ -1,4 +1,4 @@
-The other team agreed rows Δ1 to Δ11 and A1 to A7 on 22 November 2026. Row A8 is proposed by us and not agreed by the other team. Instructor sign-off of the Change rows is not sought, because the contract is an agreement between the two teams.
+The other team agreed rows Δ1 to Δ11 and A1 to A7 on 22 November 2026. Row A8 is proposed by us, not agreed; no objection was received by the deadline; kept at the team's decision on 10 December 2026. Instructor sign-off of the Change rows is not sought, because the contract is an agreement between the two teams.
 
 # Pod contract, Phase 5 (consolidated)
 
@@ -26,7 +26,7 @@ One row per item, each with its source in the repository.
 | Row A5 | Agreed by the other team on 22 November 2026 | Section 2 of this file; row A5 of `docs/contract/phase5/delta.md`; `docs/contract/phase5/agreement.md` |
 | Row A6 | Agreed by the other team on 22 November 2026 | Section 2 of this file; row A6 of `docs/contract/phase5/delta.md`; `docs/contract/phase5/agreement.md` |
 | Row A7 | Agreed by the other team on 22 November 2026 | Section 2 of this file; row A7 of `docs/contract/phase5/delta.md`; `docs/contract/phase5/agreement.md` |
-| Row A8 | Proposed by us, not agreed by the other team. Merged into our integration branch, `phase6-integration`, on 9 December 2026; no reply had been received from the other team as of 9 December 2026 | Section 3 of this file; row A8 of `docs/contract/phase5/delta.md`; `docs/contract/phase5/a8_request.md` |
+| Row A8 | Proposed by us, not agreed; no objection was received by the deadline; kept at the team's decision on 10 December 2026. Merged into `phase6-integration` on 9 December 2026; not live until the merge into main and the redeploy | Section 3 of this file; row A8 of `docs/contract/phase5/delta.md`; `docs/contract/phase5/a8_request.md` |
 | Q-4 | Position assumed by us, not agreed by the other team | Section 4 of this file; `docs/contract/phase5/a8_request.md`; section A5 of `docs/assurance_case.md` |
 | Q-5 | Position assumed by us, not agreed by the other team | Section 4 of this file; `docs/contract/phase5/a8_request.md` |
 | M6 | Performed by a named member of our team, not the other team | The M6 row of `docs/manual_checks_phase5.md`; section 17.4 of `README.md` |
@@ -232,22 +232,55 @@ endpoints, and viewers keeping access to `POST /v1/webhooks` and the test endpoi
 
 | # | Kind | Item | Proposed text | As built |
 | --- | --- | --- | --- | --- |
-| A8 | Change | `GET /v1/events/{event_id}/report` and `GET /v1/reports/{report_id}` | Each successful read appends EVENT_VIEWED for the event and the caller. Proposed by us, not agreed by the other team. | Built by Part 1 Rule 7, commit 566a910, and merged into our integration branch, `phase6-integration`, on 9 December 2026 through pull request 11. No reply had been received from the other team as of 9 December 2026. It reaches main only after the end of 9 December 2026, Eastern time, and only if the other team has not objected; if they object, it is removed by reverting commit 566a910 before the merge into main |
+| A8 | Change | `GET /v1/events/{event_id}/report` and `GET /v1/reports/{report_id}` | Each successful read appends EVENT_VIEWED for the event and the caller. Proposed by us, not agreed; no objection was received by the deadline; kept at the team's decision on 10 December 2026. | Built by Part 1 Rule 7, commit 566a910, merged into `phase6-integration` on 9 December 2026 through pull request 11. Not live until the merge into main and the redeploy |
 
-Not agreed by the other team. It was requested on 30 November 2026
-([request](phase5/a8_request.md)). Row A8 is proposed by us, not agreed by the other team. Part 1
-Rule 7, which builds it in commit 566a910, was merged into our integration branch,
-`phase6-integration`, on 9 December 2026 through pull request 11. No reply had been received from
-the other team as of 9 December 2026. Rule 7 reaches main only after the end of 9 December 2026,
-Eastern time, and only if the other team has not objected. If they object, it is removed by
-reverting commit 566a910 before the merge into main.
+Row A8 is proposed by us, not agreed; no objection was received by the deadline; kept at the team's decision on 10 December 2026. It was requested on 30 November 2026 ([request](phase5/a8_request.md)). The deadline was the end of Wednesday 9 December 2026, Eastern time, and no reply from the other team had been received by 2:12 PM Eastern on 10 December 2026. Rule 7, commit 566a910, was merged into `phase6-integration` on 9 December 2026 through pull request 11. It is not live until the merge into main and the redeploy, which wait for the team's decision. Nothing in this file says the other team agreed to it.
+
+**Effects on a cross-team tester.** Taken from the code and the tests on `phase6-integration`;
+where an effect could not be confirmed from a test, this says so.
+
+- **Ledger entries grow with each successful report read.** Each successful
+  `GET /v1/events/{event_id}/report`, in JSON or PDF, and each successful
+  `GET /v1/reports/{report_id}` appends one EVENT_VIEWED. The first read after a disposition
+  appends REPORT_ASSEMBLED and then EVENT_VIEWED, in one transaction. Code:
+  `app/api/report_routes.py`, which calls `audit.record_view`. Tests:
+  `test_each_successful_report_read_appends_one_event_viewed`,
+  `test_the_first_read_appends_event_viewed_after_report_assembled` and
+  `test_a_read_by_id_appends_one_event_viewed_for_its_event` in `tests/reports/test_report_api.py`.
+- **The actor recorded.** The entry's `actor_id` is the actor of the key that made the read, its
+  subject is the event, for a read by report id the report's event, and its payload is empty.
+  Code: `audit.record_view` in `app/audit.py`. The same tests expect the reviewer key's actor,
+  `rev-1`, and an empty payload.
+- **A VIEWER reading a report.** Both report routes are REVIEWER only, so a VIEWER key gets 403
+  and nothing is appended. A VIEWER may list a report's versions with
+  `GET /v1/events/{event_id}/reports`, which appends nothing. Tests:
+  `test_ac14_the_reviewer_gets_the_report_and_others_are_denied`,
+  `test_a_refused_report_read_appends_nothing` and `test_the_report_listing_appends_nothing`.
+- **What appends nothing.** Report listings, event lists, the ledger export and refused reads,
+  that is 400, 401, 403, 404, 409 and 410, append nothing. Tests:
+  `test_the_report_listing_appends_nothing` and `test_a_refused_report_read_appends_nothing` in
+  `tests/reports/test_report_api.py`, `test_list_accepts_every_role_and_writes_nothing` in
+  `tests/part1/test_events_api.py`, and `test_export_writes_nothing_and_its_rows_verify` in
+  `tests/api/test_export_verify.py`.
+- **A failed append.** If the view cannot be recorded, the read returns 500 INTERNAL_ERROR and
+  stores nothing; on a first read the assembly is rolled back with it. Test:
+  `test_the_first_read_appends_event_viewed_after_report_assembled`.
+- **Waiting on the ledger lock.** The append takes the ledger's transaction-scoped advisory lock
+  and holds it until the read commits (`app/ledger/service.py`), so concurrent reads wait on it.
+  `fly.toml` and `docker-compose.yml` set `LOCK_TIMEOUT` to `5s`, and `app/errors.py` turns any
+  unexpected error into 500 INTERNAL_ERROR, so a wait over 5 seconds becomes a 500. No test
+  drives a lock timeout on a report read: this effect is confirmed from the configuration and the
+  code, not from a test.
+- **Not live yet.** A8 is not live until the merge into main and the redeploy. The version that
+  Chain head run 18 logged on 9 December 2026, ea9ecb2, does not contain Rule 7: commit 566a910 is
+  not in its history, so on that deployment a report read appends nothing.
 
 ## 4. Q-4 and Q-5: positions assumed by us, not agreed by the other team
 
 We asked the other team both questions on 30 November 2026 ([request](phase5/a8_request.md)).
 There was no reply by 7 December 2026. Both positions below are assumed by us, not agreed by the
 other team. They take effect after the end of Wednesday 9 December 2026, Eastern time, if the
-other team does not object. Row A8 stays proposed by us, not agreed by the other team (section 3).
+other team does not object. Row A8 is proposed by us, not agreed; no objection was received by the deadline; kept at the team's decision on 10 December 2026 (section 3).
 
 - **Q-4, are event lists and the ledger export views of an event record?** Assumed by us, not
   agreed by the other team: event lists and the ledger export are not views of an event record,

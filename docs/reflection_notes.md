@@ -26,6 +26,7 @@ went. Dates are the commit or merge dates in the repository (UTC where a time is
 | 7 December 2026 | The notification and the correction about row A8, Q-4, Q-5, the AC-16 trace and the resets sent to the other team | [agreement.md](contract/phase5/agreement.md) |
 | 9 December 2026 | Pull request 15, the Part 3 pre-main fixes, and pull request 11, Part 1 Rule 7, merged into `phase6-integration`. No reply about row A8 had been received from the other team as of that date | GitHub pull requests 11 and 15 |
 | 9 December 2026 | Pull request 16, a dated Part 1 note on Rule 7, and pull request 13, the Part 4 documents, merged into `phase6-integration` | GitHub pull requests 13 and 16 |
+| 10 December 2026 | No reply about row A8 from the other team by 2:12 PM Eastern. The team decided to keep row A8: it is proposed by us, not agreed; no objection was received by the deadline; kept at the team's decision on 10 December 2026 | The team, 10 December 2026 |
 | 10 December 2026 | Pull request 17, the Pod interface routes by Bhanu Adaveni, merged into `phase6-integration`: `GET /v1/meta`, `GET /v1/me`, `GET /v1/test/clock` and the `/system/v1` prefix | GitHub pull request 17; [pod_interface_decisions.md](phase6/pod_interface_decisions.md) |
 
 Commit authorship in git, counted on 6 December 2026: 162 commits under the name `Claude`, 18
@@ -49,8 +50,7 @@ directed each commit. The manual checks that an AI agent performs are recorded a
   version, and CI for the integration branch. Part 2: the metric emitter and a server-side AC-01
   test. Part 3 stage 1: the evidence tooling and the manual-check lists. Part 4: the documents
   in this folder. Part 1 Rule 7, the logging of report reads, was merged into our integration
-  branch, `phase6-integration`, on 9 December 2026. Row A8, which it builds, is proposed by us,
-  not agreed by the other team. The Pod interface routes followed on 10 December 2026
+  branch, `phase6-integration`, on 9 December 2026. Row A8, which it builds, is proposed by us, not agreed; no objection was received by the deadline; kept at the team's decision on 10 December 2026. The Pod interface routes followed on 10 December 2026
   ([pod_interface_decisions.md](phase6/pod_interface_decisions.md)).
 
 ## What was cut or changed, and why
@@ -62,6 +62,6 @@ directed each commit. The manual checks that an AI agent performs are recorded a
 | LIM-07 dashboard item | Not built; the pinned shape governs (decision 340) | Audit finding F-02 |
 | Purge of retained data | Not built (decision 242, D9) | AC-05 accepts presence at six months and one day |
 | Automatic transmission to an authority, e-mail, named compliance officers, EU hosting | Out of scope | Phase 5 specification, section 1.3 |
-| Report reads | Phase 5 decision D19 said reading a stored report appends nothing. Decision D3 of the Final Cycle specification reverses it | REQ-14 says "views or changes an event record", and a report shows the whole record. Built as Part 1 Rule 7, commit 566a910, and merged into our integration branch, `phase6-integration`, on 9 December 2026 through pull request 11. Row A8 is proposed by us, not agreed by the other team. No reply had been received from the other team as of 9 December 2026. Rule 7 reaches main only after the end of 9 December 2026, Eastern time, and only if the other team has not objected; if they object, it is removed by reverting commit 566a910 before the merge into main |
+| Report reads | Phase 5 decision D19 said reading a stored report appends nothing. Decision D3 of the Final Cycle specification reverses it | REQ-14 says "views or changes an event record", and a report shows the whole record. Built as Part 1 Rule 7, commit 566a910, and merged into our integration branch, `phase6-integration`, on 9 December 2026 through pull request 11. Row A8 is proposed by us, not agreed; no objection was received by the deadline; kept at the team's decision on 10 December 2026. Rule 7 is not live until the merge into main and the redeploy |
 | AC-05 | Tested with a mocked clock | The requirement itself calls this a stated testing limitation |
 | The Phase 6 rubric | Not in the repository | The file set of Part 4 follows the five items of the course description; the team compares it with the real rubric |

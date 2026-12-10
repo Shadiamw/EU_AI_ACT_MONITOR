@@ -1339,7 +1339,7 @@ BASE_URL=http://127.0.0.1:8000 REVIEWER_2_KEY=test-reviewer-key-rev-2-3e8b1f6a9c
   patch-equivalent copies with new hashes (`docs/phase6/pod_interface_decisions.md`). The
   deployer is Bhanu Adaveni. The other team agreed the delta rows Δ1 to Δ11 and
   A1 to A7 on 22 November 2026 (`docs/contract/phase5/agreement.md`). Row A8 was requested
-  from the other team on 30 November 2026, and no reply had been received as of 9 December 2026
+  from the other team on 30 November 2026; it is proposed by us, not agreed; no objection was received by the deadline; kept at the team's decision on 10 December 2026
   (`docs/contract/phase5/a8_request.md`). Instructor sign-off of the Change rows is not sought,
   because the contract is an agreement between the two teams.
   The consolidated contract file exists: `docs/contract/pod_contract_phase5.md`.
