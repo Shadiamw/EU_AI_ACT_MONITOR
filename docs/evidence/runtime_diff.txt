@@ -1,7 +1,7 @@
 Runtime diff: main at 767d657 against branch phase6-final-alignment, cut on 10 December 2026 from phase6-integration at 583bc3b, the merge of pull request 17. The file list is git diff --name-status 767d657 HEAD over the nine image paths at the commit that writes this file, and it is the same at 583bc3b.
 Written from: git diff --name-status 767d657 HEAD -- Dockerfile pyproject.toml alembic.ini app migrations tools tests scripts pod_spec.txt | awk -F'\t' '{print $1"\t"$2"\tsee git diff"}'
 Behaviour changes checked with: git log --format='%h %ad %s' --date=short 767d657..HEAD -- app migrations Dockerfile pyproject.toml alembic.ini scripts pod_spec.txt
-Main at 767d657 is the version that runs 3 to 17 of the Chain head workflow logged. Run 18, on 9 December 2026 at 16:59 UTC, logged version ea9ecb2, which is not on main; this branch carries its route commits as patch-equivalent copies, e0194bb and 943c868.
+Main at 767d657 is the version that runs 3 to 17 of the Chain head workflow logged. Run 18, on 9 December 2026 at 16:59 UTC, logged a version that is not on main; this branch carries its two route commits as patch-equivalent copies, e0194bb and 943c868.
 Paths that go into the image: Dockerfile pyproject.toml alembic.ini app migrations tools tests scripts pod_spec.txt
 
 Differences:
@@ -47,7 +47,7 @@ Behaviour changes:
    Every successful report read appends EVENT_VIEWED for the event and the reader, on GET /v1/events/{event_id}/report in either format and on GET /v1/reports/{report_id}. On the first read after a disposition it comes after REPORT_ASSEMBLED, in the same transaction.
    A report read returns 500 INTERNAL_ERROR, and stores nothing, if the view cannot be recorded.
    Report reads take the ledger lock until commit, so concurrent reads wait on it.
-   Row A8 is proposed by us, not agreed; no objection was received by the deadline; kept at the team's decision on 10 December 2026. The deployed version that run 18 logged, ea9ecb2, does not contain Rule 7, so the change reaches the deployment only with the merge into main and the redeploy.
+   Row A8 is proposed by us, not agreed; no objection was received by the deadline; kept at the team's decision on 10 December 2026. The deployed version that run 18 logged on 9 December 2026 does not contain Rule 7, so the change reaches the deployment only with the merge into main and the redeploy.
 2. scripts/deploy-fly.sh, commit e7aeb96, Part 1 Rule 9, on 2 December 2026. The deploy script refuses to run when the working tree has uncommitted changes, and it passes the short commit to fly deploy as the build argument GIT_SHA. The Dockerfile, unchanged, sets APP_VERSION from GIT_SHA, which /healthz reports as version. This changes the deploy step, not the service code.
 3. The Pod interface routes, merged into phase6-integration through pull request 17 on 10 December 2026.
    app/api/discovery_routes.py and app/api/test_routes.py, commit e0194bb: GET /v1/meta with no key, GET /v1/me for SYSTEM, REVIEWER or VIEWER, and GET /v1/test/clock for REVIEWER or VIEWER in test mode only. None of the three writes to the database, appends a ledger entry or takes the ledger lock.
