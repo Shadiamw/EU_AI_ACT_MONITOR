@@ -259,12 +259,12 @@ def test_the_schema_has_exactly_the_ledger_stub_and_part3_tables(owner_engine: E
     assert tables == sorted([*NON_LEDGER_TABLES, "ledger_entry", "alembic_version"])
 
 
-def test_migration_head_is_0010(owner_engine: Engine) -> None:
+def test_migration_head_is_0011(owner_engine: Engine) -> None:
     """Spec 4.4: 0001 Platform, 0002 Ledger, 0003 Detection, 0004 Notifications; Phase 4
     Addendum 9.1: 0005 Review, 0006 Dispositions, 0007 Escalations; Phase 5 spec 11.1: 0008
-    Reports, 0009 Personal data, 0010 Ledger operations."""
+    Reports, 0009 Personal data, 0010 Ledger operations; Phase 6: 0011 revokes DELETE."""
     [row] = rows(owner_engine, "SELECT version_num FROM alembic_version")
-    assert row == {"version_num": "0010"}
+    assert row == {"version_num": "0011"}
 
 
 def index_definitions(owner_engine: Engine, table: str) -> dict[str, str]:
@@ -360,6 +360,9 @@ def test_application_role_has_normal_read_write_outside_the_ledger(
 ) -> None:
     """Spec 4.4: normal read/write on every table except the ledger; PUBLIC has nothing.
 
+    Since migration 0011 (Phase 6, 10 December 2026) normal read and write is SELECT, INSERT
+    and UPDATE: no code path deletes rows as the application role, so DELETE is revoked.
+
     The tables in GRANT_EXCEPTIONS have the privileges listed there instead: clock_state is
     SELECT-only for the application role because only reset and clock advance write it
     (decision 133).
@@ -377,6 +380,6 @@ def test_application_role_has_normal_read_write_outside_the_ledger(
             )
         )
 
-    expected = GRANT_EXCEPTIONS.get(table, ["DELETE", "INSERT", "SELECT", "UPDATE"])
+    expected = GRANT_EXCEPTIONS.get(table, ["INSERT", "SELECT", "UPDATE"])
     assert privileges("monitor_app") == expected
     assert privileges("PUBLIC") == []
