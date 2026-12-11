@@ -141,6 +141,9 @@ BASE_URL=http://127.0.0.1:8000 \
 **Output (run 6 December 2026):** `185 passed in 298.75s (0:04:58)`, exit 0. The runner resets
 the stack before each test; run it only against a local stack.
 
+Note of 11 December 2026: the reading above is dated 6 December 2026. At the tip of
+`phase6-integration` the HTTP acceptance runner gives 195 passed and 0 skipped.
+
 ## 9. The in-process tests and the checks
 
 ```sh

@@ -396,6 +396,44 @@ UTC, 8 to 18 hours after the 03:17 UTC cron time. So a scheduled run can fall in
 window, and a reset during its download fails it with "reset during download, run again". Run it
 again by hand after the window; that run is an ordinary anchor run, without `new_series`.
 
+**The first Chain head run on main** (team decision of 11 December 2026). After the merge into
+main, a team member starts the first run by hand instead of waiting for the schedule: in the
+repository's Actions tab, open the workflow Chain head, choose "Run workflow" on main, leave
+`new_series` unticked (false) and leave `reason` empty. It must never be started with
+`new_series` true: that starts a new series instead of a restart (Starting a first series by
+hand, below). While it runs, nothing else may touch the deployed service: no tester setup, no
+`POST /v1/test/reset`, no clock advance and no suite run, because a reset between its two
+`/healthz` readings fails it.
+
+Expected outcome: `tools/chain_head.py` reads a `reset_count` higher than the last head's 0, the
+export verifies and its entry 1 is newer than the last head's `taken_at`, so the run appends a
+restart line from `reset_count` 0 to the live count and then a new head line, commits
+`heads.jsonl` to `chain-heads` and passes. It shows the warning "the anchor series restarts
+after N resets of the deployment (reset_count 0 to N); compare with the booked windows", where
+N is the live count (200 at run 18). This warning is expected on the first run: the resets came
+from tester runs and development before Phase 6, and no booked window covers them. Record the
+run's address, the warning and the two added lines in the ANCHOR row's evidence.
+
+If it fails, the log shows one `::error::` line from `tools/chain_head.py`:
+
+| Message | What to do |
+| --- | --- |
+| `reset during download, run again (reset_count X before the export, Y after)` | Check that nothing else is using the service, then run the workflow again by hand the same way |
+| `unusable /healthz reading: ... reading cannot be read`, `is not JSON`, `is not a JSON object` or `has no integer reset_count` | Send the log line to the team |
+| `reset_count went backwards (last head 0, now X)` | Send the log line to the team |
+| `the export does not match the last head` | Send the log line to the team |
+| `the export does not verify, so the series cannot restart` | Send the log line to the team |
+| `series restart refused: the export has no single entry 1` | Send the log line to the team |
+| `series restart refused: entry 1 is not newer than the last head` | Send the log line to the team |
+| `the heads file cannot be read`, `line N of the heads file is not valid JSON`, `line N of the heads file is not a JSON object`, `a head line in the heads file has no usable seq or hash`, `the head line at seq N has no usable reset_count` or `no head line in heads file (a new series is started by hand)` | Send the log line to the team |
+| `the export cannot be read` or `the export has no entries, so there is no head to record` | Send the log line to the team |
+| `--taken-at is not a UTC time ending in Z`, or the same for entry 1's `recorded_at` or the last head's `taken_at` | Send the log line to the team |
+
+The workflow's own steps can also stop before `tools/chain_head.py` runs, with "the repository
+variable POD_BASE_URL is not set", "the secret POD_VIEWER_KEY is not set" or a failed download
+of `/healthz` or of the export; send that log line to the team too. On any failure nothing is
+committed to `chain-heads`.
+
 **After the first scheduled run following the merge and the redeploy,** check:
 
 - the run is green;
