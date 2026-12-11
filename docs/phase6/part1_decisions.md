@@ -421,6 +421,8 @@ for milestone 4, not the specification; the user said so on 2 December 2026.
   command bypasses the script's check, and that /healthz must then report the same seven
   characters as version, against which every manual check is recorded. The deployer is not
   named; who deploys is unknown.
+
+  Note of 11 December 2026: the deployer is Bhanu Adaveni.
 - Item 2. A new paragraph, lines 95 to 102, says the whole script is for a first deploy only:
   it also attaches the database, re-runs the role setup and sets the three Fly secrets, and the
   effect of running it again on the live deployment is unknown. It keeps the facts that the
@@ -457,6 +459,9 @@ Decided by the user on 2 December 2026, under decision D3 of the Phase 6 specifi
 - Contract row A8 is proposed, and the other team has not agreed to it. Nothing in the code,
   the tests or the documents calls it agreed. The pull request for this milestone was opened as
   a draft and held until the user said so.
+
+  Note of 11 December 2026: row A8 is proposed by us, not agreed; no objection was received by
+  the deadline; kept at the team's decision on 10 December 2026.
 
   Note of 10 December 2026, by the Part 4 agent: the hold has ended for `phase6-integration`.
   Rule 7 merged into it on 9 December 2026 as pull request 11. All four parts, the Rule 7
@@ -523,6 +528,9 @@ What Part 4 must be told:
   must cite that name.
 - README.md line 989 still says every later report request writes nothing. It is stale under
   Rule 7 and is Part 4's to fix; Part 1 did not change it.
+
+  Note of 11 December 2026: this is no longer so. README.md lines 1040 and 1043 now say that
+  every successful report read appends EVENT_VIEWED for the reader.
 
 Note of 10 December 2026, by the Part 4 agent: both were done in pull request 13, merged into
 phase6-integration on 9 December 2026. The INV-8 row cites the new test name, and both README
