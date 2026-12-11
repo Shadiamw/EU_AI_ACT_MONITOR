@@ -1013,3 +1013,26 @@ def test_every_service_change_statement_names_migration_0011() -> None:
         "release command prepare",
     ):
         assert fact in operations, fact
+
+
+def test_operations_states_the_rollback_the_rolled_back_ledger_and_the_clock_reset() -> None:
+    """Part 4 decisions P4-46 to P4-48."""
+    text = squash(read(DOCS / "operations.md")).replace("`", "")
+    rollback = text.split("Rolling back after migration 0011.")[1].split("The whole script")[0]
+    for fact in (
+        "An older image cannot start against a database at 0011",
+        "Can't locate revision identified by '0011'",
+        'command.downgrade(_alembic_config(), "0010")',
+        "DATABASE_ADMIN_URL",
+        "Bhanu Adaveni",
+        "Deploy the previous image",
+        "only grants DELETE back",
+        "It changes no data",
+        "Nothing in the repository or the workflows runs a downgrade",
+        "The older code accepts the EVENT_VIEWED entries",
+        "report reads append nothing",
+    ):
+        assert fact in rollback, fact
+    assert "sets the simulated clock offset to 0" in text
+    assert "evidence/migration_0011/rollback_run.txt" in rollback
+    assert (DOCS / "evidence" / "migration_0011" / "rollback_run.txt").is_file()

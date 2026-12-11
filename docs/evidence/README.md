@@ -26,7 +26,7 @@ Keys never appear in this folder.
 | `article_check.md` | Part 4's article check. Part 3 reads it for the ARTICLES row. |
 | `<date>-<version>/` | One stage 2 run: `/healthz`, demo output, acceptance output and JUnit, start and end times. |
 | `<date>-<version>/m1/` … `m5/` | Screenshots, receiver logs, exports and helper output for that check. |
-| `migration_0011/` | Local evidence of 10 December 2026, not of the deployment: `tools/m7_grants.sql` before and after migration 0011, and the existing-data run (upgrade, downgrade, upgrade, with the data unchanged). |
+| `migration_0011/` | Local evidence of 10 December 2026, not of the deployment: `tools/m7_grants.sql` before and after migration 0011, the existing-data run (upgrade, downgrade, upgrade, with the data unchanged), and the rolled-back ledger check (`rollback_run.txt`: report-read entries written by the current code, verified by the code of 767d657 and of ea9ecb2). |
 
 `tools/evidence_run.py` writes the dated folder for the evidence run. It also writes
 `performed-by.md` there, saying an AI agent performed the checks in that folder. It is the only

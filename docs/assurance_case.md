@@ -139,12 +139,14 @@ verification run:
   trigger and enable it again.
 
 The application role can make the first four edits itself. We repeated all five on
-`phase6-integration` on 10 December 2026, with migration 0011 applied, and none was detected;
-the reviewer of the latest disposition row is not compared either. A control edit of
+10 December 2026 on branch `phase6-known-limits`, which is `phase6-integration` with migration
+0011, and none was detected. We also found one edit the audit did not name: the reviewer
+(`reviewer_id`) of the latest disposition row is not compared either, so changing it, which
+also needs the database owner with the trigger disabled, is not detected. A control edit of
 `event.state` was detected as a projection mismatch. The projection check compares only the
 event's state, deadline, system and metric values, the number of disposition rows and the latest
-row's tier, deadline, anchor and calendar, the harm field statuses, and the report hashes
-(LIM-27). Edits to ledger rows are detected.
+row's tier, deadline, anchor and calendar (not its reviewer), the harm field statuses, and the
+report hashes (LIM-27). Edits to ledger rows are detected.
 
 This is a known limitation, decided by the team on 10 December 2026: DELETE is revoked, and
 nothing else changes before the merge into main. The future fix:
@@ -177,8 +179,8 @@ past 9999-07-01 are refused (LIM-12).
 **Known limitation: `retain_until`.** `retain_until` is a column of the event row, which the
 application role can still UPDATE, and no check compares it with the ledger. It can be moved
 without detection, and erasure then runs early: the audit of main at 767d657 moved it into the
-past and erasure ran the same day, and we repeated this on `phase6-integration` on 10 December
-2026 with migration 0011 applied (LIM-26, LIM-27). DELETE is revoked by migration 0011, so the
+past and erasure ran the same day, and we repeated this on 10 December 2026 on branch
+`phase6-known-limits`, with migration 0011 applied (LIM-26, LIM-27). DELETE is revoked by migration 0011, so the
 application role can no longer delete the event row, its harm fields or its samples. The rest
 is a known limitation decided by the team on 10 December 2026, with the future fix given in claim
 A3.
@@ -358,7 +360,7 @@ its criterion partial in [traceability.md](traceability.md).
 | LIM-24 | The per-event data keys are unwrapped | B3, B4 |
 | LIM-18, LIM-19, LIM-21, LIM-22, LIM-25 | Text not supplied to the agent that wrote this file | none stated |
 | LIM-26 | The event, harm_field and metric_sample rows are not append-only: the application role can still UPDATE them, and `detected_at`, `retain_until`, a harm field's `confirmed_by` and `evidence`, and a sample's value can be changed without detection. DELETE is revoked by migration 0011 | A3, A4 |
-| LIM-27 | The projection check is narrow: it compares the event's state, deadline, system and metric values, the number of disposition rows and the latest row only, the harm field statuses and the report hashes. An earlier disposition row, any row's reviewer and every harm field confirmation are not compared; such disposition edits need the database owner | A3, A4 |
+| LIM-27 | The projection check is narrow: it compares the event's state, deadline, system and metric values, the number of disposition rows and the latest row only, the harm field statuses and the report hashes. An earlier disposition row, the reviewer (`reviewer_id`) of every disposition row, the latest included, and every harm field confirmation are not compared; such disposition edits need the database owner with the blocking trigger disabled | A3, A4 |
 | LIM-28 | The retest of AC-04 at a 5 minute bound checks only the `within_bound` label on a latency the test sets; no test measures a delivery against that bound | A1 |
 | LIM-29 | A notification with no matching webhook gets no delivery row and raises no alert: alert A4 in `app/ops.py` reads only PENDING delivery rows | A1 |
 | LIM-30 | The risk indicator before classification is shown only by the console; its test checks the console's source strings, and no one has observed it as a reviewer sees it | A2 |
