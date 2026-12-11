@@ -26,11 +26,14 @@ Keys never appear in this folder.
 | `article_check.md` | Part 4's article check. Part 3 reads it for the ARTICLES row. |
 | `<date>-<version>/` | One stage 2 run: `/healthz`, demo output, acceptance output and JUnit, start and end times. |
 | `<date>-<version>/m1/` … `m5/` | Screenshots, receiver logs, exports and helper output for that check. |
+| `migration_0011/` | Local evidence of 10 December 2026, not of the deployment: `tools/m7_grants.sql` before and after migration 0011, the existing-data run (upgrade, downgrade, upgrade, with the data unchanged), and the rolled-back ledger check (`rollback_run.txt`: report-read entries written by the current code, verified by the code of 767d657 and of ea9ecb2). |
 
 `tools/evidence_run.py` writes the dated folder for the evidence run. It also writes
 `performed-by.md` there, saying an AI agent performed the checks in that folder. It is the only
 agent-built tool that resets the deployment, and it runs only in stage 2.
 
-The Compose-stack expected output of `tools/m7_grants.sql` is recorded in
-`docs/phase6/part3_decisions.md`. The deployer re-runs the same SQL on the deployed
-database for M7.
+The Compose-stack output of `tools/m7_grants.sql` of 6 December 2026, before migration 0011,
+is in `docs/phase6/part3_decisions.md`; it shows the five insert-only tables only. The expected
+output since migration 0011 is `migration_0011/m7_after.txt`: the same five tables and
+triggers, and SELECT, INSERT and UPDATE with no DELETE on the twelve mutable tables. The
+deployer re-runs the same SQL on the deployed database for M7.

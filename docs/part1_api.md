@@ -107,7 +107,7 @@ fate of each of your tests is the last table of `docs/part1_test_map.md`. The ma
 | Extra body fields 400; names limited to 256 characters, empty refused | Extra fields ignored; no length rule | Spec 1.4; decision 121 |
 | No disposition or report endpoints | 501 stubs after auth | Spec 1.6 (decision 125) |
 | No request log line or counters | Both | Spec 1.8 (decision 126) |
-| Migration 0004 altering `event`, keys and thresholds read-only for the app | Tables in 0001 and 0003; normal read and write | Spec 4.4 (decision 127) |
+| Migration 0004 altering `event`, keys and thresholds read-only for the app | Tables in 0001 and 0003; normal read and write (SELECT, INSERT and UPDATE since migration 0011 of 10 December 2026, which revoked DELETE) | Spec 4.4 (decision 127) |
 
 Kept from your version: the short autocommit connection for the key lookup (decision 114), the
 system-row lock first, insert-or-ignore on a unique key, Decimal parsing with `parse_float`,

@@ -47,8 +47,9 @@ repository's history; where a fact comes from somewhere else, it says so.
    the database, appends a ledger entry or takes the ledger advisory lock. Report reads (JSON,
    PDF and `GET /v1/reports/{report_id}`) still append EVENT_VIEWED (Rule 7), also when called
    through the prefix, because the prefix reaches the same handlers.
-   Against main at 767d657, the changes to service behaviour are Rule 7, `scripts/deploy-fly.sh`
-   and these three routes with the `/system/v1` prefix; nothing else changes service behaviour
+   Against main at 767d657, the changes to service behaviour are Rule 7, `scripts/deploy-fly.sh`,
+   these three routes with the `/system/v1` prefix, and migration 0011, which revokes DELETE from
+   the application role (10 December 2026); nothing else changes service behaviour
    (`docs/evidence/runtime_diff.txt`).
 
 6. **Not part of any agreed contract row.** The other team agreed rows Δ1 to Δ11 and A1 to A7

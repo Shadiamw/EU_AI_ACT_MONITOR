@@ -34,7 +34,7 @@ def test_phase5_tables_and_grants(owner_engine: Engine) -> None:
     assert listed[-len(PHASE5) :] == PHASE5, "every Phase 5 table is in the reset truncate list"
 
     [head] = rows(owner_engine, "SELECT version_num FROM alembic_version")
-    assert head == {"version_num": "0010"}
+    assert head == {"version_num": "0011"}
 
     for table, expected in APP_PRIVILEGES.items():
         got = sorted(

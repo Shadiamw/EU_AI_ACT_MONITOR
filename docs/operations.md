@@ -91,13 +91,88 @@ before running it, check by hand that `git status --porcelain` prints nothing, u
 included. The Dockerfile's `ARG GIT_SHA` becomes `ENV APP_VERSION` (Dockerfile lines 6 and 7),
 which `/healthz` and the dashboard report as `version` (decision 295). After the redeploy,
 `GET /healthz` must report those same seven characters as `version`, and every manual check is
-recorded against that version; whoever redeploys reads it there. The redeploy switches report-read
-behaviour from appending nothing to appending EVENT_VIEWED for each successful read (Rule 7,
-row A8): the version that Chain head run 18 logged on 9 December 2026, ea9ecb2, does not contain
-Rule 7. So the redeploy notice to the other team must give the time of the switch. Null or any other value means
-the image was not built from that checkout with the argument. Before a deploy that adds
-migrations, back up the database (item 7): an image at an older head cannot start on a newer
-database.
+recorded against that version; whoever redeploys reads it there. Null or any other value means
+the image was not built from that checkout with the argument.
+
+**What the redeploy changes, and the notice.** The redeploy does two things at one time, and the
+redeploy notice to the other team must give that time and name both:
+
+1. It switches report reads from appending nothing to appending EVENT_VIEWED for each successful
+   read (Rule 7, row A8). The version that Chain head run 18 logged on 9 December 2026,
+   ea9ecb2, does not contain Rule 7.
+2. It applies migration 0011, which revokes DELETE from the application role on twelve tables
+   (event, harm_field, metric_sample and nine others). No code path deletes rows as the
+   application role, so no request changes behaviour; a direct DELETE by that role fails with
+   a permission error. UPDATE is not changed (LIM-26 in [assurance_case.md](assurance_case.md)).
+
+Every deploy runs `prepare` (below), which re-seeds the keys and sets the simulated clock offset
+to 0 (`app/runtime.py`, `prepare` calls `seed(reset_clock=True)`). So the notice must also say,
+for testers who use the test clock, that the clock offset goes back to 0 at that time and that
+any clock advance made before it is gone.
+
+How the migration runs, read from `fly.toml` and `app/runtime.py` on 10 December 2026, without
+running anything against Fly: `fly deploy` runs the release command `prepare`
+(`[deploy] release_command`) before the new machines start. `prepare` waits for PostgreSQL,
+runs `alembic upgrade head` as the owner role from `DATABASE_ADMIN_URL`, which applies 0011 with
+the role name taken from `DATABASE_URL`, and then installs the seed fixtures and sets the
+simulated clock offset to 0. The new `api` and `worker` processes wait until the database is at
+their head, 0011, before they start. `scripts/deploy-fly.sh` runs no migration itself: it sets
+the secrets and calls `fly deploy`, so the release command does it. The deploy never runs a
+downgrade.
+
+Before a deploy that adds migrations, back up the database (item 7): an image at an older head
+cannot start on a newer database (next paragraph).
+
+**Rolling back after migration 0011.** An older image cannot start against a database at 0011.
+Its `prepare` stops with `Can't locate revision identified by '0011'`, because the older image
+has no 0011 file, and its `api` and `worker` processes wait for head 0010 and stop after 120
+seconds with "migrations did not reach 0010". Both were shown on 10 December 2026 with the code
+of 767d657 and of ea9ecb2 on a local database
+([rollback_run.txt](evidence/migration_0011/rollback_run.txt)). So a rollback is two steps, in
+this order:
+
+1. Downgrade the deployed database to 0010 first, while the current release still runs. Use a
+   machine of the current release: only its image holds the 0011 file, and its environment holds
+   both connections from the Fly secrets. From `/app` run the same call that `prepare` makes,
+   with `downgrade` in place of `upgrade`:
+   `python -c 'from alembic import command; from app.runtime import _alembic_config; command.downgrade(_alembic_config(), "0010")'`.
+   Alembic then connects as the owner role from `DATABASE_ADMIN_URL` (`migrations/env.py`), and
+   the migration takes the application role's name from `DATABASE_URL`, exactly as `prepare`
+   does. According to these documents the owner connection exists only as the Fly secret
+   `DATABASE_ADMIN_URL` of the app, set by `scripts/deploy-fly.sh` (the table of secrets
+   below). The documents name the deployer, Bhanu Adaveni, as the person who deploys and who
+   connects to the deployed database for M7; they name no other holder. No value is written
+   here.
+2. Deploy the previous image: from a clean checkout of the commit that `/healthz` reported as
+   `version` before the redeploy (write it down before redeploying), run the direct command of
+   "Deploying with a version". Its `prepare` finds the database at 0010 and migrates nothing,
+   then re-seeds the keys and sets the clock offset to 0, as every deploy does.
+
+The downgrade only grants DELETE back to the application role on the twelve tables that 0011
+revoked. It changes no data: on 10 December 2026 the row count and a digest of every row of
+`ledger_entry`, `event`, `harm_field`, `metric_sample`, `disposition` and `report` were the same
+before and after it. Nothing in the repository or the workflows runs a downgrade against the
+deployed database: `prepare` only upgrades, `scripts/deploy-fly.sh` runs no migration, and the
+only downgrades are in the test suite, which CI runs against its own local PostgreSQL and which
+never runs in a service (`app/suite_runner.py` runs only `tests/acceptance` with
+`--confcutdir=tests/acceptance`).
+
+**The ledger after a rollback.** The older code accepts the EVENT_VIEWED entries that Rule 7
+appends for report reads. Rule 7 appends them through `audit.record_view`, the same call the
+event-detail view already made on main, with the same shape: the reader as actor, the event as
+subject and an empty payload. On main at 767d657 and on ea9ecb2, EVENT_VIEWED is one of the
+allowed entry types in `app/ledger/canonical.py`, the chain check of `app/ledger/verify.py`
+checks only the sequence, the link and the hash, and the projection check in
+`app/ledger_ops.py` replays only the seven entry types that shape the rows and skips every other
+type. `app/ledger`, `app/ledger_ops.py` and `tools/verify_ledger.py` are the same on main,
+ea9ecb2 and this branch. On a local database on 10 December 2026, the current code wrote 13
+entries, five of them EVENT_VIEWED, four from report reads. After the downgrade, the code of
+767d657 and of ea9ecb2 each gave `valid: true` for all 13 from `GET /v1/ledger/verify`, from
+`verify_ledger`, from its own `tools/verify_ledger.py` on the export, and from a full
+verification run, with no projection or report mismatch; the event, its audit trail, the export
+and the report were all served. A rollback therefore keeps the chain valid. It turns Rule 7 off
+again: after it, report reads append nothing, and a rollback to 767d657 also removes the Pod
+interface routes and the `/system/v1` prefix. The rollback notice must say so.
 
 **The whole script is for a first deploy only.** Besides deploying, `scripts/deploy-fly.sh`
 attaches the database, re-runs the role setup in `scripts/cloud-bootstrap-db.sql` and sets the

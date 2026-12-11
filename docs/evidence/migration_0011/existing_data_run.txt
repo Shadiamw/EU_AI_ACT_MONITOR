@@ -1,0 +1,105 @@
+Existing-data run of migration 0011 on a local PostgreSQL 16 database, 10 December 2026.
+The database was created at the previous head, 0010, with alembic upgrade head on
+phase6-known-limits before 0011 existed, and filled through the real app: one flagged event,
+three metric samples, four harm fields and two disposition rows (assigned, then revised).
+Each count line is table|rows; each md5 line is a digest of every row of the table.
+
+== before, at 0010
+alembic_version|0010
+event|1|evt-15d24e6df58c451e906344b57f34beb8:DISPOSITIONED
+metric_sample|3
+harm_field|4|critical_infrastructure_disruption=NOT_APPLICABLE,fundamental_rights_infringement=NOT_APPLICABLE,health_safety_harm=NOT_APPLICABLE,property_environmental_damage=NOT_APPLICABLE
+disposition|2|1:OTHER_SERIOUS,2:DEATH
+ledger_entry|5|5
+ledger_head|a7a35e1235a2077042af796bb80d6aeee2609879961602b267bc7cf339aa82f1
+event md5|ced3c173d1eff9f070ba844d238daf5e
+metric_sample md5|f80523daf2a5a5aa7c3b09757d08d0a8
+harm_field md5|e1ee84880009099457cdde79f680f580
+disposition md5|7b3b33ecafd2616ec4ae8336a041c298
+ledger_entry md5|f74a1f168aee1b6f0cc6d77c46895d1d
+breach_series md5|2165bd6669925c7afd22734ab3330c61
+monitored_system md5|49a54f2b200fffd220e23d52ec7c2350
+api_key md5|7fff4f44c25da4f06eebb7a9d2f8769a
+threshold_version md5|b75e00c27fb500c4345b3bb1296c1f4a
+record_key md5|82f092db399a3cca69be2f9bad2663ef
+
+== alembic upgrade head (from 0010)
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade 0010 -> 0011, Revoke DELETE from the application role (Phase 6, team decision of 10 December 2026).
+alembic_version|0011
+event|1|evt-15d24e6df58c451e906344b57f34beb8:DISPOSITIONED
+metric_sample|3
+harm_field|4|critical_infrastructure_disruption=NOT_APPLICABLE,fundamental_rights_infringement=NOT_APPLICABLE,health_safety_harm=NOT_APPLICABLE,property_environmental_damage=NOT_APPLICABLE
+disposition|2|1:OTHER_SERIOUS,2:DEATH
+ledger_entry|5|5
+ledger_head|a7a35e1235a2077042af796bb80d6aeee2609879961602b267bc7cf339aa82f1
+event md5|ced3c173d1eff9f070ba844d238daf5e
+metric_sample md5|f80523daf2a5a5aa7c3b09757d08d0a8
+harm_field md5|e1ee84880009099457cdde79f680f580
+disposition md5|7b3b33ecafd2616ec4ae8336a041c298
+ledger_entry md5|f74a1f168aee1b6f0cc6d77c46895d1d
+breach_series md5|2165bd6669925c7afd22734ab3330c61
+monitored_system md5|49a54f2b200fffd220e23d52ec7c2350
+api_key md5|7fff4f44c25da4f06eebb7a9d2f8769a
+threshold_version md5|b75e00c27fb500c4345b3bb1296c1f4a
+record_key md5|82f092db399a3cca69be2f9bad2663ef
+
+== DELETE as the application role
+ERROR:  permission denied for table event
+ERROR:  permission denied for table harm_field
+ERROR:  permission denied for table metric_sample
+== UPDATE as the application role (still allowed, matches no row)
+UPDATE 0
+
+== alembic downgrade 0010
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running downgrade 0011 -> 0010, Revoke DELETE from the application role (Phase 6, team decision of 10 December 2026).
+alembic_version|0010
+event|1|evt-15d24e6df58c451e906344b57f34beb8:DISPOSITIONED
+metric_sample|3
+harm_field|4|critical_infrastructure_disruption=NOT_APPLICABLE,fundamental_rights_infringement=NOT_APPLICABLE,health_safety_harm=NOT_APPLICABLE,property_environmental_damage=NOT_APPLICABLE
+disposition|2|1:OTHER_SERIOUS,2:DEATH
+ledger_entry|5|5
+ledger_head|a7a35e1235a2077042af796bb80d6aeee2609879961602b267bc7cf339aa82f1
+event md5|ced3c173d1eff9f070ba844d238daf5e
+metric_sample md5|f80523daf2a5a5aa7c3b09757d08d0a8
+harm_field md5|e1ee84880009099457cdde79f680f580
+disposition md5|7b3b33ecafd2616ec4ae8336a041c298
+ledger_entry md5|f74a1f168aee1b6f0cc6d77c46895d1d
+breach_series md5|2165bd6669925c7afd22734ab3330c61
+monitored_system md5|49a54f2b200fffd220e23d52ec7c2350
+api_key md5|7fff4f44c25da4f06eebb7a9d2f8769a
+threshold_version md5|b75e00c27fb500c4345b3bb1296c1f4a
+record_key md5|82f092db399a3cca69be2f9bad2663ef
+== m7_grants.sql after the downgrade equals m7_before.txt: yes
+
+== alembic upgrade head again
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade 0010 -> 0011, Revoke DELETE from the application role (Phase 6, team decision of 10 December 2026).
+alembic_version|0011
+event|1|evt-15d24e6df58c451e906344b57f34beb8:DISPOSITIONED
+metric_sample|3
+harm_field|4|critical_infrastructure_disruption=NOT_APPLICABLE,fundamental_rights_infringement=NOT_APPLICABLE,health_safety_harm=NOT_APPLICABLE,property_environmental_damage=NOT_APPLICABLE
+disposition|2|1:OTHER_SERIOUS,2:DEATH
+ledger_entry|5|5
+ledger_head|a7a35e1235a2077042af796bb80d6aeee2609879961602b267bc7cf339aa82f1
+event md5|ced3c173d1eff9f070ba844d238daf5e
+metric_sample md5|f80523daf2a5a5aa7c3b09757d08d0a8
+harm_field md5|e1ee84880009099457cdde79f680f580
+disposition md5|7b3b33ecafd2616ec4ae8336a041c298
+ledger_entry md5|f74a1f168aee1b6f0cc6d77c46895d1d
+breach_series md5|2165bd6669925c7afd22734ab3330c61
+monitored_system md5|49a54f2b200fffd220e23d52ec7c2350
+api_key md5|7fff4f44c25da4f06eebb7a9d2f8769a
+threshold_version md5|b75e00c27fb500c4345b3bb1296c1f4a
+record_key md5|82f092db399a3cca69be2f9bad2663ef
+== m7_grants.sql after the second upgrade equals m7_after.txt: yes
+
+== through the app after the second upgrade: verify, one report read, verify
+verify {'valid': True, 'entries_checked': 5, 'first_mismatch': None}
+report read 200
+last entry 7 EVENT_VIEWED
+verify {'valid': True, 'entries_checked': 7, 'first_mismatch': None}

@@ -9,9 +9,10 @@ done, this file says "not done". Where a fact is unknown, it says "unknown". The
 requirement and criterion is computed in [traceability.md](traceability.md), not stated here.
 
 **Who performed which checks.** The manual checks M1 to M5 and the ANCHOR, DEPLOY and ARTICLES
-rows of the results table in [manual_checks_phase5.md](manual_checks_phase5.md) are performed by
-an AI agent (the Part 3 agent), not by a person, and each is recorded there as performed by an AI
-agent. The results table holds each check's result.
+rows of the results table in [manual_checks_phase5.md](manual_checks_phase5.md) are to be
+performed by an AI agent (the Part 3 agent), not by a person, and each is to be recorded there as
+performed by an AI agent. On 10 December 2026 the results table is empty: no manual check result
+is recorded yet.
 **Whether a check performed by an AI agent satisfies the wording of each criterion on manual
 checks awaits the instructor's ruling.** M6 is performed by a named member of our team, not by
 the other team. M7 and the backup record are for the deployer. Those checks are performed by
@@ -44,7 +45,9 @@ The sweeper compares the last receive time with the system's interval.
 collection client and the hour of AC-01 is simulated. Evidently is not integrated and no live
 Evidently service was connected. The repository holds no post-market monitoring plan in the
 sense of Article 72(3), and the service analyses data only against thresholds. Notifications go
-to registered webhooks only (LIM-05, LIM-06). The first manual check of delivery (M1) is not done.
+to registered webhooks only (LIM-05, LIM-06). A notification with no matching webhook gets no
+delivery and raises no alert (LIM-29). The delivery bound is tested only as a label on a latency
+the test sets (LIM-28). The first manual check of delivery (M1) is not done.
 
 ### A2. Article 73: reporting of serious incidents
 
@@ -67,8 +70,9 @@ the report schema [report.schema.json](contract/phase5/report.schema.json).
 its method in `Project Requirements.docx` is a manual trace review. `Project Requirements.docx`
 line 295, the Phase 5 demonstration of completion, has the other team run the trace on the
 deployed service. Our team performs it instead: M6 is performed by a named member of our team,
-not by the other team, under the team's decision of 7 December 2026. Its result is recorded in
-the results table of [manual_checks_phase5.md](manual_checks_phase5.md).
+not by the other team, under the team's decision of 7 December 2026. Its result is to be
+recorded in the results table of [manual_checks_phase5.md](manual_checks_phase5.md); on
+10 December 2026 no result is recorded there.
 
 **Severity.** Confirmed by the user on 30 November 2026: severity counts as confirmed at the
 reviewer's first report request (Phase 5 specification, section 3.1). REQ-12's "when severity
@@ -86,22 +90,30 @@ are not in any field name (row 5). With `working_days` set a deadline is longer 
 days (row 10; LIM-15, working days use UTC days). The service sends nothing to an authority
 (row 12). Whether a report is usable as an actual submission is a judgment M3 is meant to make.
 M3 is performed on the stated assumption that the deadline keeps counting from the assignment
-with both times shown, and is redone if the other team answers otherwise.
+with both times shown, and is redone if the other team answers otherwise. Before classification,
+the time already elapsed since detection is shown only by the console, and no one has observed it
+as a reviewer sees it (LIM-30).
 
 ### A3. Article 12: record-keeping
 
 **Claim.** Every event the monitor handles is recorded in an append-only, hash-chained ledger,
-and a change to a recorded entry is detectable.
+and a change to a recorded ledger entry is detectable. The event, harm field and metric sample
+rows that the API and the reports read are not append-only, and some changes to them are not
+detected (below).
 
-**Argument.** Each entry's hash covers its content and the previous hash. The database role the
-service uses can insert and select only, and a trigger blocks update and delete. A verifier that
-uses only the standard library recomputes the chain from an export.
+**Argument.** Each entry's hash covers its content and the previous hash. On the ledger table the
+database role the service uses can insert and select only, and a trigger blocks update and
+delete. A verifier that uses only the standard library recomputes the chain from an export. The
+nightly verification also replays the ledger into the values some current rows should hold and
+reports each difference (the projection check, `projection_check` in `app/ledger_ops.py`).
 
 **Evidence.**
 `tests/test_verify.py::test_ac06_payload_tamper_is_detected`;
 `tests/api/test_export_verify.py::test_ac06_payload_tamper_through_the_api`;
 `tests/test_schema_permissions.py::test_app_role_has_insert_and_select_only`;
 `tests/test_schema_permissions.py::test_trigger_definition_blocks_update_and_delete_but_not_truncate`;
+`tests/records/test_revoke_delete.py::test_delete_as_the_application_role_is_a_permission_error`;
+`tests/records/test_revoke_delete.py::test_select_insert_and_update_are_still_held`;
 [ac06_storage_evidence.md](ac06_storage_evidence.md); [verify_ledger.py](../tools/verify_ledger.py).
 
 **Does not claim.** The ledger records the monitor's own events. It is not the inference log of
@@ -110,11 +122,43 @@ on the deployed database (M7) is not done and is for the deployer. A deleted tai
 only against an external chain head (LIM-04). The export shows webhook addresses only as hashes
 (LIM-13).
 
+**Known limitation: the mutable rows.** The ledger is append-only and hash-chained. The event,
+harm field and metric sample rows that the API and the reports read are not, and the
+application role can still UPDATE them (LIM-26). Migration 0011, `0011_revoke_delete.py`,
+revokes DELETE from the application role on those three tables and on the nine other tables
+where it held DELETE, so the role can no longer delete any row. An audit of main at 767d657 made
+these direct edits on a local stack, and each passed `GET /v1/ledger/verify` and a full
+verification run:
+
+- `event.detected_at` moved back one day;
+- `event.retain_until` moved into the past, after which erasure ran the same day (claim A4);
+- a `harm_field` row's `confirmed_by` and `evidence`;
+- a `metric_sample` value;
+- the first `disposition` row's `tier` and reviewer. This edit needs the database owner: the
+  application role holds no UPDATE on `disposition`, and the owner must disable the blocking
+  trigger and enable it again.
+
+The application role can make the first four edits itself. We repeated all five on
+10 December 2026 on branch `phase6-known-limits`, which is `phase6-integration` with migration
+0011, and none was detected. We also found one edit the audit did not name: the reviewer
+(`reviewer_id`) of the latest disposition row is not compared either, so changing it, which
+also needs the database owner with the trigger disabled, is not detected. A control edit of
+`event.state` was detected as a projection mismatch. The projection check compares only the
+event's state, deadline, system and metric values, the number of disposition rows and the latest
+row's tier, deadline, anchor and calendar (not its reviewer), the harm field statuses, and the
+report hashes (LIM-27). Edits to ledger rows are detected.
+
+This is a known limitation, decided by the team on 10 December 2026: DELETE is revoked, and
+nothing else changes before the merge into main. The future fix:
+1. limit the application role's UPDATE to the columns it needs;
+2. widen the projection check to every disposition row and every harm field confirmation
+   (`detected_at` would need a ledger source).
+
 ### A4. Article 19: keeping logs for at least six months
 
-**Claim.** An event record is retrievable until six months after it was stored, and its
-personal-data fields can then be made permanently unreadable without moving the record in the
-chain.
+**Claim.** An event record is retrievable until six months after it was stored, unless its
+`retain_until` is edited directly in the database (below), and its personal-data fields can then
+be made permanently unreadable without moving the record in the chain.
 
 **Argument.** Each event has a `retain_until` six months after detection. Erasure before that
 date is refused. After it, the event's data key is destroyed, which makes the sealed fields
@@ -131,6 +175,15 @@ a stated testing limitation. "Permanently" needs the database's backups to age o
 destroyed. The Fly Postgres backup retention is **unknown** until the deployer records it in the
 BACKUP row. The after-erasure check on the deployed service (M5) is not done. Clock advances
 past 9999-07-01 are refused (LIM-12).
+
+**Known limitation: `retain_until`.** `retain_until` is a column of the event row, which the
+application role can still UPDATE, and no check compares it with the ledger. It can be moved
+without detection, and erasure then runs early: the audit of main at 767d657 moved it into the
+past and erasure ran the same day, and we repeated this on 10 December 2026 on branch
+`phase6-known-limits`, with migration 0011 applied (LIM-26, LIM-27). DELETE is revoked by migration 0011, so the
+application role can no longer delete the event row, its harm fields or its samples. The rest
+is a known limitation decided by the team on 10 December 2026, with the future fix given in claim
+A3.
 
 ### A5. Logging of views (REQ-14)
 
@@ -280,7 +333,9 @@ returns a 500 (LIM-23).
 ## Limitations
 
 LIM-01 to LIM-15 are from the Phase 5 specification, section 1.2. LIM-16 to LIM-25 are named in
-the Final Cycle specification only as far as quoted here.
+the Final Cycle specification only as far as quoted here. LIM-26 to LIM-30 come from the audit of
+main at 767d657 and are known limitations by the team's decision of 10 December 2026; each keeps
+its criterion partial in [traceability.md](traceability.md).
 
 | LIM | Text | Where it bears |
 | --- | --- | --- |
@@ -304,3 +359,8 @@ the Final Cycle specification only as far as quoted here.
 | LIM-23 | A lock wait returns a 500 | B7 |
 | LIM-24 | The per-event data keys are unwrapped | B3, B4 |
 | LIM-18, LIM-19, LIM-21, LIM-22, LIM-25 | Text not supplied to the agent that wrote this file | none stated |
+| LIM-26 | The event, harm_field and metric_sample rows are not append-only: the application role can still UPDATE them, and `detected_at`, `retain_until`, a harm field's `confirmed_by` and `evidence`, and a sample's value can be changed without detection. DELETE is revoked by migration 0011 | A3, A4 |
+| LIM-27 | The projection check is narrow: it compares the event's state, deadline, system and metric values, the number of disposition rows and the latest row only, the harm field statuses and the report hashes. An earlier disposition row, the reviewer (`reviewer_id`) of every disposition row, the latest included, and every harm field confirmation are not compared; such disposition edits need the database owner with the blocking trigger disabled | A3, A4 |
+| LIM-28 | The retest of AC-04 at a 5 minute bound checks only the `within_bound` label on a latency the test sets; no test measures a delivery against that bound | A1 |
+| LIM-29 | A notification with no matching webhook gets no delivery row and raises no alert: alert A4 in `app/ops.py` reads only PENDING delivery rows | A1 |
+| LIM-30 | The risk indicator before classification is shown only by the console; its test checks the console's source strings, and no one has observed it as a reviewer sees it | A2 |

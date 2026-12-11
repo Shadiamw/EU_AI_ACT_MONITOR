@@ -1,0 +1,85 @@
+Rolled-back ledger check of 10 December 2026, local PostgreSQL 16 only; nothing deployed was called.
+Step 1 writes report-read entries with the current code; steps 2 and 4 run the code of main (767d657) and of ea9ecb2.
+
+== 1. Current code, phase6-known-limits at fe97402: alembic upgrade head, then report reads
+migrations applied: 11
+0011 (head)
+verify (current code): {'valid': True, 'entries_checked': 13, 'first_mismatch': None}
+1 SEED system False 
+2 EVENT_FLAGGED sys-42 True 
+3 NOTIFICATION_REQUESTED system True 
+4 EVENT_VIEWED rev-1 True {}
+5 REVIEW_STARTED rev-1 True 
+6 DISPOSITION_RECORDED rev-1 True 
+7 REPORT_ASSEMBLED rev-1 True 
+8 EVENT_VIEWED rev-1 True {}
+9 EVENT_VIEWED rev-1 True {}
+10 EVENT_VIEWED rev-1 True {}
+11 DISPOSITION_REVISED rev-1 True 
+12 REPORT_ASSEMBLED rev-1 True 
+13 EVENT_VIEWED rev-1 True {}
+event evt-17db210735ab4710abc29c63ed0e8406
+export written: 13 entries (the export itself appends nothing)
+
+== 2. 767d657 against the database at 0011, before any downgrade
+head of this code 0010 ; database 0011
+api and worker start (wait_for_head, 5 s instead of 120 s): RuntimeError: migrations did not reach 0010
+prepare (alembic upgrade head): CommandError: Can't locate revision identified by '0011'
+
+== 2. ea9ecb2 against the database at 0011, before any downgrade
+head of this code 0010 ; database 0011
+api and worker start (wait_for_head, 5 s instead of 120 s): RuntimeError: migrations did not reach 0010
+prepare (alembic upgrade head): CommandError: Can't locate revision identified by '0011'
+
+== 3. Current code: alembic downgrade 0010 as the owner
+-- rows before
+ledger_entry|13|06cc5b24eda226f85e2c170c6d4498ca
+event|1|07092cc41b2113496ce1de5c750aac0c
+harm_field|4|542aa4daf5f90b737e39775436f3a5a1
+metric_sample|1|502ad9e49e6424bb05306bb3811d3a37
+disposition|2|9b6fc6a2ba22f59bec29a99e5ae1a780
+report|2|4f7a0fb07fe0c7f2571d52de283523bd
+INFO  [alembic.runtime.migration] Running downgrade 0011 -> 0010, Revoke DELETE from the application role (Phase 6, team decision of 10 December 2026).
+0010
+-- rows after
+ledger_entry|13|06cc5b24eda226f85e2c170c6d4498ca
+event|1|07092cc41b2113496ce1de5c750aac0c
+harm_field|4|542aa4daf5f90b737e39775436f3a5a1
+metric_sample|1|502ad9e49e6424bb05306bb3811d3a37
+disposition|2|9b6fc6a2ba22f59bec29a99e5ae1a780
+report|2|4f7a0fb07fe0c7f2571d52de283523bd
+
+== 4. 767d657 against the database at 0010
+api and worker start: database at 0010 = head of this code
+standalone verifier of this tree on the export written by the current code:
+{"valid": true, "entries_checked": 13, "first_mismatch": null}
+exit 0
+code from /tmp/work/old767/app/__init__.py
+verify_ledger: {'valid': True, 'entries_checked': 13, 'first_mismatch': None}
+projection_check: []
+run_verification: {'valid': True, 'entries_checked': 13, 'first_mismatch': None, 'head_check': 'FIRST_RUN', 'projection_mismatches': [], 'report_mismatches': []}
+GET /v1/ledger/verify: {'valid': True, 'entries_checked': 13, 'first_mismatch': None}
+GET event: 200
+GET audit: 200 ['EVENT_FLAGGED', 'NOTIFICATION_REQUESTED', 'EVENT_VIEWED', 'REVIEW_STARTED', 'DISPOSITION_RECORDED', 'REPORT_ASSEMBLED', 'EVENT_VIEWED', 'EVENT_VIEWED', 'EVENT_VIEWED', 'DISPOSITION_REVISED', 'REPORT_ASSEMBLED', 'EVENT_VIEWED', 'EVENT_VIEWED']
+GET export: 200 15
+GET report: 200
+
+== 4. ea9ecb2 against the database at 0010
+api and worker start: database at 0010 = head of this code
+standalone verifier of this tree on the export written by the current code:
+{"valid": true, "entries_checked": 13, "first_mismatch": null}
+exit 0
+code from /tmp/work/oldea9/app/__init__.py
+verify_ledger: {'valid': True, 'entries_checked': 15, 'first_mismatch': None}
+projection_check: []
+run_verification: {'valid': True, 'entries_checked': 15, 'first_mismatch': None, 'head_check': 'OK', 'projection_mismatches': [], 'report_mismatches': []}
+GET /v1/ledger/verify: {'valid': True, 'entries_checked': 15, 'first_mismatch': None}
+GET event: 200
+GET audit: 200 ['EVENT_FLAGGED', 'NOTIFICATION_REQUESTED', 'EVENT_VIEWED', 'REVIEW_STARTED', 'DISPOSITION_RECORDED', 'REPORT_ASSEMBLED', 'EVENT_VIEWED', 'EVENT_VIEWED', 'EVENT_VIEWED', 'DISPOSITION_REVISED', 'REPORT_ASSEMBLED', 'EVENT_VIEWED', 'EVENT_VIEWED', 'AUDIT_VIEWED', 'EVENT_VIEWED']
+GET export: 200 17
+GET report: 200
+== 5. The rollback command of docs/operations.md, run from the repository root (the image's /app)
+INFO  [alembic.runtime.migration] Running upgrade 0010 -> 0011, Revoke DELETE from the application role (Phase 6, team decision of 10 December 2026).
+0011 (head)
+INFO  [alembic.runtime.migration] Running downgrade 0011 -> 0010, Revoke DELETE from the application role (Phase 6, team decision of 10 December 2026).
+0010

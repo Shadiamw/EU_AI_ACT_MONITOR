@@ -48,6 +48,20 @@ TABLES = (
     "report_submission",
     "ledger_verification_run",
 )
+MUTABLE_TABLES = (
+    "api_key",
+    "breach_series",
+    "escalation",
+    "event",
+    "harm_field",
+    "metric_sample",
+    "monitored_system",
+    "notification",
+    "notification_delivery",
+    "sweeper_heartbeat",
+    "threshold_version",
+    "webhook",
+)
 
 
 class _Healthz(BaseHTTPRequestHandler):
@@ -415,6 +429,13 @@ def test_m7_grants_show_insert_select_and_one_blocking_trigger(
             if line.split("|")[0].strip() == table and "BEFORE DELETE OR UPDATE" in line
         ]
         assert len(triggers) == 1, (table, triggers)
+    # Migration 0011: SELECT, INSERT and UPDATE on each mutable table, and no DELETE.
+    for table in MUTABLE_TABLES:
+        got = {
+            match.group(1)
+            for match in re.finditer(rf"^\s*{table}\s+\|\s+(\w+)\s*$", output, re.MULTILINE)
+        }
+        assert got == {"INSERT", "SELECT", "UPDATE"}, (table, got)
 
     with owner_engine.begin() as conn:
         conn.execute(text("GRANT UPDATE ON TABLE ledger_entry TO monitor_app"))

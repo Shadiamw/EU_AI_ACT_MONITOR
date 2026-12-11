@@ -168,11 +168,11 @@ def test_with_no_results_recorded_only_the_automated_criteria_are_complete() -> 
     found = statuses(results())
     manual = set(bt.MANUAL_HALF)
     for ac in bt.ACS:
-        expected = bt.PARTIAL if ac in manual else bt.AUTOMATED
+        expected = bt.PARTIAL if ac in manual or ac in bt.KNOWN_LIMITS else bt.AUTOMATED
         assert found[ac].status == expected, ac
-    for req in ("REQ-01", "REQ-05", "REQ-11", "REQ-13", "REQ-15"):
+    for req in ("REQ-01", "REQ-05", "REQ-11", "REQ-13"):
         assert found[req].status == bt.AUTOMATED, req
-    for req in ("REQ-02", "REQ-06", "REQ-12", "REQ-14", "REQ-16"):
+    for req in ("REQ-02", "REQ-06", "REQ-12", "REQ-14", "REQ-15", "REQ-16"):
         assert found[req].status == bt.PARTIAL, req
     # AC-16 gates every requirement it names, so each waits for M6.
     for req in bt.AC_TO_REQ["AC-16"]:
@@ -182,14 +182,18 @@ def test_with_no_results_recorded_only_the_automated_criteria_are_complete() -> 
 
 def test_an_automated_requirement_named_by_ac_16_is_complete_once_m6_passes() -> None:
     found = statuses(results(done("AC-16", "M6", person="Test Person")))
-    for req in ("REQ-03", "REQ-04", "REQ-08a", "REQ-09", "REQ-10"):
+    for req in ("REQ-03", "REQ-08a", "REQ-09", "REQ-10"):
         assert found[req].status == bt.BY_PERSON, req
+    # REQ-04 keeps the known limitations of AC-04 (decided on 10 December 2026).
+    assert found["REQ-04"].status == bt.PARTIAL
+    assert found["REQ-04"].missing == ()
+    assert found["REQ-04"].known == tuple(f"AC-04: {item}" for item in bt.KNOWN_LIMITS["AC-04"])
 
 
 def test_a_manual_half_by_an_ai_agent_is_complete_performed_by_an_ai_agent() -> None:
-    found = statuses(results(done("AC-02", "M1")))
-    assert found["AC-02"].status == bt.BY_AGENT
-    assert found["REQ-02"].status == bt.BY_AGENT
+    found = statuses(results(done("AC-07", "M4"), done("AC-16", "M6", person="Test Person")))
+    assert found["AC-07"].status == bt.BY_AGENT
+    assert found["REQ-07"].status == bt.BY_AGENT
 
 
 def test_a_manual_half_by_a_named_person_is_complete_performed_by_a_person() -> None:
@@ -288,13 +292,17 @@ def _with_report_read_test(monkeypatch: pytest.MonkeyPatch, present: bool) -> No
     )
 
 
-def test_req_14_is_complete_only_when_its_deploy_row_passes_and_report_reads_are_logged(
+def test_req_14_stays_partial_on_q4_after_its_deploy_row_passes_and_report_reads_are_logged(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     _with_report_read_test(monkeypatch, present=True)
     assert statuses(results())["REQ-14"].status == bt.PARTIAL
     found = statuses(results(done("REQ-14", "DEPLOY")))
-    assert found["REQ-14"].status == bt.BY_AGENT
+    # Q-4 is our position, not agreed: event lists and the export are not logged as views.
+    assert found["REQ-14"].status == bt.PARTIAL
+    assert found["REQ-14"].missing == ()
+    assert found["REQ-14"].known == bt.KNOWN_LIMITS["REQ-14"]
+    assert "Q-4" in bt.KNOWN_LIMITS["REQ-14"][0]
     assert found["AC-15"].status == bt.AUTOMATED
 
 
@@ -334,10 +342,53 @@ def test_req_12_needs_m3_m6_and_its_articles_row_and_an_ai_row_makes_it_an_ai_st
 
 def test_req_06_needs_its_anchor_row_as_well_as_ac_06() -> None:
     found = statuses(results(done("AC-06", "M7", person="the deployer")))
-    assert found["AC-06"].status == bt.BY_PERSON
+    # The known limitation of 10 December 2026 keeps AC-06 partial after M7 passes.
+    assert found["AC-06"].status == bt.PARTIAL
+    assert found["AC-06"].missing == () and found["AC-06"].known == bt.KNOWN_LIMITS["AC-06"]
     assert found["REQ-06"].status == bt.PARTIAL
     found = statuses(results(done("AC-06", "M7", person="the deployer"), done("REQ-06", "ANCHOR")))
-    assert found["REQ-06"].status == bt.BY_AGENT
+    assert found["REQ-06"].status == bt.PARTIAL
+    assert found["REQ-06"].missing == ()
+    assert found["REQ-06"].known == tuple(f"AC-06: {item}" for item in bt.KNOWN_LIMITS["AC-06"])
+
+
+KNOWN_LIMIT_STATUSES = {
+    "AC-02": ("LIM-29",),
+    "AC-04": ("LIM-28", "LIM-29"),
+    "AC-06": ("LIM-26", "LIM-27"),
+    "REQ-14": ("Q-4",),
+    "REQ-15": ("LIM-30",),
+}
+
+
+def test_the_known_limits_of_10_december_keep_their_statuses_partial_whatever_is_recorded() -> None:
+    """Part 4 decisions of 10 December 2026: AC-04 and REQ-15 move from complete to partial;
+    AC-02, AC-06 and REQ-14 keep partial with the reason named; AC-15 and AC-17 stay complete."""
+    assert {
+        key: tuple(sorted(set(re.findall(r"LIM-\d+|Q-4", " ".join(items)))))
+        for key, items in bt.KNOWN_LIMITS.items()
+    } == KNOWN_LIMIT_STATUSES
+    every_row = [
+        done(criterion, check)
+        for criterion, check in (
+            *bt.MANUAL_HALF.items(),
+            *(row for rows in bt.EXTRA_ROWS.values() for row in rows),
+            *((req, check) for req, check in bt.OWN_ROW.items()),
+        )
+    ]
+    found = statuses(results(*every_row))
+    for key in KNOWN_LIMIT_STATUSES:
+        assert found[key].status == bt.PARTIAL, key
+    for req in ("REQ-02", "REQ-04", "REQ-06"):
+        assert found[req].status == bt.PARTIAL and found[req].known, req
+    for ac in ("AC-15", "AC-17"):
+        assert found[ac].status == bt.AUTOMATED, ac
+    text = read(TRACE)
+    assert "Known limitation:" in text
+    for key, labels in KNOWN_LIMIT_STATUSES.items():
+        [line] = [line for line in text.splitlines() if line.startswith(f"| {key} |")]
+        for label in labels:
+            assert label in line, (key, label)
 
 
 def test_a_missing_gate_test_makes_a_criterion_partial(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -828,6 +879,8 @@ def test_the_runtime_diff_is_final_and_names_every_behaviour_change() -> None:
         if match and match.group(2).startswith((*service, "pod_spec.txt")):
             assert match.group(2) in behaviours, line
     for fact in (
+        "migrations/versions/0011_revoke_delete.py",
+        "revokes DELETE from the application role",
         "app/api/report_routes.py and app/reports.py",
         "566a910",
         "Every successful report read appends EVENT_VIEWED",
@@ -909,7 +962,77 @@ def test_the_assurance_case_states_what_it_must_state() -> None:
         assert fact in text, fact
 
 
-def test_every_limitation_from_lim_02_to_lim_25_is_stated() -> None:
+def test_every_limitation_from_lim_02_to_lim_30_is_stated() -> None:
     text = read(ASSURANCE)
-    for number in range(2, 26):
+    for number in range(2, 31):
         assert f"LIM-{number:02d}" in text, number
+    table = text.split("## Limitations")[1]
+    for number in range(26, 31):
+        assert f"| LIM-{number} |" in table, number
+
+
+def test_claims_a3_and_a4_state_the_known_limitation_of_10_december() -> None:
+    """Part 4 decisions P4-29 to P4-31: DELETE revoked by migration 0011, the rest a known
+    limitation with its future fix."""
+    text = squash(read(ASSURANCE))
+    a3 = text.split("### A3.")[1].split("### A4.")[0]
+    a4 = text.split("### A4.")[1].split("### A5.")[0]
+    for fact in (
+        "The ledger is append-only and hash-chained",
+        "the application role can still UPDATE them",
+        "event.detected_at",
+        "event.retain_until",
+        "confirmed_by",
+        "metric_sample",
+        "This edit needs the database owner",
+        "revokes DELETE",
+        "known limitation, decided by the team on 10 December 2026",
+        "limit the application role's UPDATE to the columns it needs",
+        "widen the projection check to every disposition row and every harm field confirmation",
+        "detected_at would need a ledger source",
+    ):
+        assert fact in a3.replace("`", ""), fact
+    for fact in ("retain_until", "erasure then runs early", "DELETE is revoked by migration 0011"):
+        assert fact in a4.replace("`", ""), fact
+    assert "results table is empty" in text
+
+
+def test_every_service_change_statement_names_migration_0011() -> None:
+    """Part 4 decision P4-41: Rule 7, the deploy script, the Pod interface routes and migration
+    0011 are the service changes since main; the redeploy notice names both switches (P4-42)."""
+    opening = squash(read(README).split("## 1. What the ledger is")[0])
+    pod = squash(read(DOCS / "phase6" / "pod_interface_decisions.md"))
+    for text in (opening, pod):
+        for fact in ("Rule 7", "scripts/deploy-fly.sh", "/system/v1", "migration 0011"):
+            assert fact in text.replace("`", ""), fact
+    operations = squash(read(DOCS / "operations.md")).replace("`", "")
+    for fact in (
+        "redeploy notice to the other team must give that time and name both",
+        "appending EVENT_VIEWED",
+        "applies migration 0011",
+        "release command prepare",
+    ):
+        assert fact in operations, fact
+
+
+def test_operations_states_the_rollback_the_rolled_back_ledger_and_the_clock_reset() -> None:
+    """Part 4 decisions P4-46 to P4-48."""
+    text = squash(read(DOCS / "operations.md")).replace("`", "")
+    rollback = text.split("Rolling back after migration 0011.")[1].split("The whole script")[0]
+    for fact in (
+        "An older image cannot start against a database at 0011",
+        "Can't locate revision identified by '0011'",
+        'command.downgrade(_alembic_config(), "0010")',
+        "DATABASE_ADMIN_URL",
+        "Bhanu Adaveni",
+        "Deploy the previous image",
+        "only grants DELETE back",
+        "It changes no data",
+        "Nothing in the repository or the workflows runs a downgrade",
+        "The older code accepts the EVENT_VIEWED entries",
+        "report reads append nothing",
+    ):
+        assert fact in rollback, fact
+    assert "sets the simulated clock offset to 0" in text
+    assert "evidence/migration_0011/rollback_run.txt" in rollback
+    assert (DOCS / "evidence" / "migration_0011" / "rollback_run.txt").is_file()

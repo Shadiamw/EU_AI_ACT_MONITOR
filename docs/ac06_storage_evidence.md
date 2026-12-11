@@ -441,7 +441,11 @@ line without a name before `=`, so PUBLIC has nothing.
   Phase 5 (decision 16; addendum rule 12). Protecting the owner credentials is outside this
   evidence.
 - **Edits to other tables, such as Part 1's event table,** are not covered by the ledger's
-  grants or chain (addendum rule 12).
+  grants or chain (addendum rule 12). Note of 10 December 2026: migration 0011 revoked DELETE
+  from the application role on every table where it held it, but the role still holds UPDATE
+  on the event, harm_field and metric_sample rows, and some UPDATEs there pass every check.
+  That is a known limitation (LIM-26 and LIM-27, claim A3 of
+  [assurance_case.md](assurance_case.md)).
 - **Tamper detection itself.** These grants make tampering hard, but showing that a direct edit
   is detected is the job of the hash-chain tests.
 

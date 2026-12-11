@@ -5,7 +5,10 @@
 -- where PSQL_URL is DATABASE_URL with the SQLAlchemy driver prefix removed.
 --
 -- Lists, for CURRENT_USER, the privileges on the five insert-only tables, then every
--- trigger on those tables whose definition blocks UPDATE and DELETE.
+-- trigger on those tables whose definition blocks UPDATE and DELETE, then the privileges on
+-- the twelve mutable tables. After migration 0011 (10 December 2026) the role holds SELECT,
+-- INSERT and UPDATE on each mutable table and no DELETE; UPDATE is still held, which is a
+-- known limitation (docs/assurance_case.md, claim A3).
 
 SELECT current_user AS role;
 
@@ -40,3 +43,23 @@ WHERE NOT t.tgisinternal
   AND pg_get_triggerdef(t.oid) ILIKE '%UPDATE%'
   AND pg_get_triggerdef(t.oid) ILIKE '%DELETE%'
 ORDER BY c.relname, t.tgname;
+
+SELECT table_name, privilege_type
+FROM information_schema.role_table_grants
+WHERE grantee = current_user
+  AND table_schema = 'public'
+  AND table_name IN (
+      'api_key',
+      'breach_series',
+      'escalation',
+      'event',
+      'harm_field',
+      'metric_sample',
+      'monitored_system',
+      'notification',
+      'notification_delivery',
+      'sweeper_heartbeat',
+      'threshold_version',
+      'webhook'
+  )
+ORDER BY table_name, privilege_type;

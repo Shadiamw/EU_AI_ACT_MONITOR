@@ -107,6 +107,11 @@ Triggers, one each, `BEFORE DELETE OR UPDATE`:
 A granted UPDATE shows up as an extra `UPDATE` row for that table. The test
 `test_m7_grants_show_insert_select_and_one_blocking_trigger` checks both.
 
+Note of 10 December 2026, by Part 4: migration 0011 revoked DELETE from the application role,
+and `tools/m7_grants.sql` now has a third query for the twelve mutable tables. The expected
+output since then is `docs/evidence/migration_0011/m7_after.txt`: the five tables and
+triggers above, unchanged, and SELECT, INSERT and UPDATE with no DELETE on each mutable table.
+
 ## Decisions of 9 December 2026
 
 These follow the Stage 2 dress rehearsal of 8 December 2026, which an AI agent performed on a
