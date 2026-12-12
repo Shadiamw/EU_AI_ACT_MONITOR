@@ -1,0 +1,144 @@
+ok        authorisation of POST /v1/metrics: ['SYSTEM']
+ok        authorisation of GET /v1/events: ['REVIEWER', 'SYSTEM', 'VIEWER']
+ok        authorisation of GET /v1/events/{id}: ['REVIEWER', 'VIEWER']
+ok        authorisation of POST /v1/events/{id}/disposition: ['REVIEWER']
+ok        authorisation of GET /v1/events/{id}/report: ['REVIEWER']
+ok        authorisation of GET /v1/events/{id}/audit: ['REVIEWER', 'VIEWER']
+ok        authorisation of GET /v1/ledger/export: ['REVIEWER', 'VIEWER']
+ok        authorisation of GET /v1/ledger/verify: ['REVIEWER', 'VIEWER']
+ok        authorisation of POST /v1/webhooks: ['REVIEWER', 'VIEWER']
+ok        authorisation of POST /v1/test/clock/advance: ['REVIEWER', 'VIEWER']
+ok        authorisation of POST /v1/test/reset: ['REVIEWER', 'VIEWER']
+ok        authorisation of GET /v1/test/suite: ['REVIEWER']
+ok        authorisation of POST /v1/test/suite: ['REVIEWER']
+ok        authorisation of POST /v1/events/{id}/report/submission: ['REVIEWER']
+ok        authorisation of GET /v1/events/{id}/reports: ['REVIEWER', 'VIEWER']
+ok        authorisation of GET /v1/reports/{id}: ['REVIEWER']
+ok        authorisation of GET /v1/ledger/verifications: ['REVIEWER', 'VIEWER']
+ok        authorisation of POST /v1/ledger/verifications: ['REVIEWER']
+ok        authorisation of POST /v1/events/{id}/erasure: ['REVIEWER']
+ok        authorisation of GET /v1/ops/dashboard: ['REVIEWER', 'VIEWER']
+ok        authorisation of GET /v1/me: ['REVIEWER', 'SYSTEM', 'VIEWER']
+ok        authorisation of GET /v1/test/clock: ['REVIEWER', 'VIEWER']
+
+# tools/m7_grants.sql as the application role (DATABASE_URL)
+role
+monitor_app
+
+table_name | privilege_type
+disposition | INSERT
+disposition | SELECT
+ledger_entry | INSERT
+ledger_entry | SELECT
+ledger_verification_run | INSERT
+ledger_verification_run | SELECT
+report | INSERT
+report | SELECT
+report_submission | INSERT
+report_submission | SELECT
+
+table_name | trigger_name | definition
+disposition | disposition_block_update_delete | CREATE TRIGGER disposition_block_update_delete BEFORE DELETE OR UPDATE ON public.disposition FOR EACH STATEMENT EXECUTE FUNCTION disposition_block_update_delete_fn()
+ledger_entry | ledger_entry_block_update_delete | CREATE TRIGGER ledger_entry_block_update_delete BEFORE DELETE OR UPDATE ON public.ledger_entry FOR EACH STATEMENT EXECUTE FUNCTION ledger_entry_block_update_delete_fn()
+ledger_verification_run | ledger_verification_run_block_update_delete | CREATE TRIGGER ledger_verification_run_block_update_delete BEFORE DELETE OR UPDATE ON public.ledger_verification_run FOR EACH STATEMENT EXECUTE FUNCTION ledger_verification_run_block_update_delete_fn()
+report | report_block_update_delete | CREATE TRIGGER report_block_update_delete BEFORE DELETE OR UPDATE ON public.report FOR EACH STATEMENT EXECUTE FUNCTION report_block_update_delete_fn()
+report_submission | report_submission_block_update_delete | CREATE TRIGGER report_submission_block_update_delete BEFORE DELETE OR UPDATE ON public.report_submission FOR EACH STATEMENT EXECUTE FUNCTION report_block_update_delete_fn()
+
+table_name | privilege_type
+api_key | INSERT
+api_key | SELECT
+api_key | UPDATE
+breach_series | INSERT
+breach_series | SELECT
+breach_series | UPDATE
+escalation | INSERT
+escalation | SELECT
+escalation | UPDATE
+event | INSERT
+event | SELECT
+event | UPDATE
+harm_field | INSERT
+harm_field | SELECT
+harm_field | UPDATE
+metric_sample | INSERT
+metric_sample | SELECT
+metric_sample | UPDATE
+monitored_system | INSERT
+monitored_system | SELECT
+monitored_system | UPDATE
+notification | INSERT
+notification | SELECT
+notification | UPDATE
+notification_delivery | INSERT
+notification_delivery | SELECT
+notification_delivery | UPDATE
+sweeper_heartbeat | INSERT
+sweeper_heartbeat | SELECT
+sweeper_heartbeat | UPDATE
+threshold_version | INSERT
+threshold_version | SELECT
+threshold_version | UPDATE
+webhook | INSERT
+webhook | SELECT
+webhook | UPDATE
+
+ok        grants on api_key: ['INSERT', 'SELECT', 'UPDATE']
+ok        grants on breach_series: ['INSERT', 'SELECT', 'UPDATE']
+ok        grants on disposition: ['INSERT', 'SELECT']
+ok        grants on escalation: ['INSERT', 'SELECT', 'UPDATE']
+ok        grants on event: ['INSERT', 'SELECT', 'UPDATE']
+ok        grants on harm_field: ['INSERT', 'SELECT', 'UPDATE']
+ok        grants on ledger_entry: ['INSERT', 'SELECT']
+ok        grants on ledger_verification_run: ['INSERT', 'SELECT']
+ok        grants on metric_sample: ['INSERT', 'SELECT', 'UPDATE']
+ok        grants on monitored_system: ['INSERT', 'SELECT', 'UPDATE']
+ok        grants on notification: ['INSERT', 'SELECT', 'UPDATE']
+ok        grants on notification_delivery: ['INSERT', 'SELECT', 'UPDATE']
+ok        grants on report: ['INSERT', 'SELECT']
+ok        grants on report_submission: ['INSERT', 'SELECT']
+ok        grants on sweeper_heartbeat: ['INSERT', 'SELECT', 'UPDATE']
+ok        grants on threshold_version: ['INSERT', 'SELECT', 'UPDATE']
+ok        grants on webhook: ['INSERT', 'SELECT', 'UPDATE']
+ok        insert-only tables with the blocking trigger: ['disposition', 'ledger_entry', 'ledger_verification_run', 'report', 'report_submission']
+
+# test-mode gate: every test and harness route with ENVIRONMENT=production
+ok        GET /v1/test/clock outside test mode: 404
+ok        POST /v1/test/clock/advance outside test mode: 404
+ok        POST /v1/test/reset outside test mode: 404
+ok        GET /v1/test/suite outside test mode: 404
+ok        POST /v1/test/suite outside test mode: 404
+ok        GET /system/test outside test mode: 404
+ok        POST /system/test outside test mode: 404
+ok        POST /system/test/setup outside test mode: 404
+ok        GET /system/test/report?session_id=x outside test mode: 404
+ok        GET /tester/test outside test mode: 404
+ok        POST /tester/test outside test mode: 404
+ok        POST /tester/test/setup outside test mode: 404
+ok        POST /tester/test/run outside test mode: 404
+ok        GET /tester/test/report?session_id=x outside test mode: 404
+ok        Digest comparison: app/auth.py says `The key is hashed with SHA-256 and its hex digest is compared, with`
+ok        Digest comparison: app/auth.py says `Every stored digest is compared, so the time taken does not depend on which key matched`
+ok        Harness gate: app/api/harness_routes.py says `def _require_test() -> None: if not config.is_test_environment(): raise not_found()`
+ok        Owner engine in the API process: app/platform.py says `def _admin_engine() -> Engine: return create_engine(config.database_admin_url(), poolclass=NullPool)`
+ok        Prefix rewrite: app/main.py says `if path.startswith(_SYSTEM_PROJECT_PREFIXES) or path == "/system/v1":`
+ok        Sealing: app/personal_data.py says `the record key of its event with AES-256-GCM`
+ok        Sealing: app/personal_data.py says `so a sealed value cannot be moved to another event or another field`
+ok        Keys unwrapped: app/personal_data.py says `beside the data, unwrapped (D7): this gives erasure, not confidentiality.`
+ok        Erasure destroys the key: app/personal_data.py says `UPDATE record_key SET data_key = NULL, destroyed_at = :when`
+ok        Webhook check relaxed in test mode: app/webhooks.py says `check_url(url, any_address=config.is_test_environment(), resolve=resolve)`
+ok        No address check on the tester target: app/harness.py says `if parsed.scheme not in ("http", "https") or not parsed.netloc:`
+ok        No address check on the tester target: app/harness.py says `message = body.strip()[:500]`
+ok        System setup resets: app/harness.py says `platform.reset()`
+ok        Published keys: fly.toml says `INGEST_KEY_SYS_42 =`
+ok        Published keys: fly.toml says `REVIEWER_KEY =`
+ok        Published keys: fly.toml says `VIEWER_KEY =`
+ok        CORS: fly.toml says `CORS_ORIGINS = "*"`
+ok        Fixed role passwords in the deploy script: scripts/deploy-fly.sh says `(same passwords as local compose fixtures)`
+ok        Chain head secrets per step: .github/workflows/chain-head.yml says `VIEWER_KEY: ${{ secrets.POD_VIEWER_KEY }}`
+ok        Chain head secrets per step: .github/workflows/chain-head.yml says `PUSH_TOKEN: ${{ github.token }}`
+ok        m7 lists twelve mutable tables: tools/m7_grants.sql says `the twelve mutable tables`
+ok        No scans: docs/assurance_case.md says `No dependency vulnerability scan, no secret scan and no automated dependency update is configured.`
+ok        LIM-26: docs/assurance_case.md says `The event, harm_field and metric_sample rows are not append-only: the application role can still UPDATE them`
+ok        LIM-27: docs/assurance_case.md says `The projection check is narrow`
+RESULT facts checked: OK
+RESULT security: OK

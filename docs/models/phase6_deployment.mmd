@@ -1,0 +1,51 @@
+---
+title: "Deployment topology (Phase 6 final, main ff567f5, 12 December 2026)"
+---
+%% Title: Deployment topology
+%% Label: Phase 6 final
+%% Date: 12 December 2026
+%% Checked against: main ff567f5
+%% Purpose: where each process runs, how it is built, released and rolled back, where settings and secrets live, and who does what (fly.toml, Dockerfile, .github/workflows, scripts, docs/operations.md).
+%% Source of the PNG and SVG beside it; rendered with mermaid-cli 11.4.2 (see phase6_models.md).
+flowchart LR
+    DEV["Deployer, Bhanu Adaveni<br/>clean checkout of main"]
+    subgraph GH["GitHub: Shadiamw/EU_AI_ACT_MONITOR"]
+        MAIN["branch main<br/>(no branch protection)"]
+        CI["ci.yml on every push and pull request<br/>job test: ruff, ruff format, mypy, pytest;<br/>flagged pytest and acceptance gate on main and PRs into main;<br/>job image: docker compose stack, HTTP runner,<br/>Model 5 runner, Phase 4 and Phase 5 demos"]
+        CHW["chain-head.yml<br/>cron 17 3 * * * and by hand;<br/>tools/chain_head.py, tools/verify_ledger.py"]
+        CHB[("branch chain-heads<br/>heads.jsonl; ruleset chain-head:<br/>no deletion, no force-push")]
+        SEC["Actions settings:<br/>secret POD_VIEWER_KEY,<br/>variable POD_BASE_URL"]
+    end
+    subgraph FLY["Fly.io app eu-ai-act-monitor-api, region iad"]
+        REL["release_command prepare<br/>alembic upgrade head as owner, seed, clock offset 0"]
+        API["machine: process api<br/>shared-cpu-1x 512 MB; uvicorn :8000;<br/>HTTPS forced; check GET /livez every 15 s;<br/>auto stop off, min 1 running"]
+        WRK["machine: process worker<br/>shared-cpu-1x 512 MB"]
+        ENV["[env] in fly.toml: ENVIRONMENT=test, test keys,<br/>LOCK_TIMEOUT, deadline and escalation settings<br/>Fly secrets: DATABASE_URL, DATABASE_ADMIN_URL,<br/>SUITE_BASE_URL (set by scripts/deploy-fly.sh)"]
+    end
+    PG[("Fly Postgres app eu-ai-act-monitor-db<br/>PostgreSQL; roles monitor_owner, monitor_app;<br/>database monitor_test")]
+    VER["Vercel static console<br/>scripts/deploy-vercel.sh"]
+    IMG["Docker image (Dockerfile)<br/>python:3.12-slim-bookworm, user monitor;<br/>ARG GIT_SHA becomes APP_VERSION"]
+
+    DEV -- "fly deploy --build-arg GIT_SHA=7-char HEAD<br/>(first deploy: scripts/deploy-fly.sh)" --> IMG
+    IMG --> REL
+    IMG --> API
+    IMG --> WRK
+    ENV -.-> API
+    ENV -.-> WRK
+    REL -- "SQL as owner" --> PG
+    API -- "SQL as application role;<br/>test reset and clock as owner" --> PG
+    WRK -- "SQL as application role" --> PG
+    MAIN --> CI
+    MAIN --> CHW
+    SEC -.-> CHW
+    CHW -- "GET /healthz, /v1/ledger/export, /healthz" --> API
+    CHW -- "push heads.jsonl, no force" --> CHB
+    VER -- "console" --> API
+    DEV -. "rollback: 1. alembic downgrade to 0010 on a machine<br/>of the current release; 2. deploy the previous commit" .-> PG
+
+    classDef person fill:#fff4cc,stroke:#8a6d00,color:#000
+    classDef gh fill:#eceff1,stroke:#455a64,color:#000
+    classDef fly fill:#dbeafe,stroke:#1d4ed8,color:#000
+    class DEV person
+    class MAIN,CI,CHW,CHB,SEC gh
+    class REL,API,WRK,ENV,IMG fly

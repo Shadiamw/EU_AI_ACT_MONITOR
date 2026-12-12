@@ -1,6 +1,7 @@
 ---
 title: "Deployment view (Phase 5): Fly.io and Vercel, the Docker Compose stack used in CI, and the chain-head workflow"
 ---
+%% Superseded by phase6_deployment.mmd (Phase 6 final, main ff567f5, 12 December 2026; index phase6_models.md).
 flowchart LR
     IMG["One Docker image (Dockerfile):<br/>python:3.12-slim-bookworm, app, migrations, tools, tests, scripts;<br/>build argument GIT_SHA becomes APP_VERSION (/healthz version)"]
     VER["Vercel static site<br/>app/static copied to web/ by scripts/vercel-build.mjs,<br/>config.js carries API_BASE_URL"]

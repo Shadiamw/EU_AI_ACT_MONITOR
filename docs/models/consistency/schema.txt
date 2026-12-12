@@ -1,0 +1,87 @@
+ok        alembic head: 0011
+ok        tables: ['api_key', 'breach_series', 'clock_state', 'disposition', 'escalation', 'event', 'harm_context', 'harm_field', 'ledger_entry', 'ledger_verification_run', 'metric_sample', 'monitored_system', 'notification', 'notification_delivery', 'platform_counter', 'record_key', 'report', 'report_submission', 'sweeper_heartbeat', 'threshold_version', 'webhook']
+ok        api_key columns: ['key_hash', 'role', 'actor_id', 'system_id']
+ok        api_key keys, constraints, indexes: ['api_key_pkey', 'ck_api_key_role', 'ck_api_key_system_binding']
+ok        api_key triggers: []
+ok        api_key application role grants: INSERT, SELECT, UPDATE
+ok        breach_series columns: ['series_id', 'system_id', 'metric_name', 'event_id', 'opened_at', 'closed_at', 'occurrence_count']
+ok        breach_series keys, constraints, indexes: ['breach_series_pkey', 'ck_breach_series_occurrence_count', 'uq_breach_series_one_open_per_metric']
+ok        breach_series triggers: []
+ok        breach_series application role grants: INSERT, SELECT, UPDATE
+ok        clock_state columns: ['singleton', 'offset_seconds']
+ok        clock_state keys, constraints, indexes: ['ck_clock_state_single_row', 'clock_state_pkey']
+ok        clock_state triggers: []
+ok        clock_state application role grants: SELECT
+ok        disposition columns: ['disposition_id', 'event_id', 'seq_in_event', 'tier', 'rationale', 'reviewer_id', 'assigned_at', 'anchor_at', 'calendar', 'deadline_utc', 'supersedes_id']
+ok        disposition keys, constraints, indexes: ['ck_disposition_deadline', 'ck_disposition_not_serious_rationale', 'ck_disposition_rationale_not_empty', 'ck_disposition_seq_positive', 'ck_disposition_supersedes', 'ck_disposition_tier', 'disposition_pkey', 'fk_disposition_event', 'fk_disposition_supersedes', 'uq_disposition_event_seq', 'uq_disposition_supersedes']
+ok        disposition triggers: ['disposition_block_update_delete']
+ok        disposition application role grants: INSERT, SELECT
+ok        escalation columns: ['event_id', 'pct', 'status', 'due_at', 'anchor_at', 'tier', 'deadline_utc', 'notification_id', 'sent_at', 'cancelled_at', 'updated_at']
+ok        escalation keys, constraints, indexes: ['ck_escalation_cancelled', 'ck_escalation_pct', 'ck_escalation_sent', 'ck_escalation_status', 'escalation_pkey', 'fk_escalation_event', 'ix_escalation_due', 'uq_escalation_notification']
+ok        escalation triggers: []
+ok        escalation application role grants: INSERT, SELECT, UPDATE
+ok        event columns: ['event_id', 'system_id', 'type', 'metric_name', 'observed_value', 'threshold_value', 'threshold_version_id', 'detected_at', 'received_at', 'state', 'deadline_utc', 'evidence_bundle', 'evidence_sha256', 'retain_until', 'erased_at']
+ok        event keys, constraints, indexes: ['ck_event_state', 'event_pkey', 'ix_event_detected_at_event_id', 'uq_event_one_open_gap_per_system']
+ok        event triggers: []
+ok        event application role grants: INSERT, SELECT, UPDATE
+ok        harm_context columns: ['system_id', 'field_key', 'context_text']
+ok        harm_context keys, constraints, indexes: ['ck_harm_context_field_key', 'fk_harm_context_system', 'harm_context_pkey']
+ok        harm_context triggers: []
+ok        harm_context application role grants: SELECT
+ok        harm_field columns: ['event_id', 'field_key', 'status', 'evidence', 'confirmed_by', 'confirmed_at', 'prefill_evidence']
+ok        harm_field keys, constraints, indexes: ['ck_harm_field_status', 'harm_field_pkey']
+ok        harm_field triggers: []
+ok        harm_field application role grants: INSERT, SELECT, UPDATE
+ok        ledger_entry columns: ['seq', 'entry_type', 'actor_id', 'subject_id', 'payload', 'recorded_at', 'prev_hash', 'hash']
+ok        ledger_entry keys, constraints, indexes: ['ck_ledger_entry_hash_hex', 'ck_ledger_entry_payload_object', 'ck_ledger_entry_prev_hash_hex', 'ck_ledger_entry_recorded_at', 'ck_ledger_entry_seq_positive', 'ix_ledger_entry_subject_seq', 'ledger_entry_pkey', 'uq_ledger_entry_prev_hash']
+ok        ledger_entry triggers: ['ledger_entry_block_update_delete']
+ok        ledger_entry application role grants: INSERT, SELECT
+ok        ledger_verification_run columns: ['run_id', 'trigger', 'started_at', 'finished_at', 'valid', 'entries_checked', 'first_mismatch', 'head_seq', 'head_hash', 'head_check', 'projection_mismatches', 'report_mismatches']
+ok        ledger_verification_run keys, constraints, indexes: ['ck_lvr_head', 'ck_lvr_head_check', 'ck_lvr_trigger', 'ledger_verification_run_pkey', 'uq_ledger_verification_run_one_nightly_per_utc_date']
+ok        ledger_verification_run triggers: ['ledger_verification_run_block_update_delete']
+ok        ledger_verification_run application role grants: INSERT, SELECT
+ok        metric_sample columns: ['sample_id', 'system_id', 'metric_name', 'metric_type', 'value', 'timestamp', 'received_at', 'event_id']
+ok        metric_sample keys, constraints, indexes: ['ck_metric_sample_metric_type', 'metric_sample_pkey', 'uq_metric_sample_identity']
+ok        metric_sample triggers: []
+ok        metric_sample application role grants: INSERT, SELECT, UPDATE
+ok        monitored_system columns: ['system_id', 'sampling_interval_s', 'gap_timeout_intervals', 'last_received_at']
+ok        monitored_system keys, constraints, indexes: ['monitored_system_pkey']
+ok        monitored_system triggers: []
+ok        monitored_system application role grants: INSERT, SELECT, UPDATE
+ok        notification columns: ['notification_id', 'event_id', 'notification_type', 'created_at', 'escalation_pct']
+ok        notification keys, constraints, indexes: ['ck_notification_escalation_pct', 'fk_notification_event', 'notification_pkey', 'uq_notification_flag', 'uq_notification_reminder']
+ok        notification triggers: []
+ok        notification application role grants: INSERT, SELECT, UPDATE
+ok        notification_delivery columns: ['notification_id', 'webhook_id', 'status', 'attempt_count', 'next_attempt_at', 'lease_until', 'delivered_at', 'last_status']
+ok        notification_delivery keys, constraints, indexes: ['ck_notification_delivery_attempts', 'ck_notification_delivery_status', 'ix_notification_delivery_due', 'notification_delivery_notification_id_fkey', 'notification_delivery_pkey', 'notification_delivery_webhook_id_fkey']
+ok        notification_delivery triggers: []
+ok        notification_delivery application role grants: INSERT, SELECT, UPDATE
+ok        platform_counter columns: ['singleton', 'reset_count']
+ok        platform_counter keys, constraints, indexes: ['ck_platform_counter_single_row', 'platform_counter_pkey']
+ok        platform_counter triggers: []
+ok        platform_counter application role grants: SELECT
+ok        record_key columns: ['subject_id', 'data_key', 'created_at', 'destroyed_at']
+ok        record_key keys, constraints, indexes: ['ck_record_key_destroyed', 'ck_record_key_length', 'record_key_pkey']
+ok        record_key triggers: []
+ok        record_key application role grants: INSERT, SELECT, UPDATE
+ok        report columns: ['report_id', 'event_id', 'report_version', 'disposition_id', 'report_kind', 'schema_version', 'json_bytes', 'pdf_bytes', 'json_sha256', 'pdf_sha256', 'assembled_at', 'assembled_by']
+ok        report keys, constraints, indexes: ['ck_report_json_sha256', 'ck_report_kind', 'ck_report_pdf_sha256', 'ck_report_version_positive', 'fk_report_disposition', 'fk_report_event', 'report_pkey', 'uq_report_disposition', 'uq_report_event_version']
+ok        report triggers: ['report_block_update_delete']
+ok        report application role grants: INSERT, SELECT
+ok        report_submission columns: ['submission_id', 'report_id', 'event_id', 'submitted_by', 'submitted_at', 'submission_kind', 'report_type', 'expected_next_report_date', 'authority_reference']
+ok        report_submission keys, constraints, indexes: ['ck_report_submission_kind', 'ck_report_submission_type', 'fk_report_submission_event', 'fk_report_submission_report', 'ix_report_submission_event', 'report_submission_pkey', 'uq_report_submission_report']
+ok        report_submission triggers: ['report_submission_block_update_delete']
+ok        report_submission application role grants: INSERT, SELECT
+ok        sweeper_heartbeat columns: ['singleton', 'last_ran_at']
+ok        sweeper_heartbeat keys, constraints, indexes: ['ck_sweeper_heartbeat_single_row', 'sweeper_heartbeat_pkey']
+ok        sweeper_heartbeat triggers: []
+ok        sweeper_heartbeat application role grants: INSERT, SELECT, UPDATE
+ok        threshold_version columns: ['threshold_version_id', 'system_id', 'metric_name', 'metric_type', 'comparator', 'limit_value', 'version', 'valid_from']
+ok        threshold_version keys, constraints, indexes: ['ck_threshold_version_comparator', 'ck_threshold_version_metric_type', 'threshold_version_pkey', 'uq_threshold_version_version']
+ok        threshold_version triggers: []
+ok        threshold_version application role grants: INSERT, SELECT, UPDATE
+ok        webhook columns: ['webhook_id', 'url', 'event_types', 'created_at']
+ok        webhook keys, constraints, indexes: ['ck_webhook_event_types', 'webhook_pkey']
+ok        webhook triggers: []
+ok        webhook application role grants: INSERT, SELECT, UPDATE
+RESULT schema: OK

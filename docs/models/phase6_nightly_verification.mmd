@@ -1,0 +1,25 @@
+---
+title: "Behaviour 5: nightly verification (Phase 6 final, main ff567f5, 12 December 2026)"
+---
+%% Title: Behaviour 5: nightly verification
+%% Label: Phase 6 final
+%% Date: 12 December 2026
+%% Checked against: main ff567f5
+%% Purpose: one verification run, nightly from the worker or manual from POST /v1/ledger/verifications, and what it records and raises (app/ledger_ops.py, app/ops.py).
+%% Source of the PNG and SVG beside it; rendered with mermaid-cli 11.4.2 (see phase6_models.md).
+flowchart TD
+    START(["Worker iteration, or POST /v1/ledger/verifications (REVIEWER)"]) --> DUE{"NIGHTLY: wall-clock UTC hour at least<br/>NIGHTLY_VERIFY_HOUR_UTC (2) and<br/>no NIGHTLY run on this UTC date?"}
+    DUE -- "no" --> SKIP(["Nothing written"])
+    DUE -- "yes, or MANUAL" --> LOCK["Take the verification lock LVRN<br/>(never the ledger's append lock)"]
+    LOCK --> SNAP["One REPEATABLE READ, READ ONLY snapshot"]
+    SNAP --> C1["1. Hash chain: verify_ledger<br/>valid, entries_checked, first_mismatch"]
+    C1 --> C2["2. Head check against the previous run:<br/>FIRST_RUN, OK or REGRESSED"]
+    C2 --> C3["3. Projection check: replay 7 entry types into<br/>event, disposition, harm_field and report values"]
+    C3 --> C4["4. Report check: re-hash stored report bytes"]
+    C4 --> INS["INSERT ledger_verification_run (insert-only table)"]
+    INS --> FAIL{"invalid, REGRESSED or any mismatch?"}
+    FAIL -- "yes" --> LOG["ERROR log alert: code=LEDGER_INTEGRITY (seqs and ids only)"]
+    FAIL -- "no" --> OK(["Run recorded"])
+    LOG --> ALERT["Alert step: A1 critical while the latest run fails"]
+    OK --> HZ["/healthz last_verification and its age;<br/>A2 if no run for 26 hours"]
+    ALERT --> HZ

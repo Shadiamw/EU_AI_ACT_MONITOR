@@ -1,0 +1,30 @@
+---
+title: "Behaviour 4: notification outbox and delivery (Phase 6 final, main ff567f5, 12 December 2026)"
+---
+%% Title: Behaviour 4: notification outbox and delivery
+%% Label: Phase 6 final
+%% Date: 12 December 2026
+%% Checked against: main ff567f5
+%% Purpose: the escalation rows that plan reminders and the delivery rows of the notification outbox, with their retry schedule (app/escalations.py, app/notifications.py, app/webhooks.py).
+%% Source of the PNG and SVG beside it; rendered with mermaid-cli 11.4.2 (see phase6_models.md).
+stateDiagram-v2
+    direction LR
+    state "escalation row (event_id, pct)" as Esc {
+        [*] --> E_PENDING: E1 first serious tier, one row per percentage (50, 80, 100)
+        E_PENDING --> E_PENDING: E2 revision moves due_at
+        E_PENDING --> SENT: E3 due_at reached in a worker pass or a clock advance
+        E_PENDING --> CANCELLED: E4 revision to NOT_SERIOUS
+        CANCELLED --> E_PENDING: E5 reopen to a serious tier
+    }
+    state "notification row (outbox)" as Out {
+        [*] --> ENQUEUED: N0 flag (breach or gap) or reminder (E3)
+        ENQUEUED --> [*]: one delivery row per matching webhook, none if no webhook matches
+    }
+    state "notification_delivery row (notification_id, webhook_id)" as Del {
+        [*] --> D_PENDING: N1 enqueued
+        D_PENDING --> D_PENDING: N2 attempt failed, retry after 10, 30, 60, 120, 300 s
+        D_PENDING --> DELIVERED: N3 2xx answer (NOTIFICATION_DELIVERED with latency_seconds, within_bound)
+        D_PENDING --> FAILED: N4 sixth failed attempt (NOTIFICATION_FAILED)
+    }
+    E_PENDING: PENDING
+    D_PENDING: PENDING

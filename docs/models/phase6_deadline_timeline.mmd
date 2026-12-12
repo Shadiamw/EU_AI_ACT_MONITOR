@@ -1,0 +1,27 @@
+---
+title: "Behaviour 2: deadline timeline under Q-5 (Phase 6 final, main ff567f5, 12 December 2026)"
+---
+%% Title: Behaviour 2: deadline timeline under Q-5
+%% Label: Phase 6 final
+%% Date: 12 December 2026
+%% Checked against: main ff567f5
+%% Purpose: a worked timeline: the Article 73 deadline counted from the reviewer's first disposition (assumption Q-5, not agreed by the other team), the 50, 80 and 100 percent reminders and alerts A7 and A6, for contract example 2 (OTHER_SERIOUS, 15 calendar days).
+%% Source of the PNG and SVG beside it; rendered with mermaid-cli 11.4.2 (see phase6_models.md).
+gantt
+    dateFormat YYYY-MM-DD HH:mm
+    axisFormat %d %b
+    todayMarker off
+    section Event
+    Detected 27 Sep 10.05 (detected_at)                  :milestone, d0, 2026-09-27 10:05, 0d
+    Window may already run (console indicator only)     :active, w0, 2026-09-27 10:05, 2026-09-27 10:12
+    Assigned OTHER_SERIOUS 27 Sep 10.12 (anchor_at)      :milestone, a0, 2026-09-27 10:12, 0d
+    section Deadline (anchor + 15 days)
+    Legal window running                                 :w1, 2026-09-27 10:12, 2026-10-12 10:12
+    Deadline 12 Oct 10.12 (deadline_utc)                 :milestone, dl, 2026-10-12 10:12, 0d
+    section Reminders (REMINDER_TRIGGERED)
+    50 percent, 4 Oct 22.12                              :milestone, r50, 2026-10-04 22:12, 0d
+    80 percent, 9 Oct 10.12                              :milestone, r80, 2026-10-09 10:12, 0d
+    100 percent, 12 Oct 10.12                            :milestone, r100, 2026-10-12 10:12, 0d
+    section Alerts without a submitted current report
+    A7 warning (24 h before the deadline)                :crit, a7, 2026-10-11 10:12, 2026-10-12 10:12
+    A6 critical (deadline passed)                        :crit, a6, 2026-10-12 10:12, 2026-10-14 10:12

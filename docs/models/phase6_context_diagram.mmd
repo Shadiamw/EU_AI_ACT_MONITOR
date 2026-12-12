@@ -1,0 +1,53 @@
+---
+title: "Context diagram (Phase 6 final, main ff567f5, 12 December 2026)"
+---
+%% Title: Context diagram
+%% Label: Phase 6 final
+%% Date: 12 December 2026
+%% Checked against: main ff567f5
+%% Purpose: the actors and external systems around the monitor and the data that crosses each boundary.
+%% Edge labels D1 to D11 are explained in phase6_context_model.md.
+%% Source of the PNG and SVG beside it; rendered with mermaid-cli 11.4.2 (see phase6_models.md).
+flowchart LR
+    MS["Monitored high-risk AI system sys-42<br/>(samples sent by tools/emit_metrics.py)"]
+    REV["Reviewers rev-1, rev-2<br/>(rev-2 only when REVIEWER_2_KEY is set)<br/>REVIEWER key, console or API"]
+    VIEW["Viewer, e.g. an auditor<br/>VIEWER key"]
+    OT["Other team's tester"]
+    STAFF["Staff harness<br/>(project tester)"]
+    GHA["GitHub Actions<br/>ci.yml, chain-head.yml"]
+    FLY["Fly.io platform<br/>(deployer: Bhanu Adaveni)"]
+
+    subgraph SYS["Compliance monitoring system (what we build)"]
+        direction TB
+        API["API process<br/>/v1 routes, /healthz, /livez,<br/>/system and /tester harness,<br/>console /ui/, /pod_spec.txt"]
+        WRK["Worker process<br/>sweeper, reminders, deliveries,<br/>nightly verification, alerts"]
+        DB[("PostgreSQL 16")]
+        API -- "SQL, application role" --> DB
+        WRK -- "SQL, application role" --> DB
+    end
+
+    CO["Compliance officer's receiver<br/>(webhook URL)"]
+    MSA["Market surveillance authority<br/>(outside the system)"]
+    PEER["Other team's system"]
+    BR[("Branch chain-heads<br/>heads.jsonl")]
+
+    MS -- "D1" --> API
+    REV -- "D2" --> API
+    VIEW -- "D3" --> API
+    OT -- "D4" --> API
+    STAFF -- "D5" --> API
+    GHA -- "D6" --> API
+    FLY -- "D7" --> SYS
+    WRK -- "D8" --> CO
+    REV -. "D9" .-> MSA
+    API -- "D10" --> PEER
+    GHA -- "D11" --> BR
+
+    classDef person fill:#fff4cc,stroke:#8a6d00,color:#000
+    classDef ext fill:#eceff1,stroke:#455a64,color:#000
+    classDef sys fill:#dbeafe,stroke:#1d4ed8,color:#000
+    classDef reg fill:#fde2e2,stroke:#b91c1c,color:#000
+    class REV,VIEW person
+    class MS,CO,OT,STAFF,PEER,GHA,BR,FLY ext
+    class API,WRK,DB sys
+    class MSA reg

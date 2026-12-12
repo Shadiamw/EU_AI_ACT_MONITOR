@@ -1,0 +1,66 @@
+ok        invariant rows: ['INV-1', 'INV-2', 'INV-3', 'INV-4', 'INV-5', 'INV-6', 'INV-7', 'INV-8', 'INV-9', 'INV-10', 'INV-11', 'INV-12', 'INV-13', 'INV-14', 'INV-15', 'INV-16']
+ok        INV-1: test_ac08_a_report_without_a_disposition_is_409_and_changes_nothing in tests/part2/test_disposition_api.py
+ok        INV-1: test_report_after_a_disposition_is_200_not_501 in tests/reports/test_report_api.py
+ok        INV-1: test_rejected_harm_fields_write_nothing_and_append_nothing in tests/part1/test_review_integration.py
+ok        INV-1: test_a_revision_with_unconfirmed_harm_fields_writes_nothing in tests/part2/test_disposition_gaps.py
+ok        INV-2: test_ac09_each_of_the_four_tiers_is_accepted in tests/part2/test_disposition_api.py
+ok        INV-2: test_ac09_any_other_tier_is_malformed in tests/part2/test_disposition_api.py
+ok        INV-2: test_ac09_not_serious_without_a_rationale_is_contract_example_3 in tests/part2/test_disposition_api.py
+ok        INV-2: test_not_serious_never_has_a_deadline in tests/part2/test_deadlines.py
+ok        INV-3: test_ac07_prefill_fills_the_rights_field_and_leaves_the_others_blank in tests/part1/test_review_prefill.py
+ok        INV-3: test_ac14_non_reviewers_are_denied_on_both_actions in tests/part2/test_disposition_api.py
+ok        INV-3: test_a_first_disposition_records_contract_example_2 in tests/part2/test_disposition_api.py
+ok        INV-4: test_app_role_has_insert_and_select_only in tests/test_schema_permissions.py
+ok        INV-4: test_app_role_cannot_update_delete_or_truncate in tests/test_schema_permissions.py
+ok        INV-4: test_trigger_definition_blocks_update_and_delete_but_not_truncate in tests/test_schema_permissions.py
+ok        INV-4: test_the_table_is_append_only in tests/part2/test_disposition_schema.py
+ok        INV-4: test_report_tables_are_insert_only in tests/reports/test_report_storage.py
+ok        INV-4: test_ac10_a_revision_appends_a_row_and_keeps_the_original in tests/part2/test_disposition_api.py
+ok        INV-5: test_ac11_the_deadline_runs_from_the_assignment_not_the_detection in tests/part2/test_disposition_api.py
+ok        INV-5: test_ac11_revisions in tests/part2/test_disposition_api.py
+ok        INV-5: test_addendum_rule_1 in tests/part2/test_disposition_api.py
+ok        INV-5: test_a_blank_rationale_never_extends_a_deadline in tests/part2/test_disposition_gaps.py
+ok        INV-6: test_ac12_fires_at_50_80_100_and_not_at_49_79_99 in tests/part3/test_escalations.py
+ok        INV-6: test_one_second_early_fires_nothing_and_the_instant_fires in tests/part3/test_escalations.py
+ok        INV-6: test_no_duplicates_after_further_passes in tests/part3/test_escalations.py
+ok        INV-6: test_one_flag_per_event_and_one_reminder_per_percentage in tests/part3/test_reminder_delivery.py
+ok        INV-7: test_chain_grows_correctly in tests/test_append.py
+ok        INV-7: test_fifty_concurrent_appends_make_a_clean_chain in tests/test_append.py
+ok        INV-7: test_nightly_verify_records_a_valid_run in tests/ledger_ops/test_nightly.py
+ok        INV-7: test_model5_ex5_nightly_verify_finds_a_payload_edit in tests/ledger_ops/test_nightly.py
+ok        INV-8: test_each_successful_report_read_appends_one_event_viewed in tests/reports/test_report_api.py
+ok        INV-8: test_reading_a_stored_report_appends_one_view_per_read in tests/reports/test_report_storage.py
+ok        INV-8: test_a_read_by_id_appends_one_event_viewed_for_its_event in tests/reports/test_report_api.py
+ok        INV-8: test_the_first_read_appends_event_viewed_after_report_assembled in tests/reports/test_report_api.py
+ok        INV-8: test_ac15_a_view_by_the_viewer_and_an_edit_by_the_reviewer_are_both_audited in tests/part2/test_disposition_api.py
+ok        INV-8: test_a_second_reviewer_view_appends_event_viewed_only in tests/part1/test_review_start.py
+ok        INV-8: test_list_accepts_every_role_and_writes_nothing in tests/part1/test_events_api.py
+ok        INV-8: test_the_report_listing_appends_nothing in tests/reports/test_report_api.py
+ok        INV-8: test_export_writes_nothing_and_its_rows_verify in tests/api/test_export_verify.py
+ok        INV-8: test_a_refused_report_read_appends_nothing in tests/reports/test_report_api.py
+ok        INV-9: test_ac14_non_reviewers_are_denied_on_both_actions in tests/part2/test_disposition_api.py
+ok        INV-9: test_ac14_the_reviewer_gets_the_report_and_others_are_denied in tests/reports/test_report_api.py
+ok        INV-9: test_submission_roles in tests/reports/test_submission.py
+ok        INV-9: test_role_matrix in tests/acceptance/test_ac14_role_matrix.py, tests/part1/test_auth.py
+ok        INV-9: test_system_prefix_routes_project_endpoints_without_touching_harness in tests/api/test_discovery.py
+ok        INV-10: test_nothing_is_erased_before_retain_until in tests/records/test_erasure.py
+ok        INV-10: test_erasure_before_retain_until_is_409_and_changes_nothing in tests/records/test_erasure.py
+ok        INV-10: test_the_application_role_holds_delete_on_no_table in tests/records/test_revoke_delete.py
+ok        INV-10: test_delete_as_the_application_role_is_a_permission_error in tests/records/test_revoke_delete.py
+ok        INV-11: test_ac18_chain_positions_and_hashes_are_unchanged_and_verify in tests/records/test_erasure.py
+ok        INV-11: test_ac18_standalone_verifier_agrees_after_erasure in tests/records/test_erasure.py
+ok        INV-12: test_a_gap_event_never_enters_under_review in tests/part1/test_review_start.py
+ok        INV-12: test_a_gap_event_cannot_be_dispositioned_and_has_no_report in tests/part2/test_disposition_api.py
+ok        INV-12: test_a_gap_event_never_gets_escalation_rows in tests/part3/test_escalations.py
+ok        INV-13: test_ac17_detection_time_and_assignment_anchored_deadline in tests/part1/test_review_integration.py
+ok        INV-13: test_detected_at_survives_the_review_start_and_the_harm_decisions in tests/part1/test_review_detail.py
+ok        INV-14: test_report_bytes_are_served_exactly_as_stored in tests/reports/test_report_storage.py
+ok        INV-14: test_tampered_report_bytes_are_found_by_the_nightly_check in tests/ledger_ops/test_nightly.py
+ok        INV-15: test_a_report_is_submitted_at_most_once in tests/reports/test_submission.py
+ok        INV-15: test_only_the_current_report_can_be_submitted in tests/reports/test_submission.py
+ok        INV-16 (new): test_the_migration_revokes_exactly_the_twelve_tables in tests/records/test_revoke_delete.py
+ok        INV-16 (new): test_the_application_role_holds_delete_on_no_table in tests/records/test_revoke_delete.py
+ok        INV-16 (new): test_select_insert_and_update_are_still_held in tests/records/test_revoke_delete.py
+ok        INV-16 (new): test_the_normal_flow_works_without_delete in tests/records/test_revoke_delete.py
+ok        every test named in a phase6_*.md file was looked up
+RESULT invariants: OK

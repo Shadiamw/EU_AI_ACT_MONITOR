@@ -1,3 +1,4 @@
+> Text source recreated on 12 December 2026 as [model3-timeline-phase4-source.mmd](model3-timeline-phase4-source.mmd); superseded by the Phase 6 timeline in [phase6_behaviour_models.md](phase6_behaviour_models.md) section 2.
 # Model 3 - Deadline and escalation timeline (Phase 4)
 
 `model3-timeline-phase4.png` is the Phase 2 Model 3 figure, extracted unchanged from the Phase 2 report (it is a raster image; there is no diagram source).

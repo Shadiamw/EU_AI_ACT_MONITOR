@@ -1,0 +1,34 @@
+---
+title: "Behaviour 3: report read with Rule 7 (Phase 6 final, main ff567f5, 12 December 2026)"
+---
+%% Title: Behaviour 3: report read with Rule 7
+%% Label: Phase 6 final
+%% Date: 12 December 2026
+%% Checked against: main ff567f5
+%% Purpose: the sequence of a successful report read: assembly on the first read, then one EVENT_VIEWED for every successful read (Phase 6 Part 1 Rule 7, contract row A8, proposed by us and not agreed).
+%% Source of the PNG and SVG beside it; rendered with mermaid-cli 11.4.2 (see phase6_models.md).
+sequenceDiagram
+    autonumber
+    actor R as Reviewer (REVIEWER key)
+    participant A as API route GET /v1/events/{id}/report<br/>or GET /v1/reports/{report_id}
+    participant S as reports.assemble_or_get
+    participant L as ledger.append (advisory lock LEDG)
+    participant D as PostgreSQL
+    R->>A: GET with Authorization: Bearer key, format json or pdf
+    A->>A: auth.require("REVIEWER"): 401 no or unknown key, 403 other role
+    A->>A: format other than json or pdf: 400 MALFORMED_QUERY
+    A->>S: assemble_or_get(event_id)
+    S->>D: unknown event 404, erased 410 RECORD_ERASED, no disposition 409 NO_DISPOSITION
+    alt first read after the disposition row in force
+        S->>D: lock the event row
+        S->>L: take the ledger lock, read the head (ledger_anchor)
+        S->>S: build the report, render JSON and PDF once
+        S->>D: INSERT report (bytes sealed with the record key, plaintext SHA-256)
+        S->>L: append REPORT_ASSEMBLED (report id, version, hashes)
+    else report already stored
+        S->>D: read the stored bytes
+    end
+    A->>L: audit.record_view: append EVENT_VIEWED (actor = caller, subject = event, payload {})
+    A->>D: COMMIT (a failed append rolls everything back: 500 INTERNAL_ERROR)
+    A-->>R: 200, stored bytes, ETag, X-Report-Id, X-Report-Version, X-Report-Sha256
+    Note over A,L: Refused reads (400, 401, 403, 404, 409, 410) append nothing.<br/>The listing GET /v1/events/{id}/reports appends nothing.<br/>Waiting longer than LOCK_TIMEOUT (5 s) on the ledger lock gives 500.
