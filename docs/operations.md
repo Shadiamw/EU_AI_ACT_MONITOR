@@ -389,7 +389,9 @@ the first scheduled run after the merge into main, if the deployment is still as
 will append a restart line from 0 to 200 and a new head. It covers the 190 resets made between
 22 November 2026 at 23:24 UTC and 23 November 2026 at 13:10 UTC, and the 10 more resets made
 between run 11 and run 18. That restart passes mechanically only: who made those resets is
-unknown, no booked window covers them, and they must not be reported as explained.
+unknown, no booked window covers them, and they must not be reported as explained. The harness
+setup call (`POST /system/test/setup`) resets the database, so tester runs and development use
+are the likely sources, but nothing records who made each reset.
 
 **Scheduled runs start late.** Runs 3 to 11 of the schedule were created between 11:58 and 21:30
 UTC, 8 to 18 hours after the 03:17 UTC cron time. So a scheduled run can fall inside a booked
@@ -410,9 +412,22 @@ export verifies and its entry 1 is newer than the last head's `taken_at`, so the
 restart line from `reset_count` 0 to the live count and then a new head line, commits
 `heads.jsonl` to `chain-heads` and passes. It shows the warning "the anchor series restarts
 after N resets of the deployment (reset_count 0 to N); compare with the booked windows", where
-N is the live count (200 at run 18). This warning is expected on the first run: the resets came
-from tester runs and development before Phase 6, and no booked window covers them. Record the
-run's address, the warning and the two added lines in the ANCHOR row's evidence.
+N is the live count (200 at run 18). This warning is expected on the first run because the
+deployed database was reset many times after the 22 November anchor and no booked window covers
+those resets. Record the run's address, the warning and the two added lines in the ANCHOR row's
+evidence.
+
+**Note of 12 December 2026: the first scheduled run on main.** Run 21 of the Chain head workflow
+(id 49010509433) was a scheduled run, not the run by hand described above. It ran from main at
+ff567f5, was created on 12 December 2026 at 18:31 UTC and succeeded. Read from its log through
+the GitHub API: both `/healthz` readings and the export returned HTTP 200, and it logged
+`reset_count=200 version=83071fc`. `tools/chain_head.py` read the last head as seq 3 with
+`reset_count` 0, verified the export (`valid: true`, 3 entries checked, no first mismatch),
+showed the warning "the anchor series restarts after 200 resets of the deployment (reset_count
+0 to 200); compare with the booked windows" and printed "appended 2 line(s); head seq=3
+reset_count=200". So it appended a restart line from `reset_count` 0 to 200 and then a head line
+with seq 3 and `reset_count` 200. It committed them to `chain-heads` as adc1f55, "chain head
+2026-12-12 (run 49010509433)", and pushed 62c3991..adc1f55. The log prints no hash.
 
 If it fails, the log shows one `::error::` line from `tools/chain_head.py`:
 
