@@ -1,0 +1,21 @@
+ok        enumerations listed: ['Delivery status', 'Escalation status', 'Event state', 'Event type', 'Harm field status', 'Head check', 'Ledger entry type', 'Notification type', 'Projected entry types', 'Report kind', 'Report status', 'Retry delays (s)', 'Tier', 'Tier days', 'Verification trigger']
+ok        Delivery status: ['DELIVERED', 'FAILED', 'PENDING']
+ok        Escalation status: ['CANCELLED', 'PENDING', 'SENT']
+ok        Event state: ['CLOSED', 'DISPOSITIONED', 'FLAGGED', 'UNDER_REVIEW']
+ok        Event type: ['monitoring_gap', 'threshold_breach']
+ok        Harm field status: ['CONFIRMED', 'NOT_APPLICABLE', 'PREFILLED_PENDING_CONFIRMATION']
+ok        Head check: ['FIRST_RUN', 'OK', 'REGRESSED']
+ok        Ledger entry type: ['AUDIT_VIEWED', 'DISPOSITION_RECORDED', 'DISPOSITION_REVISED', 'EVENT_FLAGGED', 'EVENT_VIEWED', 'GAP_CLOSED', 'GAP_OPENED', 'NOTIFICATION_DELIVERED', 'NOTIFICATION_FAILED', 'NOTIFICATION_REQUESTED', 'RECORD_ERASED', 'REMINDER_TRIGGERED', 'REPORT_ASSEMBLED', 'REPORT_SUBMITTED', 'REVIEW_STARTED', 'SEED', 'WEBHOOK_REGISTERED']
+ok        Notification type: ['flag_notification', 'reminder']
+ok        Projected entry types: ['DISPOSITION_RECORDED', 'DISPOSITION_REVISED', 'EVENT_FLAGGED', 'GAP_CLOSED', 'GAP_OPENED', 'REPORT_ASSEMBLED', 'REVIEW_STARTED']
+ok        Report kind: ['NOT_SERIOUS_CLOSURE', 'SERIOUS_INCIDENT']
+ok        Report status: ['ASSEMBLED', 'SUBMITTED', 'SUBMITTED_SUPERSEDED', 'SUPERSEDED']
+ok        Retry delays (s): ['10', '120', '30', '300', '60']
+ok        Tier: ['CRITICAL_INFRASTRUCTURE_OR_WIDESPREAD', 'DEATH', 'NOT_SERIOUS', 'OTHER_SERIOUS']
+ok        Tier days: ['CRITICAL_INFRASTRUCTURE_OR_WIDESPREAD=2', 'DEATH=10', 'OTHER_SERIOUS=15']
+ok        Verification trigger: ['MANUAL', 'NIGHTLY']
+ok        deadline of example 2: 2026-10-12T10:12
+ok        50 percent reminder of example 2: 2026-10-04T22:12
+ok        80 percent reminder of example 2: 2026-10-09T10:12
+ok        100 percent reminder of example 2: 2026-10-12T10:12
+RESULT enums: OK

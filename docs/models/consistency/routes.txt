@@ -1,0 +1,122 @@
+ok        route GET / in the app and in the model
+ok        route GET /healthz in the app and in the model
+ok        route GET /livez in the app and in the model
+ok        route GET /pod_spec.txt in the app and in the model
+ok        route GET /system/test in the app and in the model
+ok        route GET /system/test/report in the app and in the model
+ok        route GET /tester/test in the app and in the model
+ok        route GET /tester/test/report in the app and in the model
+ok        route GET /ui/ in the app and in the model
+ok        route GET /v1/events in the app and in the model
+ok        route GET /v1/events/{event_id} in the app and in the model
+ok        route GET /v1/events/{event_id}/audit in the app and in the model
+ok        route GET /v1/events/{event_id}/report in the app and in the model
+ok        route GET /v1/events/{event_id}/reports in the app and in the model
+ok        route GET /v1/ledger/export in the app and in the model
+ok        route GET /v1/ledger/verifications in the app and in the model
+ok        route GET /v1/ledger/verify in the app and in the model
+ok        route GET /v1/me in the app and in the model
+ok        route GET /v1/meta in the app and in the model
+ok        route GET /v1/ops/dashboard in the app and in the model
+ok        route GET /v1/reports/{report_id} in the app and in the model
+ok        route GET /v1/test/clock in the app and in the model
+ok        route GET /v1/test/suite in the app and in the model
+ok        route POST /system/test in the app and in the model
+ok        route POST /system/test/setup in the app and in the model
+ok        route POST /tester/test in the app and in the model
+ok        route POST /tester/test/run in the app and in the model
+ok        route POST /tester/test/setup in the app and in the model
+ok        route POST /v1/events/{event_id}/disposition in the app and in the model
+ok        route POST /v1/events/{event_id}/erasure in the app and in the model
+ok        route POST /v1/events/{event_id}/report/submission in the app and in the model
+ok        route POST /v1/ledger/verifications in the app and in the model
+ok        route POST /v1/metrics in the app and in the model
+ok        route POST /v1/test/clock/advance in the app and in the model
+ok        route POST /v1/test/reset in the app and in the model
+ok        route POST /v1/test/suite in the app and in the model
+ok        route POST /v1/webhooks in the app and in the model
+ok        roles of POST /v1/metrics: ['SYSTEM']
+ok        POST /v1/metrics: the matrix's 201 for system is listed
+ok        roles of GET /v1/events: ['REVIEWER', 'SYSTEM', 'VIEWER']
+ok        GET /v1/events: the matrix's 200 for system is listed
+ok        GET /v1/events: the matrix's 200 for viewer is listed
+ok        GET /v1/events: the matrix's 200 for reviewer is listed
+ok        roles of GET /v1/events/{id}: ['REVIEWER', 'VIEWER']
+ok        GET /v1/events/{id}: the matrix's 200 for viewer is listed
+ok        GET /v1/events/{id}: the matrix's 200 for reviewer is listed
+ok        roles of POST /v1/events/{id}/disposition: ['REVIEWER']
+ok        POST /v1/events/{id}/disposition: the matrix's 200 for reviewer is listed
+ok        roles of GET /v1/events/{id}/report: ['REVIEWER']
+ok        GET /v1/events/{id}/report: the matrix's 409 for reviewer is listed
+ok        roles of GET /v1/events/{id}/audit: ['REVIEWER', 'VIEWER']
+ok        GET /v1/events/{id}/audit: the matrix's 200 for viewer is listed
+ok        GET /v1/events/{id}/audit: the matrix's 200 for reviewer is listed
+ok        roles of GET /v1/ledger/export: ['REVIEWER', 'VIEWER']
+ok        GET /v1/ledger/export: the matrix's 200 for viewer is listed
+ok        GET /v1/ledger/export: the matrix's 200 for reviewer is listed
+ok        roles of GET /v1/ledger/verify: ['REVIEWER', 'VIEWER']
+ok        GET /v1/ledger/verify: the matrix's 200 for viewer is listed
+ok        GET /v1/ledger/verify: the matrix's 200 for reviewer is listed
+ok        roles of POST /v1/webhooks: ['REVIEWER', 'VIEWER']
+ok        POST /v1/webhooks: the matrix's 422 for viewer is listed
+ok        POST /v1/webhooks: the matrix's 422 for reviewer is listed
+ok        roles of POST /v1/test/clock/advance: ['REVIEWER', 'VIEWER']
+ok        POST /v1/test/clock/advance: the matrix's 200 for viewer is listed
+ok        POST /v1/test/clock/advance: the matrix's 200 for reviewer is listed
+ok        roles of POST /v1/test/reset: ['REVIEWER', 'VIEWER']
+ok        POST /v1/test/reset: the matrix's 204 for viewer is listed
+ok        POST /v1/test/reset: the matrix's 204 for reviewer is listed
+ok        roles of GET /v1/test/suite: ['REVIEWER']
+ok        GET /v1/test/suite: the matrix's 200 for reviewer is listed
+ok        roles of POST /v1/test/suite: ['REVIEWER']
+ok        POST /v1/test/suite: the matrix's 400 for reviewer is listed
+ok        roles of POST /v1/events/{id}/report/submission: ['REVIEWER']
+ok        POST /v1/events/{id}/report/submission: the matrix's 404 for reviewer is listed
+ok        roles of GET /v1/events/{id}/reports: ['REVIEWER', 'VIEWER']
+ok        GET /v1/events/{id}/reports: the matrix's 200 for viewer is listed
+ok        GET /v1/events/{id}/reports: the matrix's 200 for reviewer is listed
+ok        roles of GET /v1/reports/{id}: ['REVIEWER']
+ok        GET /v1/reports/{id}: the matrix's 404 for reviewer is listed
+ok        roles of GET /v1/ledger/verifications: ['REVIEWER', 'VIEWER']
+ok        GET /v1/ledger/verifications: the matrix's 200 for viewer is listed
+ok        GET /v1/ledger/verifications: the matrix's 200 for reviewer is listed
+ok        roles of POST /v1/ledger/verifications: ['REVIEWER']
+ok        POST /v1/ledger/verifications: the matrix's 201 for reviewer is listed
+ok        roles of POST /v1/events/{id}/erasure: ['REVIEWER']
+ok        POST /v1/events/{id}/erasure: the matrix's 409 for reviewer is listed
+ok        roles of GET /v1/ops/dashboard: ['REVIEWER', 'VIEWER']
+ok        GET /v1/ops/dashboard: the matrix's 200 for viewer is listed
+ok        GET /v1/ops/dashboard: the matrix's 200 for reviewer is listed
+ok        roles of GET /v1/me: ['REVIEWER', 'SYSTEM', 'VIEWER']
+ok        GET /v1/me: the matrix's 200 for system is listed
+ok        GET /v1/me: the matrix's 200 for viewer is listed
+ok        GET /v1/me: the matrix's 200 for reviewer is listed
+ok        roles of GET /v1/test/clock: ['REVIEWER', 'VIEWER']
+ok        GET /v1/test/clock: the matrix's 200 for viewer is listed
+ok        GET /v1/test/clock: the matrix's 200 for reviewer is listed
+ok        exempt route GET / needs no key in the model
+ok        exempt route GET /healthz needs no key in the model
+ok        exempt route GET /livez needs no key in the model
+ok        exempt route GET /v1/meta needs no key in the model
+ok        exempt route GET /pod_spec.txt needs no key in the model
+ok        error code ALREADY_ERASED in the code and in the model
+ok        error code DEADLINE_EXTENSION_REQUIRES_RATIONALE in the code and in the model
+ok        error code EVENT_NOT_REVIEWABLE in the code and in the model
+ok        error code FORBIDDEN_ROLE in the code and in the model
+ok        error code HARM_FIELDS_UNCONFIRMED in the code and in the model
+ok        error code INTERNAL_ERROR in the code and in the model
+ok        error code MALFORMED_BODY in the code and in the model
+ok        error code MALFORMED_QUERY in the code and in the model
+ok        error code MISSING_OR_INVALID_KEY in the code and in the model
+ok        error code NOT_FOUND in the code and in the model
+ok        error code NOT_SUBMITTABLE in the code and in the model
+ok        error code NO_DISPOSITION in the code and in the model
+ok        error code RATIONALE_REQUIRED in the code and in the model
+ok        error code RECORD_ERASED in the code and in the model
+ok        error code REPORT_ALREADY_SUBMITTED in the code and in the model
+ok        error code REPORT_HASH_MISMATCH in the code and in the model
+ok        error code REPORT_NOT_CURRENT in the code and in the model
+ok        error code RETENTION_NOT_EXPIRED in the code and in the model
+ok        error code SYSTEM_MISMATCH in the code and in the model
+ok        error code WEBHOOK_UNVERIFIED in the code and in the model
+RESULT routes: OK

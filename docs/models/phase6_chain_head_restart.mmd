@@ -1,0 +1,23 @@
+---
+title: "Behaviour 6: Chain head restart rule (Phase 6 final, main ff567f5, 12 December 2026)"
+---
+%% Title: Behaviour 6: Chain head restart rule
+%% Label: Phase 6 final
+%% Date: 12 December 2026
+%% Checked against: main ff567f5
+%% Purpose: how tools/chain_head.py decides a Chain head run against heads.jsonl on the chain-heads branch (Phase 6 Part 1 Rules 1 to 6).
+%% Source of the PNG and SVG beside it; rendered with mermaid-cli 11.4.2 (see phase6_models.md).
+flowchart TD
+    S(["chain-head.yml: GET /healthz, GET /v1/ledger/export, GET /healthz"]) --> R1{"Rule 1: both readings have an<br/>integer reset_count and they are equal?"}
+    R1 -- "no" --> F1(["Fail: reset during download, run again; nothing committed"])
+    R1 -- "yes" --> R6{"Rule 6: heads.jsonl has a head line?"}
+    R6 -- "no, and not new_series" --> F6(["Fail: no head line (a new series is started by hand)"])
+    R6 -- "no, new_series with a reason (by hand)" --> NS["Export verifies: append new-series line and head line"]
+    R6 -- "yes" --> CMP{"Rule 2: compare reset_count with the last head's<br/>(a head without reset_count inherits it)"}
+    CMP -- "equal" --> R3{"Rule 3: verify_ledger.py --anchor finds the<br/>head's seq with the head's hash?"}
+    R3 -- "yes" --> A3(["Append one head line, push without force"])
+    R3 -- "no" --> F3(["Fail: export does not match the last head (possible tampering)"])
+    CMP -- "higher" --> R4{"Rule 4: export verifies and entry 1 is newer<br/>than the last head's taken_at?"}
+    R4 -- "yes" --> A4(["Append restart line, then head line;<br/>warning: compare with the booked windows"])
+    R4 -- "no" --> F4(["Fail: series restart refused"])
+    CMP -- "lower" --> F5(["Fail: reset_count went backwards"])

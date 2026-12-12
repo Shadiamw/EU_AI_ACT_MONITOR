@@ -1,0 +1,306 @@
+# Catalog at alembic head 0011; application role monitor_app
+
+## columns
+api_key | key_hash | text | NO
+api_key | role | text | NO
+api_key | actor_id | text | NO
+api_key | system_id | text | YES
+breach_series | series_id | text | NO
+breach_series | system_id | text | NO
+breach_series | metric_name | text | NO
+breach_series | event_id | text | NO
+breach_series | opened_at | timestamp with time zone | NO
+breach_series | closed_at | timestamp with time zone | YES
+breach_series | occurrence_count | integer | NO
+clock_state | singleton | boolean | NO
+clock_state | offset_seconds | bigint | NO
+disposition | disposition_id | text | NO
+disposition | event_id | text | NO
+disposition | seq_in_event | integer | NO
+disposition | tier | text | NO
+disposition | rationale | text | YES
+disposition | reviewer_id | text | NO
+disposition | assigned_at | timestamp with time zone | NO
+disposition | anchor_at | timestamp with time zone | NO
+disposition | calendar | text | NO
+disposition | deadline_utc | timestamp with time zone | YES
+disposition | supersedes_id | text | YES
+escalation | event_id | text | NO
+escalation | pct | integer | NO
+escalation | status | text | NO
+escalation | due_at | timestamp with time zone | NO
+escalation | anchor_at | timestamp with time zone | NO
+escalation | tier | text | YES
+escalation | deadline_utc | timestamp with time zone | YES
+escalation | notification_id | text | YES
+escalation | sent_at | timestamp with time zone | YES
+escalation | cancelled_at | timestamp with time zone | YES
+escalation | updated_at | timestamp with time zone | NO
+event | event_id | text | NO
+event | system_id | text | NO
+event | type | text | NO
+event | metric_name | text | YES
+event | observed_value | numeric | YES
+event | threshold_value | numeric | YES
+event | threshold_version_id | text | YES
+event | detected_at | timestamp with time zone | NO
+event | received_at | timestamp with time zone | NO
+event | state | text | NO
+event | deadline_utc | timestamp with time zone | YES
+event | evidence_bundle | jsonb | YES
+event | evidence_sha256 | text | YES
+event | retain_until | timestamp with time zone | NO
+event | erased_at | timestamp with time zone | YES
+harm_context | system_id | text | NO
+harm_context | field_key | text | NO
+harm_context | context_text | text | NO
+harm_field | event_id | text | NO
+harm_field | field_key | text | NO
+harm_field | status | text | NO
+harm_field | evidence | text | YES
+harm_field | confirmed_by | text | YES
+harm_field | confirmed_at | timestamp with time zone | YES
+harm_field | prefill_evidence | text | YES
+ledger_entry | seq | bigint | NO
+ledger_entry | entry_type | text | NO
+ledger_entry | actor_id | text | NO
+ledger_entry | subject_id | text | YES
+ledger_entry | payload | jsonb | NO
+ledger_entry | recorded_at | text | NO
+ledger_entry | prev_hash | text | NO
+ledger_entry | hash | text | NO
+ledger_verification_run | run_id | text | NO
+ledger_verification_run | trigger | text | NO
+ledger_verification_run | started_at | timestamp with time zone | NO
+ledger_verification_run | finished_at | timestamp with time zone | NO
+ledger_verification_run | valid | boolean | NO
+ledger_verification_run | entries_checked | integer | NO
+ledger_verification_run | first_mismatch | text | YES
+ledger_verification_run | head_seq | bigint | YES
+ledger_verification_run | head_hash | text | YES
+ledger_verification_run | head_check | text | NO
+ledger_verification_run | projection_mismatches | jsonb | NO
+ledger_verification_run | report_mismatches | jsonb | NO
+metric_sample | sample_id | text | NO
+metric_sample | system_id | text | NO
+metric_sample | metric_name | text | NO
+metric_sample | metric_type | text | NO
+metric_sample | value | numeric | NO
+metric_sample | timestamp | timestamp with time zone | NO
+metric_sample | received_at | timestamp with time zone | NO
+metric_sample | event_id | text | YES
+monitored_system | system_id | text | NO
+monitored_system | sampling_interval_s | integer | NO
+monitored_system | gap_timeout_intervals | integer | NO
+monitored_system | last_received_at | timestamp with time zone | NO
+notification | notification_id | text | NO
+notification | event_id | text | NO
+notification | notification_type | text | NO
+notification | created_at | timestamp with time zone | NO
+notification | escalation_pct | integer | YES
+notification_delivery | notification_id | text | NO
+notification_delivery | webhook_id | text | NO
+notification_delivery | status | text | NO
+notification_delivery | attempt_count | integer | NO
+notification_delivery | next_attempt_at | timestamp with time zone | NO
+notification_delivery | lease_until | timestamp with time zone | YES
+notification_delivery | delivered_at | timestamp with time zone | YES
+notification_delivery | last_status | text | YES
+platform_counter | singleton | boolean | NO
+platform_counter | reset_count | bigint | NO
+record_key | subject_id | text | NO
+record_key | data_key | bytea | YES
+record_key | created_at | timestamp with time zone | NO
+record_key | destroyed_at | timestamp with time zone | YES
+report | report_id | text | NO
+report | event_id | text | NO
+report | report_version | integer | NO
+report | disposition_id | text | NO
+report | report_kind | text | NO
+report | schema_version | text | NO
+report | json_bytes | bytea | NO
+report | pdf_bytes | bytea | NO
+report | json_sha256 | text | NO
+report | pdf_sha256 | text | NO
+report | assembled_at | timestamp with time zone | NO
+report | assembled_by | text | NO
+report_submission | submission_id | text | NO
+report_submission | report_id | text | NO
+report_submission | event_id | text | NO
+report_submission | submitted_by | text | NO
+report_submission | submitted_at | timestamp with time zone | NO
+report_submission | submission_kind | text | NO
+report_submission | report_type | text | NO
+report_submission | expected_next_report_date | date | YES
+report_submission | authority_reference | text | YES
+sweeper_heartbeat | singleton | boolean | NO
+sweeper_heartbeat | last_ran_at | timestamp with time zone | NO
+threshold_version | threshold_version_id | text | NO
+threshold_version | system_id | text | NO
+threshold_version | metric_name | text | NO
+threshold_version | metric_type | text | NO
+threshold_version | comparator | text | NO
+threshold_version | limit_value | numeric | NO
+threshold_version | version | integer | NO
+threshold_version | valid_from | timestamp with time zone | NO
+webhook | webhook_id | text | NO
+webhook | url | text | NO
+webhook | event_types | ARRAY | NO
+webhook | created_at | timestamp with time zone | NO
+
+## constraints
+api_key | api_key_pkey | PRIMARY KEY (key_hash)
+api_key | ck_api_key_role | CHECK ((role = ANY (ARRAY['SYSTEM'::text, 'REVIEWER'::text, 'VIEWER'::text])))
+api_key | ck_api_key_system_binding | CHECK (((role = 'SYSTEM'::text) = (system_id IS NOT NULL)))
+breach_series | breach_series_pkey | PRIMARY KEY (series_id)
+breach_series | ck_breach_series_occurrence_count | CHECK ((occurrence_count >= 1))
+clock_state | ck_clock_state_single_row | CHECK (singleton)
+clock_state | clock_state_pkey | PRIMARY KEY (singleton)
+disposition | ck_disposition_deadline | CHECK (((tier = 'NOT_SERIOUS'::text) = (deadline_utc IS NULL)))
+disposition | ck_disposition_not_serious_rationale | CHECK (((tier <> 'NOT_SERIOUS'::text) OR (rationale IS NOT NULL)))
+disposition | ck_disposition_rationale_not_empty | CHECK (((rationale IS NULL) OR (rationale <> ''::text)))
+disposition | ck_disposition_seq_positive | CHECK ((seq_in_event >= 1))
+disposition | ck_disposition_supersedes | CHECK (((seq_in_event = 1) = (supersedes_id IS NULL)))
+disposition | ck_disposition_tier | CHECK ((tier = ANY (ARRAY['DEATH'::text, 'CRITICAL_INFRASTRUCTURE_OR_WIDESPREAD'::text, 'OTHER_SERIOUS'::text, 'NOT_SERIOUS'::text])))
+disposition | disposition_pkey | PRIMARY KEY (disposition_id)
+disposition | fk_disposition_event | FOREIGN KEY (event_id) REFERENCES event(event_id)
+disposition | fk_disposition_supersedes | FOREIGN KEY (supersedes_id) REFERENCES disposition(disposition_id)
+disposition | uq_disposition_event_seq | UNIQUE (event_id, seq_in_event)
+disposition | uq_disposition_supersedes | UNIQUE (supersedes_id)
+escalation | ck_escalation_cancelled | CHECK (((status = 'CANCELLED'::text) = (cancelled_at IS NOT NULL)))
+escalation | ck_escalation_pct | CHECK (((pct >= 1) AND (pct <= 100)))
+escalation | ck_escalation_sent | CHECK ((((status = 'SENT'::text) = (notification_id IS NOT NULL)) AND ((status = 'SENT'::text) = (sent_at IS NOT NULL)) AND ((status = 'SENT'::text) = (tier IS NOT NULL)) AND ((status = 'SENT'::text) = (deadline_utc IS NOT NULL))))
+escalation | ck_escalation_status | CHECK ((status = ANY (ARRAY['PENDING'::text, 'SENT'::text, 'CANCELLED'::text])))
+escalation | escalation_pkey | PRIMARY KEY (event_id, pct)
+escalation | fk_escalation_event | FOREIGN KEY (event_id) REFERENCES event(event_id)
+escalation | uq_escalation_notification | UNIQUE (notification_id)
+event | ck_event_state | CHECK ((state = ANY (ARRAY['FLAGGED'::text, 'UNDER_REVIEW'::text, 'DISPOSITIONED'::text, 'CLOSED'::text])))
+event | event_pkey | PRIMARY KEY (event_id)
+harm_context | ck_harm_context_field_key | CHECK ((field_key = ANY (ARRAY['health_safety_harm'::text, 'critical_infrastructure_disruption'::text, 'fundamental_rights_infringement'::text, 'property_environmental_damage'::text])))
+harm_context | fk_harm_context_system | FOREIGN KEY (system_id) REFERENCES monitored_system(system_id)
+harm_context | harm_context_pkey | PRIMARY KEY (system_id, field_key)
+harm_field | ck_harm_field_status | CHECK ((status = ANY (ARRAY['PREFILLED_PENDING_CONFIRMATION'::text, 'CONFIRMED'::text, 'NOT_APPLICABLE'::text])))
+harm_field | harm_field_pkey | PRIMARY KEY (event_id, field_key)
+ledger_entry | ck_ledger_entry_hash_hex | CHECK ((hash ~ '^[0-9a-f]{64}$'::text))
+ledger_entry | ck_ledger_entry_payload_object | CHECK ((jsonb_typeof(payload) = 'object'::text))
+ledger_entry | ck_ledger_entry_prev_hash_hex | CHECK ((prev_hash ~ '^[0-9a-f]{64}$'::text))
+ledger_entry | ck_ledger_entry_recorded_at | CHECK ((recorded_at ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]{3}Z$'::text))
+ledger_entry | ck_ledger_entry_seq_positive | CHECK ((seq >= 1))
+ledger_entry | ledger_entry_pkey | PRIMARY KEY (seq)
+ledger_entry | uq_ledger_entry_prev_hash | UNIQUE (prev_hash)
+ledger_verification_run | ck_lvr_head | CHECK (((head_seq IS NULL) = (head_hash IS NULL)))
+ledger_verification_run | ck_lvr_head_check | CHECK ((head_check = ANY (ARRAY['OK'::text, 'REGRESSED'::text, 'FIRST_RUN'::text])))
+ledger_verification_run | ck_lvr_trigger | CHECK ((trigger = ANY (ARRAY['NIGHTLY'::text, 'MANUAL'::text])))
+ledger_verification_run | ledger_verification_run_pkey | PRIMARY KEY (run_id)
+metric_sample | ck_metric_sample_metric_type | CHECK ((metric_type = ANY (ARRAY['performance'::text, 'drift'::text])))
+metric_sample | metric_sample_pkey | PRIMARY KEY (sample_id)
+metric_sample | uq_metric_sample_identity | UNIQUE (system_id, metric_name, "timestamp")
+monitored_system | monitored_system_pkey | PRIMARY KEY (system_id)
+notification | ck_notification_escalation_pct | CHECK (((notification_type = 'reminder'::text) = (escalation_pct IS NOT NULL)))
+notification | fk_notification_event | FOREIGN KEY (event_id) REFERENCES event(event_id)
+notification | notification_pkey | PRIMARY KEY (notification_id)
+notification_delivery | ck_notification_delivery_attempts | CHECK ((attempt_count >= 0))
+notification_delivery | ck_notification_delivery_status | CHECK ((status = ANY (ARRAY['PENDING'::text, 'DELIVERED'::text, 'FAILED'::text])))
+notification_delivery | notification_delivery_notification_id_fkey | FOREIGN KEY (notification_id) REFERENCES notification(notification_id)
+notification_delivery | notification_delivery_pkey | PRIMARY KEY (notification_id, webhook_id)
+notification_delivery | notification_delivery_webhook_id_fkey | FOREIGN KEY (webhook_id) REFERENCES webhook(webhook_id)
+platform_counter | ck_platform_counter_single_row | CHECK (singleton)
+platform_counter | platform_counter_pkey | PRIMARY KEY (singleton)
+record_key | ck_record_key_destroyed | CHECK (((data_key IS NULL) = (destroyed_at IS NOT NULL)))
+record_key | ck_record_key_length | CHECK (((data_key IS NULL) OR (octet_length(data_key) = 32)))
+record_key | record_key_pkey | PRIMARY KEY (subject_id)
+report | ck_report_json_sha256 | CHECK ((json_sha256 ~ '^[0-9a-f]{64}$'::text))
+report | ck_report_kind | CHECK ((report_kind = ANY (ARRAY['SERIOUS_INCIDENT'::text, 'NOT_SERIOUS_CLOSURE'::text])))
+report | ck_report_pdf_sha256 | CHECK ((pdf_sha256 ~ '^[0-9a-f]{64}$'::text))
+report | ck_report_version_positive | CHECK ((report_version >= 1))
+report | fk_report_disposition | FOREIGN KEY (disposition_id) REFERENCES disposition(disposition_id)
+report | fk_report_event | FOREIGN KEY (event_id) REFERENCES event(event_id)
+report | report_pkey | PRIMARY KEY (report_id)
+report | uq_report_disposition | UNIQUE (disposition_id)
+report | uq_report_event_version | UNIQUE (event_id, report_version)
+report_submission | ck_report_submission_kind | CHECK ((submission_kind = ANY (ARRAY['INITIAL'::text, 'FOLLOW_UP'::text])))
+report_submission | ck_report_submission_type | CHECK ((report_type = ANY (ARRAY['Initial'::text, 'Follow up'::text, 'Combined initial and final'::text, 'Final (Reportable incident)'::text])))
+report_submission | fk_report_submission_event | FOREIGN KEY (event_id) REFERENCES event(event_id)
+report_submission | fk_report_submission_report | FOREIGN KEY (report_id) REFERENCES report(report_id)
+report_submission | report_submission_pkey | PRIMARY KEY (submission_id)
+report_submission | uq_report_submission_report | UNIQUE (report_id)
+sweeper_heartbeat | ck_sweeper_heartbeat_single_row | CHECK (singleton)
+sweeper_heartbeat | sweeper_heartbeat_pkey | PRIMARY KEY (singleton)
+threshold_version | ck_threshold_version_comparator | CHECK ((comparator = ANY (ARRAY['gt'::text, 'lt'::text])))
+threshold_version | ck_threshold_version_metric_type | CHECK ((metric_type = ANY (ARRAY['performance'::text, 'drift'::text])))
+threshold_version | threshold_version_pkey | PRIMARY KEY (threshold_version_id)
+threshold_version | uq_threshold_version_version | UNIQUE (system_id, metric_name, version)
+webhook | ck_webhook_event_types | CHECK ((cardinality(event_types) > 0))
+webhook | webhook_pkey | PRIMARY KEY (webhook_id)
+
+## indexes
+api_key | api_key_pkey | CREATE UNIQUE INDEX api_key_pkey ON public.api_key USING btree (key_hash)
+breach_series | breach_series_pkey | CREATE UNIQUE INDEX breach_series_pkey ON public.breach_series USING btree (series_id)
+breach_series | uq_breach_series_one_open_per_metric | CREATE UNIQUE INDEX uq_breach_series_one_open_per_metric ON public.breach_series USING btree (system_id, metric_name) WHERE (closed_at IS NULL)
+clock_state | clock_state_pkey | CREATE UNIQUE INDEX clock_state_pkey ON public.clock_state USING btree (singleton)
+disposition | disposition_pkey | CREATE UNIQUE INDEX disposition_pkey ON public.disposition USING btree (disposition_id)
+disposition | uq_disposition_event_seq | CREATE UNIQUE INDEX uq_disposition_event_seq ON public.disposition USING btree (event_id, seq_in_event)
+disposition | uq_disposition_supersedes | CREATE UNIQUE INDEX uq_disposition_supersedes ON public.disposition USING btree (supersedes_id)
+escalation | escalation_pkey | CREATE UNIQUE INDEX escalation_pkey ON public.escalation USING btree (event_id, pct)
+escalation | ix_escalation_due | CREATE INDEX ix_escalation_due ON public.escalation USING btree (status, due_at)
+escalation | uq_escalation_notification | CREATE UNIQUE INDEX uq_escalation_notification ON public.escalation USING btree (notification_id)
+event | event_pkey | CREATE UNIQUE INDEX event_pkey ON public.event USING btree (event_id)
+event | ix_event_detected_at_event_id | CREATE INDEX ix_event_detected_at_event_id ON public.event USING btree (detected_at DESC, event_id)
+event | uq_event_one_open_gap_per_system | CREATE UNIQUE INDEX uq_event_one_open_gap_per_system ON public.event USING btree (system_id) WHERE ((type = 'monitoring_gap'::text) AND (state = 'FLAGGED'::text))
+harm_context | harm_context_pkey | CREATE UNIQUE INDEX harm_context_pkey ON public.harm_context USING btree (system_id, field_key)
+harm_field | harm_field_pkey | CREATE UNIQUE INDEX harm_field_pkey ON public.harm_field USING btree (event_id, field_key)
+ledger_entry | ix_ledger_entry_subject_seq | CREATE INDEX ix_ledger_entry_subject_seq ON public.ledger_entry USING btree (subject_id, seq)
+ledger_entry | ledger_entry_pkey | CREATE UNIQUE INDEX ledger_entry_pkey ON public.ledger_entry USING btree (seq)
+ledger_entry | uq_ledger_entry_prev_hash | CREATE UNIQUE INDEX uq_ledger_entry_prev_hash ON public.ledger_entry USING btree (prev_hash)
+ledger_verification_run | ledger_verification_run_pkey | CREATE UNIQUE INDEX ledger_verification_run_pkey ON public.ledger_verification_run USING btree (run_id)
+ledger_verification_run | uq_ledger_verification_run_one_nightly_per_utc_date | CREATE UNIQUE INDEX uq_ledger_verification_run_one_nightly_per_utc_date ON public.ledger_verification_run USING btree ((((started_at AT TIME ZONE 'UTC'::text))::date)) WHERE (trigger = 'NIGHTLY'::text)
+metric_sample | metric_sample_pkey | CREATE UNIQUE INDEX metric_sample_pkey ON public.metric_sample USING btree (sample_id)
+metric_sample | uq_metric_sample_identity | CREATE UNIQUE INDEX uq_metric_sample_identity ON public.metric_sample USING btree (system_id, metric_name, "timestamp")
+monitored_system | monitored_system_pkey | CREATE UNIQUE INDEX monitored_system_pkey ON public.monitored_system USING btree (system_id)
+notification | notification_pkey | CREATE UNIQUE INDEX notification_pkey ON public.notification USING btree (notification_id)
+notification | uq_notification_flag | CREATE UNIQUE INDEX uq_notification_flag ON public.notification USING btree (event_id) WHERE (notification_type = 'flag_notification'::text)
+notification | uq_notification_reminder | CREATE UNIQUE INDEX uq_notification_reminder ON public.notification USING btree (event_id, escalation_pct) WHERE (notification_type = 'reminder'::text)
+notification_delivery | ix_notification_delivery_due | CREATE INDEX ix_notification_delivery_due ON public.notification_delivery USING btree (status, next_attempt_at)
+notification_delivery | notification_delivery_pkey | CREATE UNIQUE INDEX notification_delivery_pkey ON public.notification_delivery USING btree (notification_id, webhook_id)
+platform_counter | platform_counter_pkey | CREATE UNIQUE INDEX platform_counter_pkey ON public.platform_counter USING btree (singleton)
+record_key | record_key_pkey | CREATE UNIQUE INDEX record_key_pkey ON public.record_key USING btree (subject_id)
+report | report_pkey | CREATE UNIQUE INDEX report_pkey ON public.report USING btree (report_id)
+report | uq_report_disposition | CREATE UNIQUE INDEX uq_report_disposition ON public.report USING btree (disposition_id)
+report | uq_report_event_version | CREATE UNIQUE INDEX uq_report_event_version ON public.report USING btree (event_id, report_version)
+report_submission | ix_report_submission_event | CREATE INDEX ix_report_submission_event ON public.report_submission USING btree (event_id)
+report_submission | report_submission_pkey | CREATE UNIQUE INDEX report_submission_pkey ON public.report_submission USING btree (submission_id)
+report_submission | uq_report_submission_report | CREATE UNIQUE INDEX uq_report_submission_report ON public.report_submission USING btree (report_id)
+sweeper_heartbeat | sweeper_heartbeat_pkey | CREATE UNIQUE INDEX sweeper_heartbeat_pkey ON public.sweeper_heartbeat USING btree (singleton)
+threshold_version | threshold_version_pkey | CREATE UNIQUE INDEX threshold_version_pkey ON public.threshold_version USING btree (threshold_version_id)
+threshold_version | uq_threshold_version_version | CREATE UNIQUE INDEX uq_threshold_version_version ON public.threshold_version USING btree (system_id, metric_name, version)
+webhook | webhook_pkey | CREATE UNIQUE INDEX webhook_pkey ON public.webhook USING btree (webhook_id)
+
+## triggers
+disposition | disposition_block_update_delete | CREATE TRIGGER disposition_block_update_delete BEFORE DELETE OR UPDATE ON public.disposition FOR EACH STATEMENT EXECUTE FUNCTION disposition_block_update_delete_fn()
+ledger_entry | ledger_entry_block_update_delete | CREATE TRIGGER ledger_entry_block_update_delete BEFORE DELETE OR UPDATE ON public.ledger_entry FOR EACH STATEMENT EXECUTE FUNCTION ledger_entry_block_update_delete_fn()
+ledger_verification_run | ledger_verification_run_block_update_delete | CREATE TRIGGER ledger_verification_run_block_update_delete BEFORE DELETE OR UPDATE ON public.ledger_verification_run FOR EACH STATEMENT EXECUTE FUNCTION ledger_verification_run_block_update_delete_fn()
+report | report_block_update_delete | CREATE TRIGGER report_block_update_delete BEFORE DELETE OR UPDATE ON public.report FOR EACH STATEMENT EXECUTE FUNCTION report_block_update_delete_fn()
+report_submission | report_submission_block_update_delete | CREATE TRIGGER report_submission_block_update_delete BEFORE DELETE OR UPDATE ON public.report_submission FOR EACH STATEMENT EXECUTE FUNCTION report_block_update_delete_fn()
+
+## grants
+api_key | INSERT, SELECT, UPDATE
+breach_series | INSERT, SELECT, UPDATE
+clock_state | SELECT
+disposition | INSERT, SELECT
+escalation | INSERT, SELECT, UPDATE
+event | INSERT, SELECT, UPDATE
+harm_context | SELECT
+harm_field | INSERT, SELECT, UPDATE
+ledger_entry | INSERT, SELECT
+ledger_verification_run | INSERT, SELECT
+metric_sample | INSERT, SELECT, UPDATE
+monitored_system | INSERT, SELECT, UPDATE
+notification | INSERT, SELECT, UPDATE
+notification_delivery | INSERT, SELECT, UPDATE
+platform_counter | SELECT
+record_key | INSERT, SELECT, UPDATE
+report | INSERT, SELECT
+report_submission | INSERT, SELECT
+sweeper_heartbeat | INSERT, SELECT, UPDATE
+threshold_version | INSERT, SELECT, UPDATE
+webhook | INSERT, SELECT, UPDATE

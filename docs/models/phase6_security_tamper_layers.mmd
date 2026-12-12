@@ -1,0 +1,26 @@
+---
+title: "Security 2: layers of tamper evidence (Phase 6 final, main ff567f5, 12 December 2026)"
+---
+%% Title: Security 2: layers of tamper evidence
+%% Label: Phase 6 final
+%% Date: 12 December 2026
+%% Checked against: main ff567f5
+%% Purpose: each layer of tamper evidence, what it detects and what it does not (phase6_security_model.md section 5).
+%% Source of the PNG and SVG beside it; rendered with mermaid-cli 11.4.2 (see phase6_models.md).
+flowchart TB
+    L1["Layer 1: database privileges and triggers<br/>ledger_entry, disposition, report, report_submission,<br/>ledger_verification_run: application role INSERT and SELECT only,<br/>statement trigger rejects UPDATE and DELETE; no DELETE on any table (0011)"]
+    L2["Layer 2: hash chain<br/>hash = SHA-256 over prev_hash and canonical entry;<br/>GET /v1/ledger/verify and tools/verify_ledger.py (standard library)"]
+    L3["Layer 3: projection check<br/>replays 7 entry types; compares event state, deadline, system and<br/>metric values, disposition count and latest row, harm field statuses, report hashes"]
+    L4["Layer 4: nightly verification<br/>chain + head check (REGRESSED) + projection + report bytes;<br/>stored in ledger_verification_run; alert A1"]
+    L5["Layer 5: external anchor<br/>chain-head.yml appends heads.jsonl on chain-heads;<br/>verify_ledger.py --anchor; reset-aware restart rule"]
+    G1["Not detected: UPDATE by the application role of mutable rows<br/>(detected_at, retain_until, harm field confirmed_by and evidence,<br/>sample values) LIM-26"]
+    G2["Not detected: earlier disposition rows, reviewer_id,<br/>harm field confirmations (owner with trigger disabled) LIM-27"]
+    G3["Not detected: truncation or forgery after the last anchor (up to a day);<br/>a restart hidden behind a reset unless checked against bookings"]
+    L1 --> L2 --> L3 --> L4 --> L5
+    L1 -.-> G1
+    L3 -.-> G2
+    L5 -.-> G3
+    classDef gap fill:#fde2e2,stroke:#b91c1c,color:#000
+    classDef layer fill:#ecfdf5,stroke:#047857,color:#000
+    class G1,G2,G3 gap
+    class L1,L2,L3,L4,L5 layer

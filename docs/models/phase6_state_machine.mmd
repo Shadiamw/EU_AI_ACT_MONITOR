@@ -1,0 +1,40 @@
+---
+title: "Behaviour 1: event state machine (Phase 6 final, main ff567f5, 12 December 2026)"
+---
+%% Title: Behaviour 1: event state machine
+%% Label: Phase 6 final
+%% Date: 12 December 2026
+%% Checked against: main ff567f5
+%% Purpose: the states of an event and of its report records, their triggers and guards (app/events.py, app/review.py, app/dispositions.py, app/reports.py, app/retention.py).
+%% Source of the PNG and SVG beside it; rendered with mermaid-cli 11.4.2 (see phase6_models.md).
+stateDiagram-v2
+    direction LR
+    state "Breach event (type threshold_breach)" as Breach {
+        [*] --> FLAGGED: T1 breach sample
+        FLAGGED --> UNDER_REVIEW: T2 reviewer's first GET of the detail
+        FLAGGED --> DISPOSITIONED: T3 serious tier
+        UNDER_REVIEW --> DISPOSITIONED: T3 serious tier
+        FLAGGED --> CLOSED: T4 NOT_SERIOUS + rationale
+        UNDER_REVIEW --> CLOSED: T4 NOT_SERIOUS + rationale
+        DISPOSITIONED --> DISPOSITIONED: T5 revision
+        DISPOSITIONED --> CLOSED: T6 revision to NOT_SERIOUS
+        CLOSED --> DISPOSITIONED: T7 reopen to a serious tier
+        CLOSED --> CLOSED: T8 NOT_SERIOUS again
+    }
+    state "Gap event (type monitoring_gap)" as Gap {
+        [*] --> GAP_FLAGGED: G1 gap sweep
+        GAP_FLAGGED --> GAP_CLOSED: G2 next sample
+    }
+    state "Report record (one per disposition row)" as Report {
+        [*] --> ASSEMBLED: R1 reviewer's first GET after a disposition row
+        ASSEMBLED --> SUBMITTED: R2 submission, current, hash matches
+        ASSEMBLED --> SUPERSEDED: R3 revision
+        SUBMITTED --> SUBMITTED_SUPERSEDED: R3 revision
+    }
+    GAP_FLAGGED: FLAGGED
+    GAP_CLOSED: CLOSED
+    note right of Report
+        ERASED is a marker, not a state: after retain_until a reviewer's
+        POST erasure sets event.erased_at in any state; report routes answer 410.
+        Report status is derived at read time and never stored.
+    end note

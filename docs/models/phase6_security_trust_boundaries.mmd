@@ -1,0 +1,52 @@
+---
+title: "Security 1: trust boundaries and data flow (Phase 6 final, main ff567f5, 12 December 2026)"
+---
+%% Title: Security 1: trust boundaries and data flow
+%% Label: Phase 6 final
+%% Date: 12 December 2026
+%% Checked against: main ff567f5
+%% Purpose: the trust boundaries the data crosses, how each caller is authenticated, and where secrets and the published test keys live (phase6_security_model.md).
+%% Source of the PNG and SVG beside it; rendered with mermaid-cli 11.4.2 (see phase6_models.md).
+flowchart LR
+    subgraph Z0["Zone 0: Internet, untrusted"]
+        SYSK["Monitored system<br/>SYSTEM key"]
+        HUM["Reviewer and viewer<br/>REVIEWER or VIEWER key"]
+        TST["Testers and staff harness<br/>no key on /system/test and /tester"]
+        ANY["Anyone<br/>/healthz, /livez, /v1/meta, /pod_spec.txt, /ui/"]
+        RCV["Webhook receivers"]
+    end
+    subgraph Z1["Zone 1: Fly app, HTTPS forced (TB1)"]
+        PFX["/system prefix rewrite<br/>(reaches every /v1 route)"]
+        AUTH["Bearer key: SHA-256 digest compared<br/>with every api_key digest (401, then 403)"]
+        TM["Test-mode gate: ENVIRONMENT=test<br/>else 404 before any key check"]
+        APP["Route handlers and worker"]
+        ENVV["Environment: fly.toml [env] test keys (public);<br/>Fly secrets DATABASE_URL, DATABASE_ADMIN_URL"]
+    end
+    subgraph Z2["Zone 2: Fly Postgres (TB2)"]
+        APPR["monitor_app: SELECT, INSERT; UPDATE on 13 tables;<br/>no DELETE, no TRUNCATE"]
+        OWN["monitor_owner: migrations, reset, seed, clock"]
+        TRG["Insert-only triggers on 5 tables"]
+        KEYS["record_key: per-event AES-256-GCM keys, unwrapped"]
+    end
+    subgraph Z3["Zone 3: GitHub (TB3)"]
+        CHW["chain-head.yml: POD_VIEWER_KEY secret,<br/>GITHUB_TOKEN to push step only"]
+        CHB["chain-heads branch: ruleset blocks<br/>deletion and force-push"]
+        MAINB["main: no branch protection"]
+    end
+    SYSK --> PFX
+    HUM --> PFX
+    TST --> PFX
+    ANY --> APP
+    PFX --> AUTH
+    PFX --> TM
+    AUTH --> APP
+    TM --> APP
+    ENVV -.-> APP
+    APP -- "application role" --> APPR
+    APP -- "owner role: reset, clock, prepare" --> OWN
+    APPR --> TRG
+    APPR --> KEYS
+    APP -- "HTTPS POST, URL stored in clear,<br/>ledger keeps url_sha256" --> RCV
+    CHW -- "viewer key over HTTPS" --> AUTH
+    CHW --> CHB
+    MAINB -. "workflow code runs from main" .-> CHW

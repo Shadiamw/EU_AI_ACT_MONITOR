@@ -1,0 +1,24 @@
+---
+title: "Model 3: deadline and escalation timeline on one incident, day 0 = 1 Jan (Phase 2 figure, recreated as text)"
+---
+%% Superseded: the Phase 6 final timeline is phase6_deadline_timeline.mmd (phase6_behaviour_models.md section 2).
+%% Title: Model 3: deadline and escalation timeline (REQ-10, REQ-11, REQ-15)
+%% Label: Phase 2 figure, recreated 12 December 2026 as a text source of model3-timeline-phase4.png, which had none; its images are model3-timeline-phase4-source.png and .svg, so the original raster is kept
+%% Purpose: the same content as the raster figure: a 4 h risk-indicator window, an OTHER_SERIOUS (15-day) assignment superseded on day 3 by DEATH (10-day), the deadline anchored to the original assignment, and the 50, 80 and 100 percent reminders. Day 0 is drawn as 1 January 2026 only so the chart has dates; the figure counts days since detection.
+%% Rules illustrated in the figure: deadline stored as an absolute UTC time (REQ-10); a stricter tier shortens the deadline from the same anchor (REQ-10); a looser tier does not extend it without a logged rationale (REQ-10); each of 50, 80 and 100 percent fires once (REQ-11, AC-12).
+gantt
+    dateFormat YYYY-MM-DD HH:mm
+    axisFormat %d %b
+    todayMarker off
+    section REQ-15 indicator
+    detected_at, window may already be running (4 h)   :active, w0, 2026-01-01 00:00, 2026-01-01 04:00
+    section Assigned OTHER_SERIOUS (15 days)
+    15-day window, superseded on day 3                 :done, s1, 2026-01-01 04:00, 2026-01-16 04:00
+    50 percent (superseded)                            :milestone, o50, 2026-01-08 16:00, 0d
+    80 percent (superseded)                            :milestone, o80, 2026-01-13 04:00, 0d
+    section Effective DEATH (10 days)
+    Revised to DEATH on day 3 (stricter tier)          :milestone, rev, 2026-01-04 00:00, 0d
+    10-day window from the original assignment         :s2, 2026-01-01 04:00, 2026-01-11 04:00
+    50 percent, remind compliance officer              :milestone, d50, 2026-01-06 04:00, 0d
+    80 percent, remind compliance officer              :milestone, d80, 2026-01-09 04:00, 0d
+    100 percent, deadline = assigned_at + 10 d         :crit, milestone, d100, 2026-01-11 04:00, 0d

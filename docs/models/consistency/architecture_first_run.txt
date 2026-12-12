@@ -1,0 +1,60 @@
+ok        modules mapped: ['app', 'app.api', 'app.api.discovery_routes', 'app.api.disposition_routes', 'app.api.erasure_routes', 'app.api.harness_routes', 'app.api.health_routes', 'app.api.ingestion_routes', 'app.api.ledger_routes', 'app.api.ops_routes', 'app.api.report_routes', 'app.api.test_routes', 'app.api.webhook_routes', 'app.audit', 'app.auth', 'app.clock', 'app.config', 'app.db', 'app.deadlines', 'app.dispositions', 'app.errors', 'app.escalations', 'app.events', 'app.evidence', 'app.formats', 'app.gaps', 'app.harness', 'app.harness_model', 'app.ingestion', 'app.jsonout', 'app.ledger', 'app.ledger.canonical', 'app.ledger.read', 'app.ledger.service', 'app.ledger.verify', 'app.ledger_ops', 'app.main', 'app.notifications', 'app.observability', 'app.ops', 'app.personal_data', 'app.platform', 'app.report_render', 'app.report_template', 'app.reports', 'app.retention', 'app.review', 'app.runtime', 'app.suite_runner', 'app.webhooks', 'app.worker']
+ok        API -> Auth
+ok        API -> Dispositions
+MISMATCH  API -> Harness is imported but missing from the model
+ok        API -> Ingestion
+ok        API -> Ledger
+MISMATCH  API -> Operations is imported but missing from the model
+ok        API -> Outbox
+ok        API -> Platform
+ok        API -> Records
+ok        API -> Reports
+ok        API -> Review
+ok        API -> Worker
+ok        Dispositions -> Auth
+ok        Dispositions -> Escalations
+ok        Dispositions -> Ledger
+ok        Dispositions -> Records
+ok        Dispositions -> Review
+ok        Escalations -> Dispositions
+ok        Escalations -> Ledger
+ok        Escalations -> Outbox
+ok        Harness -> Platform
+ok        Ingestion -> Auth
+ok        Ingestion -> Ledger
+ok        Ingestion -> Outbox
+ok        Ingestion -> Review
+ok        Ingestion -> Sweeper
+MISMATCH  Ledger -> Auth is imported but missing from the model
+ok        Operations -> Auth
+MISMATCH  Operations -> Escalations is imported but missing from the model
+MISMATCH  Operations -> Ledger is in the model but not imported
+ok        Operations -> Projection
+MISMATCH  Operations -> Worker is imported but missing from the model
+ok        Outbox -> Ledger
+ok        Platform -> Escalations
+ok        Platform -> Outbox
+ok        Platform -> Projection
+ok        Platform -> Sweeper
+ok        Projection -> Ledger
+ok        Projection -> Reports
+ok        Projection -> Review
+ok        Records -> Auth
+ok        Records -> Ledger
+ok        Reports -> Auth
+ok        Reports -> Dispositions
+ok        Reports -> Ledger
+ok        Reports -> Records
+ok        Reports -> Review
+ok        Review -> Auth
+ok        Review -> Dispositions
+ok        Runtime -> Platform
+ok        Runtime -> Worker
+ok        Sweeper -> Ledger
+ok        Sweeper -> Outbox
+ok        Worker -> Escalations
+ok        Worker -> Operations
+ok        Worker -> Outbox
+ok        Worker -> Projection
+ok        Worker -> Sweeper
+RESULT architecture: 6 mismatch(es)

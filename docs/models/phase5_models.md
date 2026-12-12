@@ -1,3 +1,4 @@
+> **Superseded** by the Phase 6 final models (main `ff567f5`, 12 December 2026): see [phase6_models.md](phase6_models.md). This file is kept unchanged below as the Phase 5 record.
 # Phase 5 models: what changed (spec section 8)
 
 Written at integration from the merged code and tests (`phase5-integration`, Parts 1 to 3

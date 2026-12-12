@@ -1,0 +1,219 @@
+---
+title: "Data model: every table at head 0011 (Phase 6 final, main ff567f5, 12 December 2026)"
+---
+%% Title: Data model, schema at migration head 0011
+%% Label: Phase 6 final
+%% Date: 12 December 2026
+%% Checked against: main ff567f5
+%% Purpose: every table, column, key and relationship at head 0011; written from a local
+%% database migrated to 0011 (consistency/schema_at_head.txt). Solid lines are foreign keys,
+%% dashed lines are references without a foreign key. Grants and triggers are in phase6_data_model.md.
+%% Source of the PNG and SVG beside it; rendered with mermaid-cli 11.4.2 (see phase6_models.md).
+erDiagram
+    api_key {
+        text key_hash PK
+        text role
+        text actor_id
+        text system_id
+    }
+    breach_series {
+        text series_id PK
+        text system_id
+        text metric_name
+        text event_id
+        timestamptz opened_at
+        timestamptz closed_at
+        int occurrence_count
+    }
+    clock_state {
+        bool singleton PK
+        bigint offset_seconds
+    }
+    disposition {
+        text disposition_id PK
+        text event_id FK
+        int seq_in_event
+        text tier
+        text rationale
+        text reviewer_id
+        timestamptz assigned_at
+        timestamptz anchor_at
+        text calendar
+        timestamptz deadline_utc
+        text supersedes_id FK,UK
+    }
+    escalation {
+        text event_id PK,FK
+        int pct PK
+        text status
+        timestamptz due_at
+        timestamptz anchor_at
+        text tier
+        timestamptz deadline_utc
+        text notification_id UK
+        timestamptz sent_at
+        timestamptz cancelled_at
+        timestamptz updated_at
+    }
+    event {
+        text event_id PK
+        text system_id
+        text type
+        text metric_name
+        numeric observed_value
+        numeric threshold_value
+        text threshold_version_id
+        timestamptz detected_at
+        timestamptz received_at
+        text state
+        timestamptz deadline_utc
+        jsonb evidence_bundle
+        text evidence_sha256
+        timestamptz retain_until
+        timestamptz erased_at
+    }
+    harm_context {
+        text system_id PK,FK
+        text field_key PK
+        text context_text
+    }
+    harm_field {
+        text event_id PK
+        text field_key PK
+        text status
+        text evidence
+        text confirmed_by
+        timestamptz confirmed_at
+        text prefill_evidence
+    }
+    ledger_entry {
+        bigint seq PK
+        text entry_type
+        text actor_id
+        text subject_id
+        jsonb payload
+        text recorded_at
+        text prev_hash UK
+        text hash
+    }
+    ledger_verification_run {
+        text run_id PK
+        text trigger
+        timestamptz started_at
+        timestamptz finished_at
+        bool valid
+        int entries_checked
+        text first_mismatch
+        bigint head_seq
+        text head_hash
+        text head_check
+        jsonb projection_mismatches
+        jsonb report_mismatches
+    }
+    metric_sample {
+        text sample_id PK
+        text system_id
+        text metric_name
+        text metric_type
+        numeric value
+        timestamptz timestamp
+        timestamptz received_at
+        text event_id
+    }
+    monitored_system {
+        text system_id PK
+        int sampling_interval_s
+        int gap_timeout_intervals
+        timestamptz last_received_at
+    }
+    notification {
+        text notification_id PK
+        text event_id FK
+        text notification_type
+        timestamptz created_at
+        int escalation_pct
+    }
+    notification_delivery {
+        text notification_id PK,FK
+        text webhook_id PK,FK
+        text status
+        int attempt_count
+        timestamptz next_attempt_at
+        timestamptz lease_until
+        timestamptz delivered_at
+        text last_status
+    }
+    platform_counter {
+        bool singleton PK
+        bigint reset_count
+    }
+    record_key {
+        text subject_id PK
+        bytea data_key
+        timestamptz created_at
+        timestamptz destroyed_at
+    }
+    report {
+        text report_id PK
+        text event_id FK
+        int report_version
+        text disposition_id FK,UK
+        text report_kind
+        text schema_version
+        bytea json_bytes
+        bytea pdf_bytes
+        text json_sha256
+        text pdf_sha256
+        timestamptz assembled_at
+        text assembled_by
+    }
+    report_submission {
+        text submission_id PK
+        text report_id FK,UK
+        text event_id FK
+        text submitted_by
+        timestamptz submitted_at
+        text submission_kind
+        text report_type
+        date expected_next_report_date
+        text authority_reference
+    }
+    sweeper_heartbeat {
+        bool singleton PK
+        timestamptz last_ran_at
+    }
+    threshold_version {
+        text threshold_version_id PK
+        text system_id
+        text metric_name
+        text metric_type
+        text comparator
+        numeric limit_value
+        int version
+        timestamptz valid_from
+    }
+    webhook {
+        text webhook_id PK
+        text url
+        text_array event_types
+        timestamptz created_at
+    }
+    event ||--o{ disposition : "FK event_id"
+    disposition ||--o| disposition : "FK supersedes_id"
+    event ||--o{ escalation : "FK event_id"
+    monitored_system ||--o{ harm_context : "FK system_id"
+    event ||--o{ notification : "FK event_id"
+    webhook ||--o{ notification_delivery : "FK webhook_id"
+    notification ||--o{ notification_delivery : "FK notification_id"
+    event ||--o{ report : "FK event_id"
+    disposition ||--o| report : "FK disposition_id"
+    report ||--o| report_submission : "FK report_id"
+    event ||--o{ report_submission : "FK event_id"
+    monitored_system ||..o{ metric_sample : "system_id, no FK"
+    monitored_system ||..o{ event : "system_id, no FK"
+    monitored_system ||..o{ threshold_version : "system_id, no FK"
+    event ||..|{ harm_field : "event_id, 4 rows, no FK"
+    event |o..o{ metric_sample : "event_id, no FK"
+    event ||..o{ breach_series : "event_id, no FK"
+    event |o..o{ ledger_entry : "subject_id, no FK"
+    event ||..o| record_key : "subject_id, no FK"

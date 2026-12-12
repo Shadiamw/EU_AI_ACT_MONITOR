@@ -1,0 +1,108 @@
+---
+title: "Architecture and component dependencies (Phase 6 final, main ff567f5, 12 December 2026)"
+---
+%% Title: Architecture and component dependencies
+%% Label: Phase 6 final
+%% Date: 12 December 2026
+%% Checked against: main ff567f5
+%% Purpose: the components of the API and worker processes and what depends on what, drawn from the imports under app/ (checked by consistency/check_models.py architecture).
+%% Source of the PNG and SVG beside it; rendered with mermaid-cli 11.4.2 (see phase6_models.md).
+flowchart TB
+    subgraph CLIENTS["Callers"]
+        CON["Console<br/>app/static, served at /ui/ or by Vercel"]
+        EXT["API clients, testers, Chain head workflow"]
+    end
+    subgraph APIP["API process (python -m app.runtime api)"]
+        MW["Middleware: /system prefix rewrite, CORS,<br/>request log, internal error"]
+        API["API routes<br/>app/main.py, app/api/*_routes.py"]
+        OPSR["Operations routes and dashboard<br/>app/api/ops_routes.py, app/ops.py"]
+        HAR["Harness /system and /tester<br/>app/harness.py, app/harness_model.py"]
+        AUTH["Auth<br/>app/auth.py"]
+    end
+    subgraph DOM["Domain modules (shared by both processes)"]
+        ING["Ingestion and detection<br/>app/ingestion.py, app/evidence.py"]
+        REVW["Events and review<br/>app/events.py, app/review.py"]
+        DISP["Dispositions and deadlines<br/>app/dispositions.py, app/deadlines.py"]
+        ESC["Escalations<br/>app/escalations.py"]
+        OUT["Notification outbox<br/>app/notifications.py, app/webhooks.py"]
+        SWP["Gap sweeper<br/>app/gaps.py"]
+        REP["Reports<br/>app/reports.py, report_render, report_template"]
+        REC["Records: retention and sealing<br/>app/retention.py, app/personal_data.py"]
+        LED["Ledger<br/>app/ledger/*, app/audit.py"]
+        PROJ["Projection check and nightly verification<br/>app/ledger_ops.py"]
+        PLAT["Platform: reset, clock offset, suite runner<br/>app/platform.py, app/suite_runner.py"]
+    end
+    subgraph WP["Worker process (python -m app.runtime worker)"]
+        WRK["Worker loop<br/>app/worker.py"]
+    end
+    DB[("PostgreSQL 16")]
+    RCV["Webhook receivers"]
+
+    CON --> MW
+    EXT --> MW
+    MW --> API
+    API --> AUTH
+    API --> ING
+    API --> REVW
+    API --> DISP
+    API --> REP
+    API --> REC
+    API --> LED
+    API --> OUT
+    API --> PLAT
+    API --> WRK
+    API --> HAR
+    API --> OPSR
+    OPSR --> AUTH
+    OPSR --> PROJ
+    OPSR --> ESC
+    OPSR --> WRK
+    HAR --> PLAT
+    LED --> AUTH
+    ING --> REVW
+    ING --> SWP
+    ING --> OUT
+    ING --> LED
+    ING --> AUTH
+    REVW --> DISP
+    REVW --> AUTH
+    DISP --> REVW
+    DISP --> ESC
+    DISP --> REC
+    DISP --> LED
+    DISP --> AUTH
+    ESC --> DISP
+    ESC --> OUT
+    ESC --> LED
+    SWP --> OUT
+    SWP --> LED
+    OUT --> LED
+    OUT -- "HTTPS POST" --> RCV
+    REP --> DISP
+    REP --> REVW
+    REP --> REC
+    REP --> LED
+    REP --> AUTH
+    REC --> LED
+    REC --> AUTH
+    PROJ --> REP
+    PROJ --> REVW
+    PROJ --> LED
+    PLAT --> ESC
+    PLAT --> SWP
+    PLAT --> OUT
+    PLAT --> PROJ
+    WRK --> SWP
+    WRK --> ESC
+    WRK --> OUT
+    WRK --> PROJ
+    WRK --> OPSR
+    APIP -- "SQL, application role" --> DB
+    WP -- "SQL, application role" --> DB
+
+    classDef proc fill:#dbeafe,stroke:#1d4ed8,color:#000
+    classDef dom fill:#ecfdf5,stroke:#047857,color:#000
+    classDef ext fill:#eceff1,stroke:#455a64,color:#000
+    class MW,API,OPSR,HAR,AUTH,WRK proc
+    class ING,REVW,DISP,ESC,OUT,SWP,REP,REC,LED,PROJ,PLAT dom
+    class CON,EXT,RCV,DB ext

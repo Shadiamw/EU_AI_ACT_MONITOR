@@ -1,0 +1,66 @@
+ok        App and region: fly.toml says `app = "eu-ai-act-monitor-api"`
+ok        App and region: fly.toml says `primary_region = "iad"`
+ok        Two processes: fly.toml says `api = "api"`
+ok        Two processes: fly.toml says `worker = "worker"`
+ok        Release step: fly.toml says `release_command = "prepare"`
+ok        Public service on the api process: fly.toml says `internal_port = 8000`
+ok        Public service on the api process: fly.toml says `force_https = true`
+ok        Public service on the api process: fly.toml says `auto_stop_machines = "off"`
+ok        Public service on the api process: fly.toml says `min_machines_running = 1`
+ok        Public service on the api process: fly.toml says `processes = ["api"]`
+ok        Health check on /livez: fly.toml says `interval = "15s"`
+ok        Health check on /livez: fly.toml says `path = "/livez"`
+ok        Restart policy: fly.toml says `policy = "always"`
+ok        Restart policy: fly.toml says `retries = 10`
+ok        Machine size: fly.toml says `size = "shared-cpu-1x"`
+ok        Machine size: fly.toml says `memory = "512mb"`
+ok        Test mode and published keys: fly.toml says `ENVIRONMENT = "test"`
+ok        Test mode and published keys: fly.toml says `INGEST_KEY_SYS_42 =`
+ok        Test mode and published keys: fly.toml says `REVIEWER_KEY =`
+ok        Test mode and published keys: fly.toml says `VIEWER_KEY =`
+ok        Base image, user and version: Dockerfile says `FROM python:3.12-slim-bookworm`
+ok        Base image, user and version: Dockerfile says `useradd --create-home --uid 10001 monitor`
+ok        Base image, user and version: Dockerfile says `ARG GIT_SHA`
+ok        Base image, user and version: Dockerfile says `ENV APP_VERSION=$GIT_SHA`
+ok        Base image, user and version: Dockerfile says `USER monitor`
+ok        Image contents: Dockerfile says `COPY app ./app`
+ok        Image contents: Dockerfile says `COPY migrations ./migrations`
+ok        Image contents: Dockerfile says `COPY tools ./tools`
+ok        Image contents: Dockerfile says `COPY tests ./tests`
+ok        Image contents: Dockerfile says `COPY scripts ./scripts`
+ok        Image contents: Dockerfile says `COPY pod_spec.txt ./pod_spec.txt`
+ok        Image contents: Dockerfile says `RUN pip install --no-cache-dir ".[dev]"`
+ok        Entrypoint: Dockerfile says `ENTRYPOINT ["python", "-m", "app.runtime"]`
+ok        prepare migrates and seeds: app/runtime.py says `def prepare() -> None: wait_for_database() command.upgrade(_alembic_config(), "head") seed(reset_clock=True)`
+ok        Seed only in test mode: app/runtime.py says `raise RuntimeError("container seed requires ENVIRONMENT=test")`
+ok        Deploy script refuses a dirty tree: scripts/deploy-fly.sh says `STATUS="$(git status --porcelain)"`
+ok        Deploy script refuses a dirty tree: scripts/deploy-fly.sh says `GIT_SHA="$(git rev-parse HEAD | cut -c1-7)"`
+ok        Deploy script sets the secrets: scripts/deploy-fly.sh says `fly secrets set -a "$APP"`
+ok        Deploy script sets the secrets: scripts/deploy-fly.sh says `DATABASE_URL=`
+ok        Deploy script sets the secrets: scripts/deploy-fly.sh says `DATABASE_ADMIN_URL=`
+ok        Deploy script sets the secrets: scripts/deploy-fly.sh says `SUITE_BASE_URL=`
+ok        Deploy command: scripts/deploy-fly.sh says `fly deploy -a "$APP" --ha=false --build-arg GIT_SHA="$GIT_SHA"`
+ok        Postgres app default: scripts/deploy-fly.sh says `PG_APP="${FLY_POSTGRES_APP:-eu-ai-act-monitor-db}"`
+ok        CI triggers: .github/workflows/ci.yml says `on: push: pull_request:`
+ok        CI static checks and tests: .github/workflows/ci.yml says `run: ruff check . && ruff format --check . && mypy`
+ok        CI static checks and tests: .github/workflows/ci.yml says `run: pytest --ignore=tests/acceptance --junitxml=test-results.xml`
+ok        CI static checks and tests: .github/workflows/ci.yml says `run: pytest --run-integration --ignore=tests/acceptance`
+ok        CI static checks and tests: .github/workflows/ci.yml says `run: python tools/check_acceptance.py test-results-integration.xml`
+ok        CI image job: .github/workflows/ci.yml says `run: docker compose up -d --build --wait`
+ok        CI image job: .github/workflows/ci.yml says `run: python tools/run_model5.py`
+ok        CI image job: .github/workflows/ci.yml says `run: python tools/demo_phase4.py`
+ok        CI image job: .github/workflows/ci.yml says `run: python tools/demo_phase5.py`
+ok        Chain head schedule and inputs: .github/workflows/chain-head.yml says `- cron: "17 3 * * *"`
+ok        Chain head schedule and inputs: .github/workflows/chain-head.yml says `workflow_dispatch:`
+ok        Chain head schedule and inputs: .github/workflows/chain-head.yml says `new_series:`
+ok        Chain head schedule and inputs: .github/workflows/chain-head.yml says `reason:`
+ok        Chain head secrets per step: .github/workflows/chain-head.yml says `VIEWER_KEY: ${{ secrets.POD_VIEWER_KEY }}`
+ok        Chain head secrets per step: .github/workflows/chain-head.yml says `PUSH_TOKEN: ${{ github.token }}`
+ok        Chain head secrets per step: .github/workflows/chain-head.yml says `persist-credentials: false`
+ok        Chain head decides and pushes: .github/workflows/chain-head.yml says `python main/tools/chain_head.py`
+ok        Chain head decides and pushes: .github/workflows/chain-head.yml says `push origin HEAD:chain-heads`
+ok        Rollback is two steps: docs/operations.md says `So a rollback is two steps, in this order:`
+ok        Rollback is two steps: docs/operations.md says `Downgrade the deployed database to 0010 first, while the current release still runs.`
+ok        Rollback is two steps: docs/operations.md says `Deploy the previous image:`
+ok        Deployer: docs/operations.md says `The deployer is Bhanu Adaveni.`
+RESULT facts checked: OK
