@@ -457,7 +457,10 @@ committed to `chain-heads`.
 - the next run takes the equal case of Rule 3 and adds one head line only;
 - `/healthz` shows the expected commit as `version` (item 2).
 
-None of these runs has happened yet.
+Status on 12 December 2026: run 21 (note above) was the first scheduled run on main. It was
+green and added exactly one restart line and then one head line. It logged `version` 83071fc, a
+commit of main that contains migration 0011. The comparison with the booked windows and the next
+run are not recorded here yet.
 
 **What is detected:** a changed entry anywhere (hash chain); a shorter chain or a changed entry at
 or below the previous run's head (head check); truncation below, or a rewrite at or below, the
