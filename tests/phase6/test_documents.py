@@ -541,20 +541,31 @@ def test_a8_request_md_records_the_request_what_followed_and_the_merge_rule() ->
         A8_KEPT,
         "the end of Wednesday 9 December 2026, Eastern time",
         "no reply by 2:12 PM Eastern",
-        "not live until the merge into main and the redeploy",
+        *A8_LIVE,
+        "**Live from main.**",
         "1:03 PM Eastern time",
     ):
         assert squash(fact).lower() in text.lower(), fact
+    assert A8_NOT_LIVE not in text.lower()
 
 
 A8_KEPT = (
     "proposed by us, not agreed; no objection was received by the deadline; kept at the team's "
     "decision on 10 December 2026"
 )
-A8_STATUS = (
-    A8_KEPT,
-    "not live until the merge into main and the redeploy",
+# Until 12 December 2026 every A8 passage said Rule 7 was "not live until the merge into main
+# and the redeploy". Pull request 22 merged it into main on 11 December 2026, so the contract
+# documents and the assurance case now state the merge (contract audit decision CA-7). The
+# reflection notes and the Part 4 decisions are dated records and keep the old phrase.
+A8_NOT_LIVE = "not live until the merge into main and the redeploy"
+A8_LIVE = (
+    "and into main on 11 December 2026 (pull request 22)",
+    "live on a deployment from its first redeploy of main after that merge",
+    "such as the one logged by Chain head run 18, appends nothing on a report read",
 )
+A8_STATUS = (A8_KEPT, *A8_LIVE)
+A8_DATED_STATUS = (A8_KEPT, A8_NOT_LIVE)
+A8_DATED_PASSAGES = ("reflection notes", "part4_decisions.md baseline")
 A8_HELD = (
     "held until",
     "built and held",
@@ -585,8 +596,11 @@ def _a8_passages() -> dict[str, str]:
 @pytest.mark.parametrize("name", list(_a8_passages()))
 def test_every_a8_passage_states_the_9_december_status(name: str) -> None:
     text = squash(_a8_passages()[name]).lower()
-    for fact in A8_STATUS:
+    dated = name in A8_DATED_PASSAGES
+    for fact in A8_DATED_STATUS if dated else A8_STATUS:
         assert squash(fact).lower() in text, (name, fact)
+    if not dated:
+        assert A8_NOT_LIVE not in text, name
 
 
 @pytest.mark.parametrize(
@@ -664,7 +678,7 @@ STATUS_ITEMS = [
 
 def _contract_status() -> dict[str, tuple[str, str]]:
     text = read(CONTRACT)
-    heading = "## Status as of 9 December 2026"
+    heading = "## Status as of 11 December 2026"
     assert text.index(heading) < text.index("## 1. Base contract")
     rows = [
         [cell.strip() for cell in line.strip().strip("|").split("|")]
@@ -696,11 +710,15 @@ def test_the_contract_status_table_matches_the_rest_of_the_contract() -> None:
         assert f"row {row} of `docs/contract/phase5/delta.md`" in table[f"Row {row}"][1], row
     a8 = table["Row A8"][0]
     assert a8.startswith(A8_KEPT[0].upper() + A8_KEPT[1:] + ".")
-    assert "not live until the merge into main and the redeploy" in a8
+    for fact in A8_LIVE:
+        assert fact in a8, fact
+    assert A8_NOT_LIVE not in a8.lower()
     assert f"Row A8 is {A8_KEPT}." in first
     assert "| A8 |" in section(text, "## 3. Proposed, not agreed: A8")
     assert A8_KEPT.lower() in proposed
-    assert "not live until the merge into main and the redeploy" in proposed
+    for fact in A8_LIVE:
+        assert squash(fact).lower() in proposed, fact
+    assert A8_NOT_LIVE not in proposed
     for question in ("Q-4", "Q-5"):
         assert table[question][0] == "Position assumed by us, not agreed by the other team"
         assert question in positions, question
@@ -1036,3 +1054,105 @@ def test_operations_states_the_rollback_the_rolled_back_ledger_and_the_clock_res
     assert "sets the simulated clock offset to 0" in text
     assert "evidence/migration_0011/rollback_run.txt" in rollback
     assert (DOCS / "evidence" / "migration_0011" / "rollback_run.txt").is_file()
+
+
+# Contract audit of 12 December 2026 (docs/phase6/contract_audit_decisions.md) -----------------
+
+CONTRACT_AUDIT_DECISIONS = DOCS / "phase6" / "contract_audit_decisions.md"
+SECTION_5 = "## 5. As-built behaviour stated by Pod H (statements, not change requests)"
+SECTION_5_HEADINGS = (
+    "### 5.1 Reset and setup",
+    "### 5.2 Keys and roles",
+    "### 5.3 Unknown paths and wrong methods (proposed, not agreed)",
+    "### 5.4 Reads that append ledger entries",
+    "### 5.5 Error body and codes",
+    "### 5.6 Disposition request",
+    "### 5.7 Ledger export",
+    "### 5.8 Ingest and thresholds",
+    "### 5.9 Notifications",
+    "### 5.10 Time and clock",
+    "### 5.11 Lock wait",
+    "### 5.12 Event list",
+    "### 5.13 Retention",
+    "### 5.14 Row A9, additive routes stated by Pod H, not agreed",
+    "### 5.15 Stated deviation: no signed chain report",
+)
+
+
+def test_the_contract_has_section_5_with_every_subsection_in_order() -> None:
+    text = read(CONTRACT)
+    assert text.index("## 4. Q-4 and Q-5") < text.index(SECTION_5)
+    body = section(text, SECTION_5)
+    assert (
+        "These statements describe what Pod H's deployed service does. They are not agreed rows "
+        "unless marked agreed. Items marked proposed need the other team's agreement."
+    ) in squash(body)
+    positions = [body.index(heading) for heading in SECTION_5_HEADINGS]
+    assert positions == sorted(positions)
+
+
+def test_section_5_marks_the_proposed_items_and_keeps_the_q4_q5_status() -> None:
+    body = squash(section(read(CONTRACT), SECTION_5))
+    assert "use `REVIEWER_KEY` (proposed, not agreed)" in body
+    assert '`{"error_code":"NOT_FOUND","message":"resource not found"}`' in body
+    assert "(Q-4, assumed by us, not agreed)" in body
+    assert "(Q-5, assumed by us, not agreed)" in body
+    from app.ledger.canonical import ENTRY_TYPES
+
+    listed = body.split("The entry types are, 17 in all: ")[1].split(".")[0]
+    names = [name.strip() for name in listed.replace(" and ", ", ").split(",")]
+    assert len(names) == len(ENTRY_TYPES) == 17
+    assert set(names) == ENTRY_TYPES
+
+
+def test_the_contract_audit_decision_file_exists_and_records_the_decisions() -> None:
+    text = squash(read(CONTRACT_AUDIT_DECISIONS))
+    for fact in (
+        "12 December 2026",
+        "app/errors.py",
+        "tests/api/test_errors_roles.py",
+        "tests/worker/test_webhooks.py",
+        "app/api/discovery_routes.py",
+        "tests/api/test_discovery.py",
+        "app/harness.py",
+        "tests/platform5/test_harness_interface.py",
+        "proposed, not agreed",
+        A8_KEPT,
+    ):
+        assert fact in text, fact
+
+
+def test_the_contract_audit_corrections_are_in_place() -> None:
+    contract = squash(read(CONTRACT))
+    delta = squash(read(DELTA))
+    assert (
+        "Where section 1 of this file and `Contracts Schemas.docx` differ, "
+        "`Contracts Schemas.docx` wins"
+    ) in contract
+    assert "The agreed rows of section 2 amend the base contract." in contract
+    for text in (contract, delta):
+        assert "in `GET /v1/ledger/export` (the audit view carries no payloads)" in text
+        assert "and the audit view" not in text
+    assert "## Open inputs, agreed on 22 November 2026 (agreement.md)" in read(DELTA)
+    assert "2026-11-04 plan" not in delta
+    assert "are open (Phase 4 Q6.2)" not in delta
+    schema = read(DOCS / "contract" / "phase5" / "report.schema.json")
+    assert "(Phase 5 spec 3.3.1; contract row Δ1, agreed 22 November 2026)" in schema
+    assert "contract change C3" not in schema
+    tester = squash(read(DOCS / "tester_access.md"))
+    assert "(`code` is `{covered: null, total: null, basis}`: no instrumentation)" in tester
+    assert (
+        "It is the Phase 3 base text; the agreed changes are in "
+        "`docs/contract/pod_contract_phase5.md`."
+    ) in tester
+    for fact in (
+        "use `REVIEWER_KEY` (proposed, not agreed)",
+        "**Unknown paths and wrong methods (proposed, not agreed).**",
+        "were not updated for Phase 6",
+        "No signed chain report is produced.",
+        "the viewer key on T-03 to T-05, the ingest key on T-06 and the reviewer key on T-07",
+    ):
+        assert fact in tester, fact
+    part1 = squash(read(DOCS / "part1_api.md"))
+    assert "report REVIEWER only (Δ2)" in part1
+    assert "report REVIEWER or VIEWER" not in part1

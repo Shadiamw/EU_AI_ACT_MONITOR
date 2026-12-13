@@ -44,7 +44,7 @@ in [agreement.md](agreement.md).
 
 ## Status and the merge rule
 
-Row A8 is proposed by us, not agreed; no objection was received by the deadline; kept at the team's decision on 10 December 2026. The deadline was the end of Wednesday 9 December 2026, Eastern time, and no reply from the other team had been received by 2:12 PM Eastern on 10 December 2026. Rule 7, commit 566a910, was merged into `phase6-integration` on 9 December 2026 through pull request 11. It is not live until the merge into main and the redeploy, which wait for the team's decision.
+Row A8 is proposed by us, not agreed; no objection was received by the deadline; kept at the team's decision on 10 December 2026. The deadline was the end of Wednesday 9 December 2026, Eastern time, and no reply from the other team had been received by 2:12 PM Eastern on 10 December 2026. Rule 7, commit 566a910, was merged into `phase6-integration` on 9 December 2026 through pull request 11, and into main on 11 December 2026 (pull request 22); it is live on a deployment from its first redeploy of main after that merge. A deployment built before that merge, such as the one logged by Chain head run 18, appends nothing on a report read.
 
 **Effects on a cross-team tester.** Taken from the code and the tests on `phase6-integration`;
 where an effect could not be confirmed from a test, this says so.
@@ -81,6 +81,9 @@ where an effect could not be confirmed from a test, this says so.
   unexpected error into 500 INTERNAL_ERROR, so a wait over 5 seconds becomes a 500. No test
   drives a lock timeout on a report read: this effect is confirmed from the configuration and the
   code, not from a test.
-- **Not live yet.** A8 is not live until the merge into main and the redeploy. The version that
+- **Live from main.** A8 was merged into phase6-integration on 9 December 2026 and into main on
+  11 December 2026 (pull request 22); it is live on a deployment from its first redeploy of main
+  after that merge. A deployment built before that merge, such as the one logged by Chain head run
+  18, appends nothing on a report read. The version that
   Chain head run 18 logged on 9 December 2026, ea9ecb2, does not contain Rule 7: commit 566a910 is
   not in its history, so on that deployment a report read appends nothing.
