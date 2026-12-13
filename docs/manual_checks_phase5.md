@@ -503,7 +503,7 @@ from the repository root. A partly filled row fails
 | AC-18 | M5 | AI agent | 2026-12-13 | 83071fc | docs/evidence/2026-12-13-83071fc/m5/result.md | pass |
 | AC-16 | M6 | | | | | |
 | AC-06 | M7 | | | | | |
-| REQ-06 | ANCHOR | | | | | |
-| REQ-14 | DEPLOY | | | | | |
+| REQ-06 | ANCHOR | AI agent | 2026-12-13 | 83071fc | docs/evidence/2026-12-13-83071fc/anchor/anchor.md | fail |
+| REQ-14 | DEPLOY | AI agent | 2026-12-13 | 83071fc | docs/evidence/2026-12-13-83071fc/deploy/deploy.md | pass |
 | REQ-16 | BACKUP | | | | | |
 | REQ-12 | ARTICLES | AI agent | 2026-12-13 | 83071fc | docs/evidence/2026-12-13-83071fc/articles/articles.md | pass |
