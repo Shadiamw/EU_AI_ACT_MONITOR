@@ -1,0 +1,20 @@
+path S
+S1 ok: reset and webhooks: reset 204; webhook wh-c9198d0fc5654d3482dee9b7ee9cdd94 201 for flag_notification and reminder
+S2 ok: breach on sys-42: 201 flagged_event_id evt-7dbc06fd065147bf9ee675a5f94f2812; one flag_notification received and recorded
+S3 ok: report before any disposition: evt-7dbc06fd065147bf9ee675a5f94f2812: 409 NO_DISPOSITION; state unchanged (FLAGGED)
+S4 ok: viewer, then reviewer, opens the event: evt-7dbc06fd065147bf9ee675a5f94f2812: viewer sees FLAGGED with the rights field pre-filled; reviewer opens it: UNDER_REVIEW
+S5 ok: OTHER_SERIOUS after 4 h: evt-7dbc06fd065147bf9ee675a5f94f2812: 200 DISPOSITIONED OTHER_SERIOUS; deadline_utc = assigned_at + 15 d
+S6 ok: revise to DEATH after 1 day: evt-7dbc06fd065147bf9ee675a5f94f2812: 200; DEATH by rev-2; deadline = first assigned_at + 10 d
+S7 ok: report and PDF after 1 hour: evt-7dbc06fd065147bf9ee675a5f94f2812: 200 report rpt-3127a5b7a8f04fa4966766a5c272ff83 v1 (schema-valid, DEATH, detected < determined < revised < assembled); PDF SHA-256 = X-Report-Sha256
+S8 ok: submission: evt-7dbc06fd065147bf9ee675a5f94f2812: 201 sub-afca11e28b104b269841d7a6ec54038b INITIAL by rev-1
+S9 ok: listing, trail and verify: evt-7dbc06fd065147bf9ee675a5f94f2812: SUBMITTED; trail complete; server and offline verifiers valid (28 entries)
+path N
+N0 ok: reset and webhooks: reset 204; webhook wh-8fda3820278d4d03b4c7269d87b7b4cb 201 for flag_notification and reminder
+N1 ok: breach on sys-42: 201 flagged_event_id evt-5f05ec4ee7a34f6cb3ef785c3a60b284; one flag_notification received and recorded
+N2 ok: reviewer opens the event: evt-5f05ec4ee7a34f6cb3ef785c3a60b284: reviewer opens it: UNDER_REVIEW
+N3 ok: NOT_SERIOUS without a rationale: evt-5f05ec4ee7a34f6cb3ef785c3a60b284: 400 RATIONALE_REQUIRED; still UNDER_REVIEW, no disposition
+N4 ok: NOT_SERIOUS with a rationale, then 16 days: evt-5f05ec4ee7a34f6cb3ef785c3a60b284: 200 CLOSED, deadline_utc null; 16 days later no reminder
+N5 ok: closure report and PDF: evt-5f05ec4ee7a34f6cb3ef785c3a60b284: 200 closure report rpt-ff0557201aa14d26aa59472db6682cf3 marked NOT FOR SUBMISSION, and its PDF
+N6 ok: closure report submission: evt-5f05ec4ee7a34f6cb3ef785c3a60b284: 409 NOT_SUBMITTABLE
+N7 ok: trail and verify: evt-5f05ec4ee7a34f6cb3ef785c3a60b284: trail complete, no submission; server and offline verifiers valid (21 entries)
+demo ok

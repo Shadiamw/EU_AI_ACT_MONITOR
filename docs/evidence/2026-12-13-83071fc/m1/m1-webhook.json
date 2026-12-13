@@ -1,0 +1,12 @@
+{
+  "request": {
+    "url": "<public receiver, channel redacted>",
+    "event_types": [
+      "flag_notification"
+    ]
+  },
+  "status": 201,
+  "response": {
+    "webhook_id": "wh-a8331af5b2c74e81af2b16283882ced1"
+  }
+}

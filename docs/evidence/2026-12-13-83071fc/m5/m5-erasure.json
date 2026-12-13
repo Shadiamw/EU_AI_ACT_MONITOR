@@ -1,0 +1,10 @@
+{
+  "event_id": "evt-e30b741fce6a49f9999e5efe5d405542",
+  "erased_at": "2027-06-17T09:10:09.089784Z",
+  "erased_fields": [
+    "harm_field.evidence",
+    "harm_field.prefill_evidence",
+    "report.json_bytes",
+    "report.pdf_bytes"
+  ]
+}

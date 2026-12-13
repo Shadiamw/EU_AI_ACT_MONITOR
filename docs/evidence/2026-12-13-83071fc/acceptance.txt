@@ -1,0 +1,34 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-8.4.2, pluggy-1.6.0
+rootdir: C:\Users\araja\PersonalProjects\EU_AI_ACT_MONITOR
+configfile: pyproject.toml
+plugins: anyio-4.15.1
+collected 185 items
+
+tests\acceptance\test_ac01_ingest.py ..                                  [  1%]
+tests\acceptance\test_ac02_gaps.py ....                                  [  3%]
+tests\acceptance\test_ac03_flagging.py .....                             [  5%]
+tests\acceptance\test_ac04_latency.py ..                                 [  7%]
+tests\acceptance\test_ac05_retention.py .                                [  7%]
+tests\acceptance\test_ac06_export_verify.py ...                          [  9%]
+tests\acceptance\test_ac07_harm_fields.py ....                           [ 11%]
+tests\acceptance\test_ac08_report_guard.py ......                        [ 14%]
+tests\acceptance\test_ac09_tiers.py ..................                   [ 24%]
+tests\acceptance\test_ac10_revisions.py ...                              [ 25%]
+tests\acceptance\test_ac11_deadlines.py ......                           [ 29%]
+tests\acceptance\test_ac12_reminders.py ...                              [ 30%]
+tests\acceptance\test_ac13_report.py ....                                [ 32%]
+tests\acceptance\test_ac14_role_matrix.py .............................. [ 49%]
+........................................................................ [ 88%]
+                                                                         [ 88%]
+tests\acceptance\test_ac15_audit.py ..                                   [ 89%]
+tests\acceptance\test_ac16_trace.py ..                                   [ 90%]
+tests\acceptance\test_ac17_risk_gap.py .                                 [ 90%]
+tests\acceptance\test_ac18_erasure.py .                                  [ 91%]
+tests\acceptance\test_demo.py .                                          [ 91%]
+tests\acceptance\test_model5.py ...                                      [ 93%]
+tests\acceptance\test_phase5_contract.py .........                       [ 98%]
+tests\acceptance\test_platform_contract.py ...                           [100%]
+
+- generated xml file: C:\Users\araja\PersonalProjects\EU_AI_ACT_MONITOR\docs\evidence\2026-12-13-83071fc\acceptance.xml -
+======================= 185 passed in 717.33s (0:11:57) =======================

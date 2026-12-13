@@ -1,0 +1,10 @@
+{
+  "sweeper_last_ran_seconds_ago": null,
+  "pending_deliveries": 0,
+  "oldest_pending_delivery_seconds": null,
+  "overdue_escalations": 0,
+  "version": "83071fc",
+  "last_verification": null,
+  "last_verification_age_seconds": null,
+  "reset_count": 397
+}

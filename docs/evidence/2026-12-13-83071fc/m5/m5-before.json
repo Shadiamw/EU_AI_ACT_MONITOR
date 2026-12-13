@@ -1,0 +1,480 @@
+[
+  {
+    "seq": 1,
+    "entry_type": "SEED",
+    "actor_id": "system",
+    "subject_id": null,
+    "payload": {
+      "systems": [
+        "sys-42"
+      ],
+      "threshold_count": "2"
+    },
+    "recorded_at": "2026-12-13T05:09:47.936Z",
+    "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+    "hash": "2e218951c821675bd84494bc2e74eecc10728ee2c166b6f73cabc75dd01282e2"
+  },
+  {
+    "seq": 2,
+    "entry_type": "WEBHOOK_REGISTERED",
+    "actor_id": "rev-1",
+    "subject_id": "wh-14092d15c42442e7a065dfb76d1cbe60",
+    "payload": {
+      "url_sha256": "10195e82bd2a77cac8c09eb94b36844a45c15d8fdb3fcf35e71b613b4c85b90d",
+      "webhook_id": "wh-14092d15c42442e7a065dfb76d1cbe60",
+      "event_types": [
+        "flag_notification",
+        "reminder"
+      ]
+    },
+    "recorded_at": "2026-12-13T05:09:48.526Z",
+    "prev_hash": "2e218951c821675bd84494bc2e74eecc10728ee2c166b6f73cabc75dd01282e2",
+    "hash": "209b470f8bf2f2774b546fc34f6c38edb8c853935bc8f164ba698bfc3f724bc8"
+  },
+  {
+    "seq": 3,
+    "entry_type": "EVENT_FLAGGED",
+    "actor_id": "sys-42",
+    "subject_id": "evt-e30b741fce6a49f9999e5efe5d405542",
+    "payload": {
+      "event_id": "evt-e30b741fce6a49f9999e5efe5d405542",
+      "system_id": "sys-42",
+      "metric_name": "accuracy",
+      "observed_value": "0.61",
+      "threshold_value": "0.70",
+      "threshold_version_id": "thr-2"
+    },
+    "recorded_at": "2026-12-13T05:09:49.740Z",
+    "prev_hash": "209b470f8bf2f2774b546fc34f6c38edb8c853935bc8f164ba698bfc3f724bc8",
+    "hash": "52b5e679ea2138e49d5ce3fd9222017c1a65f92c140f52c6b180784e1902a8e3"
+  },
+  {
+    "seq": 4,
+    "entry_type": "NOTIFICATION_REQUESTED",
+    "actor_id": "system",
+    "subject_id": "evt-e30b741fce6a49f9999e5efe5d405542",
+    "payload": {
+      "event_id": "evt-e30b741fce6a49f9999e5efe5d405542",
+      "notification_id": "ntf-4a2b3a8e1f544ad283447f13714f69f8",
+      "notification_type": "flag_notification"
+    },
+    "recorded_at": "2026-12-13T05:09:49.928Z",
+    "prev_hash": "52b5e679ea2138e49d5ce3fd9222017c1a65f92c140f52c6b180784e1902a8e3",
+    "hash": "3b3ae955343a67c2c122792b8309549ad99ef2b13c64dd4e7855ce17add6af80"
+  },
+  {
+    "seq": 5,
+    "entry_type": "NOTIFICATION_DELIVERED",
+    "actor_id": "system",
+    "subject_id": "evt-e30b741fce6a49f9999e5efe5d405542",
+    "payload": {
+      "attempt": 1,
+      "webhook_id": "wh-14092d15c42442e7a065dfb76d1cbe60",
+      "within_bound": true,
+      "latency_seconds": 3,
+      "notification_id": "ntf-4a2b3a8e1f544ad283447f13714f69f8"
+    },
+    "recorded_at": "2026-12-13T05:09:53.549Z",
+    "prev_hash": "3b3ae955343a67c2c122792b8309549ad99ef2b13c64dd4e7855ce17add6af80",
+    "hash": "ba284d7146585a1662918b4cacfcf7378cba60c55bf3bc4329e745a485cb2f82"
+  },
+  {
+    "seq": 6,
+    "entry_type": "EVENT_FLAGGED",
+    "actor_id": "sys-42",
+    "subject_id": "evt-db812349a4da49688eb831f612f59992",
+    "payload": {
+      "event_id": "evt-db812349a4da49688eb831f612f59992",
+      "system_id": "sys-42",
+      "metric_name": "accuracy_drift",
+      "observed_value": "0.34",
+      "threshold_value": "0.30",
+      "threshold_version_id": "thr-1"
+    },
+    "recorded_at": "2026-12-13T05:09:55.151Z",
+    "prev_hash": "ba284d7146585a1662918b4cacfcf7378cba60c55bf3bc4329e745a485cb2f82",
+    "hash": "8b0f7c99c70d7b8dd9d175d229421c31f2b9d772e1cdbf108852c3639549f13b"
+  },
+  {
+    "seq": 7,
+    "entry_type": "NOTIFICATION_REQUESTED",
+    "actor_id": "system",
+    "subject_id": "evt-db812349a4da49688eb831f612f59992",
+    "payload": {
+      "event_id": "evt-db812349a4da49688eb831f612f59992",
+      "notification_id": "ntf-38e5a11ae00f4104ab8ee1b8dcc6c1e9",
+      "notification_type": "flag_notification"
+    },
+    "recorded_at": "2026-12-13T05:09:55.339Z",
+    "prev_hash": "8b0f7c99c70d7b8dd9d175d229421c31f2b9d772e1cdbf108852c3639549f13b",
+    "hash": "a9631cd6d8b07227a0e35cd1f71048785fd7adc3ce03f5801f7e59fff1a98f8b"
+  },
+  {
+    "seq": 8,
+    "entry_type": "NOTIFICATION_DELIVERED",
+    "actor_id": "system",
+    "subject_id": "evt-db812349a4da49688eb831f612f59992",
+    "payload": {
+      "attempt": 1,
+      "webhook_id": "wh-14092d15c42442e7a065dfb76d1cbe60",
+      "within_bound": true,
+      "latency_seconds": 4,
+      "notification_id": "ntf-38e5a11ae00f4104ab8ee1b8dcc6c1e9"
+    },
+    "recorded_at": "2026-12-13T05:09:59.556Z",
+    "prev_hash": "a9631cd6d8b07227a0e35cd1f71048785fd7adc3ce03f5801f7e59fff1a98f8b",
+    "hash": "110d67a5668b28271b05ddccac470c20b2dc70144ab616a6b03f4ab818ad8f2b"
+  },
+  {
+    "seq": 9,
+    "entry_type": "EVENT_VIEWED",
+    "actor_id": "rev-1",
+    "subject_id": "evt-e30b741fce6a49f9999e5efe5d405542",
+    "payload": {},
+    "recorded_at": "2026-12-13T05:09:59.861Z",
+    "prev_hash": "110d67a5668b28271b05ddccac470c20b2dc70144ab616a6b03f4ab818ad8f2b",
+    "hash": "bdf1fa5e8f137a949b88524894347824ef8139aecc30b667d1238bf999e6dd96"
+  },
+  {
+    "seq": 10,
+    "entry_type": "REVIEW_STARTED",
+    "actor_id": "rev-1",
+    "subject_id": "evt-e30b741fce6a49f9999e5efe5d405542",
+    "payload": {
+      "event_id": "evt-e30b741fce6a49f9999e5efe5d405542",
+      "new_state": "UNDER_REVIEW",
+      "prior_state": "FLAGGED"
+    },
+    "recorded_at": "2026-12-13T05:09:59.957Z",
+    "prev_hash": "bdf1fa5e8f137a949b88524894347824ef8139aecc30b667d1238bf999e6dd96",
+    "hash": "1bca306fddbb4fe47d7f4e1f31e760f238ca2d9080c33952aa3ea4bc6be80f92"
+  },
+  {
+    "seq": 11,
+    "entry_type": "EVENT_VIEWED",
+    "actor_id": "rev-1",
+    "subject_id": "evt-db812349a4da49688eb831f612f59992",
+    "payload": {},
+    "recorded_at": "2026-12-13T05:10:00.165Z",
+    "prev_hash": "1bca306fddbb4fe47d7f4e1f31e760f238ca2d9080c33952aa3ea4bc6be80f92",
+    "hash": "65d675a056e4a3b4dc30aa670caa2a20f006a21b4c50cbb08d8dcb25081fad35"
+  },
+  {
+    "seq": 12,
+    "entry_type": "REVIEW_STARTED",
+    "actor_id": "rev-1",
+    "subject_id": "evt-db812349a4da49688eb831f612f59992",
+    "payload": {
+      "event_id": "evt-db812349a4da49688eb831f612f59992",
+      "new_state": "UNDER_REVIEW",
+      "prior_state": "FLAGGED"
+    },
+    "recorded_at": "2026-12-13T05:10:00.257Z",
+    "prev_hash": "65d675a056e4a3b4dc30aa670caa2a20f006a21b4c50cbb08d8dcb25081fad35",
+    "hash": "aa083fdc3b52acc6c9ce703386ded6a63d4944475456275b0fa17bac3de09e12"
+  },
+  {
+    "seq": 13,
+    "entry_type": "DISPOSITION_RECORDED",
+    "actor_id": "rev-1",
+    "subject_id": "evt-db812349a4da49688eb831f612f59992",
+    "payload": {
+      "tier": "NOT_SERIOUS",
+      "calendar": "calendar_days",
+      "event_id": "evt-db812349a4da49688eb831f612f59992",
+      "anchor_at": "2026-12-13T05:10:00.663433Z",
+      "rationale": "pd1:ameN3EuTM-9NGc4Rn4BccW9dXrJybGLEkEefeK1PMmkQo7pubx9Mp4I7B8UOcRbWlEBjivsZ_ffvL6642fPzoQJRgWZMYQz5fNm9nwf6Bm9v7lZXSc6_0By4V944PgY-AlI",
+      "harm_fields": {
+        "health_safety_harm": "NOT_APPLICABLE",
+        "property_environmental_damage": "NOT_APPLICABLE",
+        "fundamental_rights_infringement": "NOT_APPLICABLE",
+        "critical_infrastructure_disruption": "NOT_APPLICABLE"
+      },
+      "deadline_utc": null,
+      "disposition_id": "dsp-18377e8b495c471ca797e442a3962d3d"
+    },
+    "recorded_at": "2026-12-13T05:10:00.961Z",
+    "prev_hash": "aa083fdc3b52acc6c9ce703386ded6a63d4944475456275b0fa17bac3de09e12",
+    "hash": "732787d06acbb796db1443f7c67f2a4e16515f20646fb7ad4f7c2327f09d5fe7"
+  },
+  {
+    "seq": 14,
+    "entry_type": "GAP_OPENED",
+    "actor_id": "system",
+    "subject_id": "evt-bae19a054eac4d75a6ee636400d1eedc",
+    "payload": {
+      "event_id": "evt-bae19a054eac4d75a6ee636400d1eedc",
+      "system_id": "sys-42",
+      "last_received_at": "2026-12-13T05:09:54.942775Z"
+    },
+    "recorded_at": "2026-12-13T09:10:01.468Z",
+    "prev_hash": "732787d06acbb796db1443f7c67f2a4e16515f20646fb7ad4f7c2327f09d5fe7",
+    "hash": "487f9f3a82ec816d40ff422424056b9cec00dd8956907e30af44ee1ae42af37b"
+  },
+  {
+    "seq": 15,
+    "entry_type": "NOTIFICATION_REQUESTED",
+    "actor_id": "system",
+    "subject_id": "evt-bae19a054eac4d75a6ee636400d1eedc",
+    "payload": {
+      "event_id": "evt-bae19a054eac4d75a6ee636400d1eedc",
+      "notification_id": "ntf-523242fed7f74b4eba6fe5719b2cff38",
+      "notification_type": "flag_notification"
+    },
+    "recorded_at": "2026-12-13T09:10:01.668Z",
+    "prev_hash": "487f9f3a82ec816d40ff422424056b9cec00dd8956907e30af44ee1ae42af37b",
+    "hash": "a84aa2caef5e7676a7757709145dd23660bf6010fec39a9bc0e9ef849752abb6"
+  },
+  {
+    "seq": 16,
+    "entry_type": "NOTIFICATION_DELIVERED",
+    "actor_id": "system",
+    "subject_id": "evt-bae19a054eac4d75a6ee636400d1eedc",
+    "payload": {
+      "attempt": 1,
+      "webhook_id": "wh-14092d15c42442e7a065dfb76d1cbe60",
+      "within_bound": true,
+      "latency_seconds": 0,
+      "notification_id": "ntf-523242fed7f74b4eba6fe5719b2cff38"
+    },
+    "recorded_at": "2026-12-13T09:10:02.468Z",
+    "prev_hash": "a84aa2caef5e7676a7757709145dd23660bf6010fec39a9bc0e9ef849752abb6",
+    "hash": "5cd803e786c9e362c09b137ddf7ffb66ebfac3ec0dddf36cd4128f3f93f59972"
+  },
+  {
+    "seq": 17,
+    "entry_type": "DISPOSITION_RECORDED",
+    "actor_id": "rev-1",
+    "subject_id": "evt-e30b741fce6a49f9999e5efe5d405542",
+    "payload": {
+      "tier": "OTHER_SERIOUS",
+      "calendar": "calendar_days",
+      "event_id": "evt-e30b741fce6a49f9999e5efe5d405542",
+      "anchor_at": "2026-12-13T09:10:02.87521Z",
+      "rationale": null,
+      "harm_fields": {
+        "health_safety_harm": "CONFIRMED",
+        "property_environmental_damage": "NOT_APPLICABLE",
+        "fundamental_rights_infringement": "CONFIRMED",
+        "critical_infrastructure_disruption": "NOT_APPLICABLE"
+      },
+      "deadline_utc": "2026-12-28T09:10:02.87521Z",
+      "disposition_id": "dsp-d9cd7200bd3c48818dedb2c3267d0ef7"
+    },
+    "recorded_at": "2026-12-13T09:10:03.074Z",
+    "prev_hash": "5cd803e786c9e362c09b137ddf7ffb66ebfac3ec0dddf36cd4128f3f93f59972",
+    "hash": "ed39cdee5be61c8022b4b51809a73bd8513db0b5f1af250bbc79d24f54827497"
+  },
+  {
+    "seq": 18,
+    "entry_type": "EVENT_VIEWED",
+    "actor_id": "rev-1",
+    "subject_id": "evt-e30b741fce6a49f9999e5efe5d405542",
+    "payload": {},
+    "recorded_at": "2026-12-13T09:10:03.280Z",
+    "prev_hash": "ed39cdee5be61c8022b4b51809a73bd8513db0b5f1af250bbc79d24f54827497",
+    "hash": "d6101baf8203d6c481896a70e9d2932d11bb8bd6764b8e41fcf0429df9513902"
+  },
+  {
+    "seq": 19,
+    "entry_type": "REPORT_ASSEMBLED",
+    "actor_id": "rev-1",
+    "subject_id": "evt-e30b741fce6a49f9999e5efe5d405542",
+    "payload": {
+      "event_id": "evt-e30b741fce6a49f9999e5efe5d405542",
+      "report_id": "rpt-116bca62873943e98611d4fdb7783b05",
+      "pdf_sha256": "602653ca007adf91bc09710c17c80ab3b1dec878de1e63f050af46f9d9013ff6",
+      "json_sha256": "589f1870aa17b149fc14ff85e87911ac54537755b43aefeec8ac2dd7babb76a2",
+      "report_kind": "SERIOUS_INCIDENT",
+      "assembled_at": "2026-12-13T09:10:03.485826Z",
+      "disposition_id": "dsp-d9cd7200bd3c48818dedb2c3267d0ef7",
+      "report_version": 1,
+      "ledger_anchor_seq": 18
+    },
+    "recorded_at": "2026-12-13T09:10:03.879Z",
+    "prev_hash": "d6101baf8203d6c481896a70e9d2932d11bb8bd6764b8e41fcf0429df9513902",
+    "hash": "67698f42ffa1ee366d44b0bada31dd392ce05c9e55abafeafda42dffbd942d5f"
+  },
+  {
+    "seq": 20,
+    "entry_type": "EVENT_VIEWED",
+    "actor_id": "rev-1",
+    "subject_id": "evt-e30b741fce6a49f9999e5efe5d405542",
+    "payload": {},
+    "recorded_at": "2026-12-13T09:10:03.978Z",
+    "prev_hash": "67698f42ffa1ee366d44b0bada31dd392ce05c9e55abafeafda42dffbd942d5f",
+    "hash": "8d1f2e704fa7c1c92d7b1ca9b388e521e05f5a8d03bdc876193fadc49ed1c8ca"
+  },
+  {
+    "seq": 21,
+    "entry_type": "EVENT_VIEWED",
+    "actor_id": "rev-1",
+    "subject_id": "evt-e30b741fce6a49f9999e5efe5d405542",
+    "payload": {},
+    "recorded_at": "2026-12-13T09:10:04.189Z",
+    "prev_hash": "8d1f2e704fa7c1c92d7b1ca9b388e521e05f5a8d03bdc876193fadc49ed1c8ca",
+    "hash": "8a98a01904bd51c186c397d5dea3e4b08f9f494fddfbd6a08271fac3458785c5"
+  },
+  {
+    "seq": 22,
+    "entry_type": "REPORT_SUBMITTED",
+    "actor_id": "rev-1",
+    "subject_id": "evt-e30b741fce6a49f9999e5efe5d405542",
+    "payload": {
+      "event_id": "evt-e30b741fce6a49f9999e5efe5d405542",
+      "report_id": "rpt-116bca62873943e98611d4fdb7783b05",
+      "pdf_sha256": "602653ca007adf91bc09710c17c80ab3b1dec878de1e63f050af46f9d9013ff6",
+      "json_sha256": "589f1870aa17b149fc14ff85e87911ac54537755b43aefeec8ac2dd7babb76a2",
+      "report_type": "Initial",
+      "submission_id": "sub-aa19079257c94683ab270c6fb2452aee",
+      "submission_kind": "INITIAL"
+    },
+    "recorded_at": "2026-12-13T09:10:04.577Z",
+    "prev_hash": "8a98a01904bd51c186c397d5dea3e4b08f9f494fddfbd6a08271fac3458785c5",
+    "hash": "da92d75f3467b1720cecf2a6dc0d840c763226756b011a1671872a1d7e6e7603"
+  },
+  {
+    "seq": 23,
+    "entry_type": "NOTIFICATION_REQUESTED",
+    "actor_id": "system",
+    "subject_id": "evt-e30b741fce6a49f9999e5efe5d405542",
+    "payload": {
+      "event_id": "evt-e30b741fce6a49f9999e5efe5d405542",
+      "notification_id": "ntf-c7ac8b06b4f1457a9be04edc35f6bdc0",
+      "notification_type": "reminder"
+    },
+    "recorded_at": "2027-06-17T09:10:06.280Z",
+    "prev_hash": "da92d75f3467b1720cecf2a6dc0d840c763226756b011a1671872a1d7e6e7603",
+    "hash": "7a3c05b69764baa53e068957c76285febd1a343bb67e90ee792d2363073130f6"
+  },
+  {
+    "seq": 24,
+    "entry_type": "REMINDER_TRIGGERED",
+    "actor_id": "system",
+    "subject_id": "evt-e30b741fce6a49f9999e5efe5d405542",
+    "payload": {
+      "tier": "OTHER_SERIOUS",
+      "due_at": "2026-12-20T21:10:02.87521Z",
+      "event_id": "evt-e30b741fce6a49f9999e5efe5d405542",
+      "anchor_at": "2026-12-13T09:10:02.87521Z",
+      "deadline_utc": "2026-12-28T09:10:02.87521Z",
+      "escalation_pct": 50,
+      "notification_id": "ntf-c7ac8b06b4f1457a9be04edc35f6bdc0"
+    },
+    "recorded_at": "2027-06-17T09:10:06.380Z",
+    "prev_hash": "7a3c05b69764baa53e068957c76285febd1a343bb67e90ee792d2363073130f6",
+    "hash": "7d4dd159e92a322dbf3ab37a0a5e3f54e760c2c3481530c35450d37e32f4cef0"
+  },
+  {
+    "seq": 25,
+    "entry_type": "NOTIFICATION_REQUESTED",
+    "actor_id": "system",
+    "subject_id": "evt-e30b741fce6a49f9999e5efe5d405542",
+    "payload": {
+      "event_id": "evt-e30b741fce6a49f9999e5efe5d405542",
+      "notification_id": "ntf-f660270d5d8b4477946681931a4836ab",
+      "notification_type": "reminder"
+    },
+    "recorded_at": "2027-06-17T09:10:06.682Z",
+    "prev_hash": "7d4dd159e92a322dbf3ab37a0a5e3f54e760c2c3481530c35450d37e32f4cef0",
+    "hash": "fa658f0c188e087f88e7d97dd6741d70b651d3a15bd2d37bf62041af8dcf0289"
+  },
+  {
+    "seq": 26,
+    "entry_type": "REMINDER_TRIGGERED",
+    "actor_id": "system",
+    "subject_id": "evt-e30b741fce6a49f9999e5efe5d405542",
+    "payload": {
+      "tier": "OTHER_SERIOUS",
+      "due_at": "2026-12-25T09:10:02.87521Z",
+      "event_id": "evt-e30b741fce6a49f9999e5efe5d405542",
+      "anchor_at": "2026-12-13T09:10:02.87521Z",
+      "deadline_utc": "2026-12-28T09:10:02.87521Z",
+      "escalation_pct": 80,
+      "notification_id": "ntf-f660270d5d8b4477946681931a4836ab"
+    },
+    "recorded_at": "2027-06-17T09:10:06.780Z",
+    "prev_hash": "fa658f0c188e087f88e7d97dd6741d70b651d3a15bd2d37bf62041af8dcf0289",
+    "hash": "0e73b34b9944741c4bf36a98215accdc97a94eced5ee76e2eaf06637da8dc628"
+  },
+  {
+    "seq": 27,
+    "entry_type": "NOTIFICATION_REQUESTED",
+    "actor_id": "system",
+    "subject_id": "evt-e30b741fce6a49f9999e5efe5d405542",
+    "payload": {
+      "event_id": "evt-e30b741fce6a49f9999e5efe5d405542",
+      "notification_id": "ntf-52b0b213b7714febaec9640761ee83fd",
+      "notification_type": "reminder"
+    },
+    "recorded_at": "2027-06-17T09:10:07.080Z",
+    "prev_hash": "0e73b34b9944741c4bf36a98215accdc97a94eced5ee76e2eaf06637da8dc628",
+    "hash": "dc2477e8dbeb7cbae7563a1b67425f0cdd240644a1f3abfb98264923b0753c39"
+  },
+  {
+    "seq": 28,
+    "entry_type": "REMINDER_TRIGGERED",
+    "actor_id": "system",
+    "subject_id": "evt-e30b741fce6a49f9999e5efe5d405542",
+    "payload": {
+      "tier": "OTHER_SERIOUS",
+      "due_at": "2026-12-28T09:10:02.87521Z",
+      "event_id": "evt-e30b741fce6a49f9999e5efe5d405542",
+      "anchor_at": "2026-12-13T09:10:02.87521Z",
+      "deadline_utc": "2026-12-28T09:10:02.87521Z",
+      "escalation_pct": 100,
+      "notification_id": "ntf-52b0b213b7714febaec9640761ee83fd"
+    },
+    "recorded_at": "2027-06-17T09:10:07.180Z",
+    "prev_hash": "dc2477e8dbeb7cbae7563a1b67425f0cdd240644a1f3abfb98264923b0753c39",
+    "hash": "7def59fd9e9080b001442fbbe2526a14f719c46418fbfc99cc85bb4841030e04"
+  },
+  {
+    "seq": 29,
+    "entry_type": "NOTIFICATION_DELIVERED",
+    "actor_id": "system",
+    "subject_id": "evt-e30b741fce6a49f9999e5efe5d405542",
+    "payload": {
+      "attempt": 1,
+      "webhook_id": "wh-14092d15c42442e7a065dfb76d1cbe60",
+      "within_bound": false,
+      "latency_seconds": 15422404,
+      "notification_id": "ntf-c7ac8b06b4f1457a9be04edc35f6bdc0"
+    },
+    "recorded_at": "2027-06-17T09:10:07.882Z",
+    "prev_hash": "7def59fd9e9080b001442fbbe2526a14f719c46418fbfc99cc85bb4841030e04",
+    "hash": "e3e6b0be29b53767430d4d69a35aa2757d0af4e6518bbc105db4758f7a47e51b"
+  },
+  {
+    "seq": 30,
+    "entry_type": "NOTIFICATION_DELIVERED",
+    "actor_id": "system",
+    "subject_id": "evt-e30b741fce6a49f9999e5efe5d405542",
+    "payload": {
+      "attempt": 1,
+      "webhook_id": "wh-14092d15c42442e7a065dfb76d1cbe60",
+      "within_bound": false,
+      "latency_seconds": 15033605,
+      "notification_id": "ntf-f660270d5d8b4477946681931a4836ab"
+    },
+    "recorded_at": "2027-06-17T09:10:08.284Z",
+    "prev_hash": "e3e6b0be29b53767430d4d69a35aa2757d0af4e6518bbc105db4758f7a47e51b",
+    "hash": "057d9436c2fdb94881f85c73d789306ffc707f50fb828b234a1ea7622b257c7d"
+  },
+  {
+    "seq": 31,
+    "entry_type": "NOTIFICATION_DELIVERED",
+    "actor_id": "system",
+    "subject_id": "evt-e30b741fce6a49f9999e5efe5d405542",
+    "payload": {
+      "attempt": 1,
+      "webhook_id": "wh-14092d15c42442e7a065dfb76d1cbe60",
+      "within_bound": false,
+      "latency_seconds": 14774405,
+      "notification_id": "ntf-52b0b213b7714febaec9640761ee83fd"
+    },
+    "recorded_at": "2027-06-17T09:10:08.686Z",
+    "prev_hash": "057d9436c2fdb94881f85c73d789306ffc707f50fb828b234a1ea7622b257c7d",
+    "hash": "3720d2a1dab52d430055a9a12974978af4fea4f133bc5ff8f086be753842d699"
+  }
+]
