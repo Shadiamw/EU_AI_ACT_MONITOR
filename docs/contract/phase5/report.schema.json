@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://example.invalid/pod-h-report-1.schema.json",
-  "title": "Pod H report, schema_version pod-h-report-1 (Phase 5 spec 3.3.1; contract change C3, proposed)",
+  "title": "Pod H report, schema_version pod-h-report-1 (Phase 5 spec 3.3.1; contract row Δ1, agreed 22 November 2026)",
   "description": "The Report object of GET /v1/events/{event_id}/report. Proposed: the contract names a Report object and defines no fields. AC-13 requires the event data, all four Art. 3(49) fields, the reviewer's determination, and the detection, determination and report-assembly timestamps, all non-null. JSON Schema cannot compare fields, so the ordering detected_at < determined_at < assembled_at is a separate test assertion.",
   "$defs": {
     "timestamp": {

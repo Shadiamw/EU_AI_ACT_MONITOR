@@ -59,7 +59,7 @@ returns 201 `{"sample_id": "smp-…", "flagged_event_id": "evt-…"}` (contract 
 - **Auth** (spec 1.3, 4): `Authorization: Bearer <key>`; SHA-256 digest compared in constant
   time against every stored digest. 401, then 403 FORBIDDEN_ROLE, then 400 MALFORMED_BODY, then
   403 SYSTEM_MISMATCH. Roles: ingest SYSTEM only; list any role; detail, audit, export and
-  verify REVIEWER or VIEWER; disposition REVIEWER only; report REVIEWER or VIEWER.
+  verify REVIEWER or VIEWER; disposition REVIEWER only; report REVIEWER only (Δ2).
 - **Ingest** (spec 1.4): validate (decision 121), lock the system row, insert-or-ignore on
   (system_id, metric_name, timestamp). A duplicate is 200 with the original ids, sets
   last_received_at and does nothing else (decision 116). Otherwise set last_received_at,

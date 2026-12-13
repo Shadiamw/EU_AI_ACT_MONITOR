@@ -36,7 +36,7 @@ a 9.2 row before entering the shared contract.
 | --- | --- | --- | --- | --- |
 | A1 | Additive | `GET /healthz` fields | The body adds `version` (`APP_VERSION`, null when unset), `last_verification` (`{finished_at, valid, head_check}` of the latest verification run of any trigger, or null), `last_verification_age_seconds` (whole wall-clock seconds, or null) and `reset_count` (0 before the first reset). The 503 body for an unreachable database carries the same keys: `version` from the environment and the other three null (decision 306). Ledger integrity never makes `/healthz` 503 (spec 6.5) | `app/api/health_routes.py`; `test_healthz_reports_the_app_version`, `test_healthz_is_503_with_the_body_when_the_database_fails` |
 | A2 | Change | `POST /v1/metrics` errors | 400 `MALFORMED_BODY` for a sample whose `timestamp` is at or after `9999-07-01T00:00:00Z` (spec 5.4, D10; Δ9 covers only the clock advance) | `app/ingestion.py`; `test_a_sample_dated_after_9999_07_01_is_400` |
-| A3 | Change | `DISPOSITION_RECORDED` and `DISPOSITION_REVISED` payloads | `rationale` is the sealed string (`pd1:` followed by the sealed value), not the text, in `GET /v1/ledger/export` and the audit view; a null rationale stays null (decision 279) | `app/dispositions.py`; `tests/records/test_personal_data.py` |
+| A3 | Change | `DISPOSITION_RECORDED` and `DISPOSITION_REVISED` payloads | `rationale` is the sealed string (`pd1:` followed by the sealed value), not the text, in `GET /v1/ledger/export` (the audit view carries no payloads); a null rationale stays null (decision 279) | `app/dispositions.py`; `tests/records/test_personal_data.py` |
 | A4 | Additive | Ledger entry types | `REPORT_ASSEMBLED`, `REPORT_SUBMITTED` and `RECORD_ERASED` are new `entry_type` values in `GET /v1/ledger/export` and `GET /v1/events/{event_id}/audit` (only `RECORD_ERASED` the error code is in Δ7) | `app/ledger/canonical.py`; `test_all_seventeen_entry_types_are_accepted` |
 | A5 | Change | `GET /v1/events/{event_id}` after erasure | Still 200; every `harm_fields.*.evidence` and `disposition.rationale` is null; every other field is unchanged (spec 4.4) | `test_ac18_personal_data_is_unreadable_after_erasure` |
 | A6 | Change | `POST /v1/test/reset` | Also empties the Phase 5 tables (`report`, `report_submission`, `record_key`, `ledger_verification_run`, `platform_counter`, keeping `reset_count` + 1). Can return 500 when a detected deadlock or its 2 s lock timeout aborts the truncate three times in a row; each attempt rolls back whole (decision 300). The contract lists only 204 | `app/platform.py`; `test_reset_retries_after_a_detected_deadlock` |
@@ -44,7 +44,7 @@ a 9.2 row before entering the shared contract.
 
 | # | Kind | Item | Proposed text | As built |
 | --- | --- | --- | --- | --- |
-| A8 | Change | `GET /v1/events/{event_id}/report` and `GET /v1/reports/{report_id}` | Each successful read appends EVENT_VIEWED for the event and the caller. Proposed by us, not agreed; no objection was received by the deadline; kept at the team's decision on 10 December 2026. | Built by Part 1 Rule 7, commit 566a910, merged into `phase6-integration` on 9 December 2026 through pull request 11. Not live until the merge into main and the redeploy |
+| A8 | Change | `GET /v1/events/{event_id}/report` and `GET /v1/reports/{report_id}` | Each successful read appends EVENT_VIEWED for the event and the caller. Proposed by us, not agreed; no objection was received by the deadline; kept at the team's decision on 10 December 2026. | Built by Part 1 Rule 7, commit 566a910, merged into `phase6-integration` on 9 December 2026 through pull request 11, and into main on 11 December 2026 (pull request 22); it is live on a deployment from its first redeploy of main after that merge. A deployment built before that merge, such as the one logged by Chain head run 18, appends nothing on a report read. |
 
 Operational note, proposed to stay internal: `GET /v1/ops/dashboard` and `GET /healthz` can
 return 500 or 503 while a reset runs concurrently (decision 300's residual). The only claim made
@@ -52,12 +52,13 @@ is that no invisible lock cycle is left (`test_reset_lock_timeout_breaks_an_invi
 `test_dashboard_does_not_hold_locks_while_it_waits_for_another_connection`), not a measured
 failure rate.
 
-## Open inputs (spec 9.3; flagged, not decided here)
+## Open inputs, agreed on 22 November 2026 (agreement.md)
 
 - **Opaque versus UUID ids:** the contract shows `event_id — string (uuid)`, but its own
   examples use `evt-7f3a` and `sys-42`; the service issues `evt-<32 hex>`, and the new ids
-  follow it (`rpt-`, `sub-`, `lvr-`). The pod's 2026-11-04 plan should settle this before Δ1.
-- **Response shapes** for clock advance, verify and the event list are open (Phase 4 Q6.2).
+  follow it (`rpt-`, `sub-`, `lvr-`).
+- **Response shapes** for clock advance, verify and the event list are as built; they were not one of
+  the three open points.
   The new list endpoints use bare arrays, like `GET …/audit`.
 - **Viewer writes:** viewers may still call `POST /v1/webhooks` and the test endpoints. The
   new write endpoints (submission, erasure, manual verification) are reviewer-only.

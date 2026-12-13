@@ -206,8 +206,10 @@ withdrawn.
 **Report reads, contract row A8.** A report shows the whole event record. Every successful
 report read appends EVENT_VIEWED for the reader. This is Part 1 Rule 7, commit 566a910, merged
 into our integration branch, `phase6-integration`, on 9 December 2026 through pull request 11.
-Row A8 is proposed by us, not agreed; no objection was received by the deadline; kept at the team's decision on 10 December 2026. Rule 7 is not live until the merge into main and the
-redeploy. Its effects on a cross-team tester, from the code and the tests, are in
+Row A8 is proposed by us, not agreed; no objection was received by the deadline; kept at the team's decision on 10 December 2026. Rule 7 was merged into phase6-integration on 9 December 2026 and into main on 11 December 2026
+(pull request 22); it is live on a deployment from its first redeploy of main after that merge. A
+deployment built before that merge, such as the one logged by Chain head run 18, appends nothing on
+a report read. Its effects on a cross-team tester, from the code and the tests, are in
 [section 3 of the contract](contract/pod_contract_phase5.md). REQ-14 stays partial until the DEPLOY row is recorded
 (traceability.md).
 
