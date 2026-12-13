@@ -1,0 +1,11 @@
+path S
+S1 ok: reset and webhooks: reset 204; webhook wh-f11bb9fc8ca5465aaa8ed5ea3f0e8c00 201 for flag_notification and reminder
+S2 ok: breach on sys-42: 201 flagged_event_id evt-3bd56fb168534addbf068b0a8ccae667; one flag_notification received and recorded
+S3 ok: report before any disposition: evt-3bd56fb168534addbf068b0a8ccae667: 409 NO_DISPOSITION; state unchanged (FLAGGED)
+S4 ok: viewer, then reviewer, opens the event: evt-3bd56fb168534addbf068b0a8ccae667: viewer sees FLAGGED with the rights field pre-filled; reviewer opens it: UNDER_REVIEW
+S5 ok: OTHER_SERIOUS after 4 h: evt-3bd56fb168534addbf068b0a8ccae667: 200 DISPOSITIONED OTHER_SERIOUS; deadline_utc = assigned_at + 15 d
+S6 ok: revise to DEATH after 1 day: evt-3bd56fb168534addbf068b0a8ccae667: 200; DEATH by rev-2; deadline = first assigned_at + 10 d
+S7 ok: report and PDF after 1 hour: evt-3bd56fb168534addbf068b0a8ccae667: 200 report rpt-3e9fef51250047edb355acf0cb77d755 v1 (schema-valid, DEATH, detected < determined < revised < assembled); PDF SHA-256 = X-Report-Sha256
+S8 ok: submission: evt-3bd56fb168534addbf068b0a8ccae667: 201 sub-2bdb40760459495a9b96e5d405cd25c0 INITIAL by rev-1
+S9 ok: listing, trail and verify: evt-3bd56fb168534addbf068b0a8ccae667: SUBMITTED; trail complete; server and offline verifiers valid (25 entries)
+demo ok

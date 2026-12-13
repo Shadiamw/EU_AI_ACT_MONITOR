@@ -1,0 +1,10 @@
+path N
+N0 ok: reset and webhooks: reset 204; webhook wh-f04a472e8d2f4c9fadcc9d0c6440a14e 201 for flag_notification and reminder
+N1 ok: breach on sys-42: 201 flagged_event_id evt-7f6ea2e4e8484676a2b490639d47d743; one flag_notification received and recorded
+N2 ok: reviewer opens the event: evt-7f6ea2e4e8484676a2b490639d47d743: reviewer opens it: UNDER_REVIEW
+N3 ok: NOT_SERIOUS without a rationale: evt-7f6ea2e4e8484676a2b490639d47d743: 400 RATIONALE_REQUIRED; still UNDER_REVIEW, no disposition
+N4 ok: NOT_SERIOUS with a rationale, then 16 days: evt-7f6ea2e4e8484676a2b490639d47d743: 200 CLOSED, deadline_utc null; 16 days later no reminder
+N5 ok: closure report and PDF: evt-7f6ea2e4e8484676a2b490639d47d743: 200 closure report rpt-a9dcb0e361f0408c8923741ee6bbcac8 marked NOT FOR SUBMISSION, and its PDF
+N6 ok: closure report submission: evt-7f6ea2e4e8484676a2b490639d47d743: 409 NOT_SUBMITTABLE
+N7 ok: trail and verify: evt-7f6ea2e4e8484676a2b490639d47d743: trail complete, no submission; server and offline verifiers valid (26 entries)
+demo ok
