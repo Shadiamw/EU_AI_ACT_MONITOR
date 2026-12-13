@@ -1,0 +1,11 @@
+{
+  "blank_rationale_status": null,
+  "refusal": {
+    "error_code": "RATIONALE_REQUIRED",
+    "message": "rationale is required when tier is NOT_SERIOUS"
+  },
+  "with_rationale": {
+    "state": "CLOSED",
+    "deadline_utc": null
+  }
+}

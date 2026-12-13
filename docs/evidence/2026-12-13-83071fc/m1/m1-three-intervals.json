@@ -1,0 +1,15 @@
+{
+  "advance_response": {
+    "simulated_time": "2026-12-13T05:23:44.567145Z"
+  },
+  "monitoring_gap_events": [
+    {
+      "event_id": "evt-ce6fd35cb14040039d64cc0ba49bf965",
+      "system_id": "sys-42",
+      "type": "monitoring_gap",
+      "metric_name": null,
+      "detected_at": "2026-12-13T05:23:43.476319Z",
+      "state": "FLAGGED"
+    }
+  ]
+}

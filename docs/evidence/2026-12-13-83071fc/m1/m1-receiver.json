@@ -1,0 +1,36 @@
+{
+  "wall_seconds_after_third_advance": 2.4,
+  "first_flag": {
+    "received_at": "2026-12-13T05:08:43.187Z",
+    "body": {
+      "notification_type": "flag_notification",
+      "notification_id": "ntf-7e302ac6417748b39c35d7ecc7966555",
+      "event_id": "evt-ce6fd35cb14040039d64cc0ba49bf965",
+      "system_id": "sys-42",
+      "type": "monitoring_gap",
+      "detected_at": "2026-12-13T05:23:43.476319Z",
+      "sent_at": "2026-12-13T05:23:44.171589Z"
+    }
+  },
+  "all": [
+    {
+      "received_at": "2026-12-13T05:08:13.888Z",
+      "body": {
+        "notification_type": "verification_ping",
+        "sent_at": "2026-12-13T05:08:14.700344Z"
+      }
+    },
+    {
+      "received_at": "2026-12-13T05:08:43.187Z",
+      "body": {
+        "notification_type": "flag_notification",
+        "notification_id": "ntf-7e302ac6417748b39c35d7ecc7966555",
+        "event_id": "evt-ce6fd35cb14040039d64cc0ba49bf965",
+        "system_id": "sys-42",
+        "type": "monitoring_gap",
+        "detected_at": "2026-12-13T05:23:43.476319Z",
+        "sent_at": "2026-12-13T05:23:44.171589Z"
+      }
+    }
+  ]
+}

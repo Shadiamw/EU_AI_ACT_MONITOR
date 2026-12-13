@@ -495,15 +495,15 @@ from the repository root. A partly filled row fails
 
 | Criterion | Check | Person | Date | Service version | Evidence file | Result |
 | --- | --- | --- | --- | --- | --- | --- |
-| AC-02 | M1 | | | | | |
-| AC-09 | M2, the AC-09 half | | | | | |
-| M2 panels | M2, the panel half | | | | | |
-| AC-13 | M3 | | | | | |
-| AC-07 | M4 | | | | | |
-| AC-18 | M5 | | | | | |
+| AC-02 | M1 | AI agent | 2026-12-13 | 83071fc | docs/evidence/2026-12-13-83071fc/m1/result.md | pass |
+| AC-09 | M2, the AC-09 half | AI agent | 2026-12-13 | 83071fc | docs/evidence/2026-12-13-83071fc/m2/result.md | pass |
+| M2 panels | M2, the panel half | AI agent | 2026-12-13 | 83071fc | docs/evidence/2026-12-13-83071fc/m2/result.md | pass |
+| AC-13 | M3 | AI agent | 2026-12-13 | 83071fc | docs/evidence/2026-12-13-83071fc/m3/m3-u1-u8.md | fail |
+| AC-07 | M4 | AI agent | 2026-12-13 | 83071fc | docs/evidence/2026-12-13-83071fc/m4/result.md | pass |
+| AC-18 | M5 | AI agent | 2026-12-13 | 83071fc | docs/evidence/2026-12-13-83071fc/m5/result.md | pass |
 | AC-16 | M6 | | | | | |
 | AC-06 | M7 | | | | | |
-| REQ-06 | ANCHOR | | | | | |
-| REQ-14 | DEPLOY | | | | | |
+| REQ-06 | ANCHOR | AI agent | 2026-12-13 | 83071fc | docs/evidence/2026-12-13-83071fc/anchor/anchor.md | pass |
+| REQ-14 | DEPLOY | AI agent | 2026-12-13 | 83071fc | docs/evidence/2026-12-13-83071fc/deploy/deploy.md | pass |
 | REQ-16 | BACKUP | | | | | |
-| REQ-12 | ARTICLES | | | | | |
+| REQ-12 | ARTICLES | AI agent | 2026-12-13 | 83071fc | docs/evidence/2026-12-13-83071fc/articles/articles.md | pass |

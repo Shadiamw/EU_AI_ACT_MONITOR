@@ -1,0 +1,15 @@
+events: serious evt-e30b741fce6a49f9999e5efe5d405542, not-serious evt-db812349a4da49688eb831f612f59992
+NOT_SERIOUS with blank rationale: 400 {"error_code": "RATIONALE_REQUIRED", "message": "rationale is required when tier is NOT_SERIOUS"}
+NOT_SERIOUS with rationale: 200 state=CLOSED deadline_utc=None
+serious dispose: state=DISPOSITIONED deadline=2026-12-28T09:10:02.87521Z
+M4 health_safety_harm: CONFIRMED by rev-1 at 2026-12-13T09:10:02.87521Z
+M4 critical_infrastructure_disruption: NOT_APPLICABLE by rev-1 at 2026-12-13T09:10:02.87521Z
+M4 fundamental_rights_infringement: CONFIRMED by rev-1 at 2026-12-13T09:10:02.87521Z
+M4 property_environmental_damage: NOT_APPLICABLE by rev-1 at 2026-12-13T09:10:02.87521Z
+report rpt-116bca62873943e98611d4fdb7783b05 json sha ok=True pdf ok=True bytes=12798
+submission sub-aa19079257c94683ab270c6fb2452aee kind=INITIAL by=rev-1
+verification run: True
+retain_until=None
+erasure before retain_until: 409 {"error_code": "RETENTION_NOT_EXPIRED", "message": "the retention period of this record has not ended"}
+erasure: 200
+after erasure: event GET 200; report GET 410 {"error_code": "RECORD_ERASED", "message": "the personal data of this record has been erased"}

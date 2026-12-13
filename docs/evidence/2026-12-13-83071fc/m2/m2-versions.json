@@ -1,0 +1,14 @@
+[
+  {
+    "report_id": "rpt-116bca62873943e98611d4fdb7783b05",
+    "report_version": 1,
+    "report_kind": "SERIOUS_INCIDENT",
+    "disposition_id": "dsp-d9cd7200bd3c48818dedb2c3267d0ef7",
+    "assembled_at": "2026-12-13T09:10:03.485826Z",
+    "assembled_by": "rev-1",
+    "json_sha256": "589f1870aa17b149fc14ff85e87911ac54537755b43aefeec8ac2dd7babb76a2",
+    "pdf_sha256": "602653ca007adf91bc09710c17c80ab3b1dec878de1e63f050af46f9d9013ff6",
+    "status": "ASSEMBLED",
+    "submission": null
+  }
+]

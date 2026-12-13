@@ -1,0 +1,44 @@
+{
+  "event_id": "evt-e30b741fce6a49f9999e5efe5d405542",
+  "system_id": "sys-42",
+  "type": "threshold_breach",
+  "metric_name": "accuracy",
+  "observed_value": 0.61,
+  "threshold_value": 0.7,
+  "detected_at": "2026-12-13T05:09:49.329506Z",
+  "state": "DISPOSITIONED",
+  "disposition": {
+    "tier": "OTHER_SERIOUS",
+    "rationale": null,
+    "reviewer_id": "rev-1",
+    "assigned_at": "2026-12-13T09:10:02.87521Z"
+  },
+  "deadline_utc": "2026-12-28T09:10:02.87521Z",
+  "revisions": [],
+  "harm_fields": {
+    "health_safety_harm": {
+      "status": "CONFIRMED",
+      "evidence": "Fictional test text only: a made-up person, no real data.",
+      "confirmed_by": "rev-1",
+      "confirmed_at": "2026-12-13T09:10:02.87521Z"
+    },
+    "critical_infrastructure_disruption": {
+      "status": "NOT_APPLICABLE",
+      "evidence": null,
+      "confirmed_by": "rev-1",
+      "confirmed_at": "2026-12-13T09:10:02.87521Z"
+    },
+    "fundamental_rights_infringement": {
+      "status": "CONFIRMED",
+      "evidence": "accuracy = 0.61 is below the limit 0.70 (threshold thr-2) at 2026-12-13T05:09:49.329506Z. sys-42 makes automated decisions about natural persons, so degraded performance can infringe their fundamental rights (Art. 3(49)(c)).",
+      "confirmed_by": "rev-1",
+      "confirmed_at": "2026-12-13T09:10:02.87521Z"
+    },
+    "property_environmental_damage": {
+      "status": "NOT_APPLICABLE",
+      "evidence": null,
+      "confirmed_by": "rev-1",
+      "confirmed_at": "2026-12-13T09:10:02.87521Z"
+    }
+  }
+}

@@ -1,0 +1,30 @@
+[
+  {
+    "run_id": "lvr-2dda8030ae3845b48d5a4ad0845cf5a5",
+    "trigger": "MANUAL",
+    "started_at": "2026-12-13T05:10:05.196839Z",
+    "finished_at": "2026-12-13T05:10:05.218728Z",
+    "valid": true,
+    "entries_checked": 22,
+    "first_mismatch": null,
+    "head_seq": 22,
+    "head_hash": "da92d75f3467b1720cecf2a6dc0d840c763226756b011a1671872a1d7e6e7603",
+    "head_check": "OK",
+    "projection_mismatches": [],
+    "report_mismatches": []
+  },
+  {
+    "run_id": "lvr-b6e6c5c3f0d043e5bae8cc36cd7d6c2a",
+    "trigger": "NIGHTLY",
+    "started_at": "2026-12-13T05:09:53.653482Z",
+    "finished_at": "2026-12-13T05:09:53.67678Z",
+    "valid": true,
+    "entries_checked": 5,
+    "first_mismatch": null,
+    "head_seq": 5,
+    "head_hash": "ba284d7146585a1662918b4cacfcf7378cba60c55bf3bc4329e745a485cb2f82",
+    "head_check": "FIRST_RUN",
+    "projection_mismatches": [],
+    "report_mismatches": []
+  }
+]

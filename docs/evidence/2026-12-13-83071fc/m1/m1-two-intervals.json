@@ -1,0 +1,16 @@
+{
+  "advance_response": {
+    "simulated_time": "2026-12-13T05:18:17.207817Z"
+  },
+  "monitoring_gap_events": [],
+  "receiver_bodies": 1,
+  "receiver": [
+    {
+      "received_at": "2026-12-13T05:08:13.888Z",
+      "body": {
+        "notification_type": "verification_ping",
+        "sent_at": "2026-12-13T05:08:14.700344Z"
+      }
+    }
+  ]
+}
