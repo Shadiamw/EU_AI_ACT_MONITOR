@@ -5,7 +5,7 @@
 | Title | Architecture: components, the modules in each, and what depends on what |
 | Label | Phase 6 final |
 | Date | 12 December 2026 |
-| Checked against | main at `ff567f5` |
+| Checked against | main at `ff567f5`; checks rerun at `d517931` on 13 December 2026 |
 | Purpose | The components of the two processes (API and worker) and of the shared domain code: the API routes, the worker and gap sweeper, the notification outbox, the ledger, the projection check, the harness, the console and the operations routes; which modules make up each; and the dependencies between them, taken from the imports under `app/`. No earlier phase had an architecture model with dependencies; this is new. |
 
 Source [phase6_architecture.mmd](phase6_architecture.mmd); images

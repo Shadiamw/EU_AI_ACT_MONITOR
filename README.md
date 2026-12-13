@@ -1210,7 +1210,7 @@ It is built on `phase5-integration`, which already merged Parts 1 to 3 (decision
 | Phase 5 gate entries | `PHASE5_REQUIRED` in `tools/check_acceptance.py` |
 | Schema, reset and seed tests; the in-process AC-16 trace | `tests/platform5/` |
 | Tester `coverage.model` (below) | `app/harness_model.py`, `app/harness.py` |
-| Models, contract delta (proposed), manual checks | `docs/models/phase5_models.md`, `docs/contract/phase5/delta.md`, `docs/manual_checks_phase5.md` |
+| Models, contract delta (proposed), manual checks | `docs/models/phase6_models.md`, `docs/contract/phase5/delta.md`, `docs/manual_checks_phase5.md` |
 
 ### 17.2 Tester model coverage (`coverage.model`)
 

@@ -1156,3 +1156,42 @@ def test_the_contract_audit_corrections_are_in_place() -> None:
     part1 = squash(read(DOCS / "part1_api.md"))
     assert "report REVIEWER only (Δ2)" in part1
     assert "report REVIEWER or VIEWER" not in part1
+
+
+# Documentation sync after the Phase 6 final models ----------------------------------------
+
+M7_GRANTS = ROOT / "tools" / "m7_grants.sql"
+
+
+def test_the_readme_points_at_the_phase_6_models() -> None:
+    [row] = [line for line in read(README).splitlines() if line.startswith("| Models, ")]
+    assert "`docs/models/phase6_models.md`" in row
+    assert "phase5_models.md" not in row
+    assert (DOCS / "models" / "phase6_models.md").is_file()
+
+
+def test_the_operations_note_is_phase_6_and_points_at_the_monitoring_model() -> None:
+    text = read(DOCS / "operations.md")
+    assert text.splitlines()[0] == "# Operations note (Phase 6)"
+    health = section(text, "## 3. Health signals")
+    assert "The full list of metrics is" in health.split("**`GET /healthz`**")[0]
+    assert "docs/models/phase6_monitoring_model.md" in health
+    assert (DOCS / "models" / "phase6_monitoring_model.md").is_file()
+
+
+def test_lim_31_and_lim_32_are_stated_and_lim_26_names_the_thirteen_tables() -> None:
+    table = read(ASSURANCE).split("## Limitations")[1]
+    for number in (31, 32):
+        assert f"| LIM-{number} |" in table, number
+    [lim26] = [line for line in table.splitlines() if line.startswith("| LIM-26 |")]
+    assert "UPDATE on 13 tables, including `record_key`" in lim26
+
+
+def test_m7_grants_lists_the_thirteen_mutable_tables() -> None:
+    text = read(M7_GRANTS)
+    third = text.split("table_name IN (")[-1].split(")")[0]
+    tables = re.findall(r"'([a-z_]+)'", third)
+    assert len(tables) == 13, tables
+    assert "record_key" in tables
+    assert "the thirteen mutable tables" in text
+    assert "twelve mutable tables" not in text

@@ -4,7 +4,7 @@
 | --- | --- |
 | Label | Phase 6 final |
 | Date | 12 December 2026 |
-| Checked against | main at `ff567f5` (branch `phase6-final-models` adds only documents under `docs/models`) |
+| Checked against | main at `ff567f5` (branch `phase6-final-models`); rerun on 13 December 2026 at main `d517931` with the branch `phase6-docs-sync` |
 | Purpose | Compare each Phase 6 model with the final system in a repeatable way, keep the raw output of each check, and record every mismatch found. |
 
 ## 1. Set-up
@@ -76,7 +76,7 @@ What each check compares:
   - the quoted facts
 - **monitoring**: the `/healthz` body and the dashboard built in-process, the alert codes and severities in `app/ops.py`, and the counters in `app/observability.py`.
 
-Last run: 12 December 2026, on a fresh database at head 0011. All nine checks end with `OK`.
+Last run: 13 December 2026, at main `d517931` with the branch `phase6-docs-sync`, on a fresh database at head 0011. All nine checks end with `OK`.
 
 ## 3. Mismatches found
 
@@ -91,6 +91,9 @@ Last run: 12 December 2026, on a fresh database at head 0011. All nine checks en
 | 5 | Interface model, contract status table | review | It copied a row about a sign-off outside the two teams; that row affects no route | Row left out, with a note |
 | 6 | Security model, a quoted fact | security check | The quote crossed a comment line break in `tools/m7_grants.sql` | Shortened to text on one line |
 | 7 | Deployment diagram | review of `app/platform.py` | The API's database edge said "application role" only; the API also uses the owner role for test reset and the clock offset | Edge label corrected |
+| 7a | Behaviour model, section 3 | review on 13 December 2026 | It pointed to "section 7 of the deployment model", which has no section 7 | Now points to section 5, "Deployed version" |
+| 7b | Index, interface and deployment models | pull requests 25 and 26 | The contract status date (now 11 December 2026), the report schema title (now row Δ1, agreed), the new contract section 5 and `docs/phase6/contract_audit_decisions.md`, and the claim that main differs from `83071fc` only in documents (now also `tests/phase6/test_documents.py` and `tools/m7_grants.sql`) | Updated in `phase6_models.md`, `phase6_interface_model.md` sections 5 and 6, and `phase6_deployment_model.md` section 5 |
+| 7c | Security model, sections 5, 9 and 10 | the change to `tools/m7_grants.sql` and the new LIM-31 and LIM-32 | m7 now lists 18 tables, `record_key` among them; the threat table and the gaps name LIM-31 and LIM-32 | Updated |
 
 ### 3.2 The Phase 5 models differ from the final system: superseded by the Phase 6 models
 
@@ -105,15 +108,20 @@ Last run: 12 December 2026, on a fresh database at head 0011. All nine checks en
 
 ### 3.3 The system differs from the contract or the requirements: kept, not fixed by a model
 
+Since 12 December 2026, section 5 of the contract states the as-built behaviour for the other
+team. "Stated" below means documented there, not agreed.
+
 | # | Difference | Status | Recorded in |
 | --- | --- | --- | --- |
-| 14 | `GET /v1/events` also answers 400 for a malformed query; `POST /v1/webhooks` also answers 400; a duplicate metric sample is 200 | Not in an agreed contract row | `phase6_interface_model.md` section 6 |
-| 15 | Report reads append EVENT_VIEWED (Rule 7) | Row A8, proposed by us, not agreed; kept at the team's decision on 10 December 2026 | interface model sections 5 and 6 |
-| 16 | `GET /v1/meta`, `GET /v1/me`, `GET /v1/test/clock` and the `/system/v1` prefix | Additive, in no agreed row; `/v1/meta` reports phases `[3, 4, 5]` | interface model section 5 |
-| 17 | The deadline counts from the first disposition, not from awareness as in Article 73(2) | Q-5, assumed by us, not agreed | behaviour model section 2 |
-| 18 | Lists and the export append no view entry | Q-4, assumed by us, not agreed | INV-8 |
-| 19 | The application role can UPDATE 13 tables, and `detected_at`, `retain_until`, the harm field confirmations and the sample values can change undetected | LIM-26. The assurance case names 3 tables; `tools/m7_grants.sql` lists 12 and leaves out `record_key` | security model section 10 |
+| 14 | `GET /v1/events` also answers 400 for a malformed query; `POST /v1/webhooks` also answers 400; a duplicate metric sample is 200 | Stated in contract sections 5.12, 5.9 and 5.8; not agreed | `phase6_interface_model.md` section 6 |
+| 15 | Report reads append EVENT_VIEWED (Rule 7) | Row A8, proposed by us, not agreed; kept at the team's decision on 10 December 2026; repeated in contract section 5.4 | interface model sections 5 and 6 |
+| 16 | `GET /v1/meta`, `GET /v1/me`, `GET /v1/test/clock` and the `/system/v1` prefix | Stated in contract section 5.14 as row A9, not agreed; `/v1/meta` reports phases `[3, 4, 5]` (decision CA-3) | interface model section 5 |
+| 17 | The deadline counts from the first disposition, not from awareness as in Article 73(2) | Q-5, assumed by us, not agreed; repeated in contract section 5.6 | behaviour model section 2 |
+| 18 | Lists and the export append no view entry | Q-4, assumed by us, not agreed; repeated in contract section 5.4 | INV-8 |
+| 19 | The application role can UPDATE 13 tables, and `detected_at`, `retain_until`, the harm field confirmations and the sample values can change undetected | LIM-26, which now names the 13 tables; `tools/m7_grants.sql` now lists all 13 | security model section 10 |
 | 20 | The projection check does not compare earlier disposition rows, `reviewer_id` or the harm field confirmations | LIM-27 | security model section 7 |
-| 21 | In test mode, the harness `target_url` and webhook URLs may be any address, and the harness has no key | No LIM entry for `target_url` | security model sections 8 and 10 |
-| 22 | The API process holds the owner credential | Not in a LIM entry | security model section 8 |
-| 23 | The docstring of `app/webhooks.py` says every webhook URL appears in the export; the export carries only `url_sha256` (row Δ8) | A stale code comment; code outside `docs/models` is not changed here | this list |
+| 21 | In test mode, the harness `target_url` and webhook URLs may be any address, and the harness has no key | LIM-31 | security model sections 8 and 10 |
+| 22 | The API process holds the owner credential | LIM-32 | security model section 8 |
+| 23 | The docstring of `app/webhooks.py` says every webhook URL appears in the export; the export carries only `url_sha256` (row Δ8) | A stale code comment; code under `app` is not changed here | this list |
+| 24 | A wrong method on a known path is 404, never 405 | Stated in contract section 5.3, proposed, not agreed (decision CA-2) | interface model section 6 |
+| 25 | `pod_spec.txt` names a "signed chain report"; none is produced | Stated deviation, contract section 5.15 (decision CA-9) | interface model section 6 |

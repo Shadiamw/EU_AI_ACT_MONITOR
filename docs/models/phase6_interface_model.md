@@ -5,7 +5,7 @@
 | Title | Interface model: every route, its roles and its answers |
 | Label | Phase 6 final |
 | Date | 12 December 2026 |
-| Checked against | main at `ff567f5` |
+| Checked against | main at `ff567f5`; checks rerun at `d517931` on 13 December 2026 |
 | Purpose | One table of every route the service answers, with its method, path, the roles that may call it and its status codes, derived from the code (`app/main.py`, `app/api/*_routes.py`, `app/auth.py`, `app/errors.py`) and from the role matrix test (`tests/acceptance/test_ac14_role_matrix.py`); the `/system` prefix, the harness routes and the error shapes; and the shared contract's status table. |
 
 The route table below is compared with the running application by
@@ -110,30 +110,38 @@ Error codes used by the code: `MALFORMED_BODY`, `MALFORMED_QUERY`, `RATIONALE_RE
 ## 5. The shared contract's status table
 
 From [docs/contract/pod_contract_phase5.md](../contract/pod_contract_phase5.md), "Status as of
-9 December 2026", with where each row lives in the route table. One row of that table, on a
-sign-off outside the two teams, affects no route and is left out.
+11 December 2026", with where each row lives in the route table. One row of that table, on a
+sign-off outside the two teams, affects no route and is left out. Section 5 of the contract,
+added on 12 December 2026 ([contract_audit_decisions.md](../phase6/contract_audit_decisions.md),
+CA-5), states how the system behaves as built; its statements are not agreed rows unless they
+repeat an agreed row and name it.
 
 | Item | Status | Routes it affects |
 | --- | --- | --- |
-| Base contract (`Contracts Schemas.docx`, `pod_spec.txt`) | The contract; it wins where it differs | Every `/v1` route of `pod_spec.txt` |
+| Base contract (`Contracts Schemas.docx`, `pod_spec.txt`), section 1 of the contract | Wins where section 1 and `Contracts Schemas.docx` differ; the agreed rows of section 2 amend it | Every `/v1` route of `pod_spec.txt` |
 | Rows Δ1 to Δ11 | Agreed by the other team on 22 November 2026 | Report object, report, submission, report list and by id, verification runs, erasure, error codes, `WEBHOOK_REGISTERED` payload, clock bound, dashboard (internal), `--anchor` |
 | Rows A1 to A7 | Agreed by the other team on 22 November 2026 | `/healthz` fields, sample bound, sealed rationale, entry types, event after erasure, reset, disposition on an erased event |
-| Row A8 | Proposed by us, not agreed; no objection was received by the deadline; kept at the team's decision on 10 December 2026 | Each successful `GET /v1/events/{event_id}/report` and `GET /v1/reports/{report_id}` appends EVENT_VIEWED |
+| Row A8 | Proposed by us, not agreed; no objection was received by the deadline; kept at the team's decision on 10 December 2026. Merged into main on 11 December 2026 (pull request 22); live on a deployment from its first redeploy of main after that merge | Each successful `GET /v1/events/{event_id}/report` and `GET /v1/reports/{report_id}` appends EVENT_VIEWED |
 | Q-4 | Position assumed by us, not agreed by the other team | Event lists and the ledger export are not views and append nothing |
 | Q-5 | Position assumed by us, not agreed by the other team | The deadline counts from the first disposition (see the behaviour models) |
 | M6 | Performed by a named member of our team, not the other team | none |
-| Pod interface routes | Additive, not in any agreed row, to be named in the redeploy notice | `GET /v1/meta`, `GET /v1/me`, `GET /v1/test/clock`, the `/system/v1` prefix |
+| Pod interface routes | Additive, not in any agreed row, to be named in the redeploy notice; stated in section 5.14 as row A9, not agreed | `GET /v1/meta`, `GET /v1/me`, `GET /v1/test/clock`, the `/system/v1` prefix |
+| Section 5, statements 5.1 to 5.15 | Stated by us as built, not agreed; 5.3 and the admin-key line of 5.2 are marked proposed | Every route: reset and setup, keys and roles, errors, ledger-appending reads, export, ingest, notifications, clock, lock wait, event list, retention, the Pod routes |
 
 ## 6. Where the system differs from the contract text
 
-Each was checked in the code; none is a change made by this model.
+Each was checked in the code; none is a change made by this model. "Stated" means that section 5
+of the contract now states the behaviour as built: the difference is documented for the other
+team, but it is not agreed.
 
 | Contract text (`pod_spec.txt`) | System | Covered by |
 | --- | --- | --- |
-| `GET /v1/events` errors: 401 | Also 400 `MALFORMED_BODY` for a malformed `since`, `limit`, `offset`, `state` or `type` | not in an agreed row |
-| `GET /v1/events/{event_id}` errors: 404 | Also 401, and 403 for a SYSTEM key | the role matrix (spec section 7), not a contract row |
-| `POST /v1/metrics` 201 | A duplicate sample is 200 with the original ids | not in an agreed row |
-| `POST /v1/webhooks` errors: 422 | Also 400 `MALFORMED_BODY` | not in an agreed row |
+| `GET /v1/events` errors: 401 | Also 400 `MALFORMED_BODY` for a malformed `since`, `limit`, `offset`, `state` or `type` | stated in section 5.12 and 5.5, not agreed |
+| `GET /v1/events/{event_id}` errors: 404 | Also 401, and 403 for a SYSTEM key | stated in section 5.2, not agreed |
+| `POST /v1/metrics` 201 | A duplicate sample is 200 with the original ids | stated in section 5.8, not agreed |
+| `POST /v1/webhooks` errors: 422 | Also 400 `MALFORMED_BODY` | stated in sections 5.5 and 5.9, not agreed |
 | `POST /v1/test/reset` 204 | Can be 500 | row A6 (agreed) |
-| Report reads have no side effect beyond assembly | Each successful read appends EVENT_VIEWED | row A8 (proposed, not agreed) |
-| no discovery or clock-read routes | `GET /v1/meta`, `GET /v1/me`, `GET /v1/test/clock`, `/system/v1` | not in any row |
+| Report reads have no side effect beyond assembly | Each successful read appends EVENT_VIEWED | row A8 (proposed, not agreed), repeated in section 5.4 |
+| no discovery or clock-read routes | `GET /v1/meta`, `GET /v1/me`, `GET /v1/test/clock`, `/system/v1` | stated in section 5.14 as row A9, not agreed |
+| no answer named for a wrong method | 404 `NOT_FOUND`, never 405 | stated in section 5.3, proposed, not agreed |
+| "signed chain report" | No signed chain report; chain heads are stored unsigned on `chain-heads` | stated deviation, section 5.15 |

@@ -5,7 +5,7 @@
 | Title | Security: trust boundaries, actors and authentication, authorisation, data protection, tamper evidence, operational security, threats and known gaps |
 | Label | Phase 6 final |
 | Date | 12 December 2026 |
-| Checked against | main at `ff567f5` |
+| Checked against | main at `ff567f5`; checks rerun at `d517931` on 13 December 2026 |
 | Purpose | One place that states what protects the service, what each control detects or prevents, the evidence for it (a named test, a check output or a file), and what it leaves open. No earlier phase had a security model. Read with [phase6_interface_model.md](phase6_interface_model.md) (routes), [phase6_data_model.md](phase6_data_model.md) (grants and triggers) and `docs/assurance_case.md` (LIM entries). |
 
 Diagram sources [phase6_security_trust_boundaries.mmd](phase6_security_trust_boundaries.mmd) and
@@ -113,7 +113,9 @@ Tests:
 
 ## 5. Grants of the application role
 
-Output of `tools/m7_grants.sql` at head 0011, for the 17 tables it lists.
+Output of `tools/m7_grants.sql` at head 0011, for the 18 tables it lists (the five insert-only
+tables and the thirteen mutable ones; `record_key` was added to its third query by the pull
+request "Phase 6: Documentation sync").
 
 | Table | Privileges |
 | --- | --- |
@@ -131,17 +133,16 @@ Output of `tools/m7_grants.sql` at head 0011, for the 17 tables it lists.
 | `monitored_system` | INSERT, SELECT, UPDATE |
 | `notification` | INSERT, SELECT, UPDATE |
 | `notification_delivery` | INSERT, SELECT, UPDATE |
+| `record_key` | INSERT, SELECT, UPDATE |
 | `sweeper_heartbeat` | INSERT, SELECT, UPDATE |
 | `threshold_version` | INSERT, SELECT, UPDATE |
 | `webhook` | INSERT, SELECT, UPDATE |
 
-`tools/m7_grants.sql` does not list four tables. The schema check compares their grants
-([phase6_data_model.md](phase6_data_model.md) section 1):
+`tools/m7_grants.sql` does not list three tables, which the application role can only read:
+`clock_state`, `harm_context` and `platform_counter` (SELECT only). The schema check compares
+their grants ([phase6_data_model.md](phase6_data_model.md) section 1).
 
-- `record_key`: INSERT, SELECT, UPDATE
-- `clock_state`, `harm_context`, `platform_counter`: SELECT only
-
-So the application role can UPDATE 13 tables, not 12. It holds DELETE and TRUNCATE on no table.
+So the application role can UPDATE 13 tables. It holds DELETE and TRUNCATE on no table.
 The five insert-only tables also have a statement-level trigger, `BEFORE DELETE OR UPDATE`, that
 raises for every role, the owner included. The trigger does not fire on TRUNCATE. Tests:
 
@@ -231,9 +232,9 @@ There is no dependency vulnerability scan, no secret scan and no lock file (`doc
 | A record is erased early | 409 before `retain_until` | `test_nothing_is_erased_before_retain_until` | The application role can UPDATE `retain_until` and `record_key` directly | LIM-26 |
 | Personal data is read from a database copy | Sealing with AES-256-GCM | section 6 tests | The keys sit beside the data, unwrapped | LIM-24 |
 | A test reset hides tampering | `reset_count` on `/healthz`; reset-aware anchor | `test_a_raised_reset_count_with_a_tampered_export_fails` | A reset is explained only against the booked windows | LIM-17 |
-| Anyone resets the deployment | Test mode only; bookings | `docs/tester_access.md` | No key needed through the harness; the published keys allow it too | LIM-03, LIM-17 |
-| The service is used to reach other hosts | Webhook URL check outside test mode | `app/webhooks.py` tests | In test mode, webhooks and the tester's `target_url` reach any address | none |
-| The owner credential leaks through the API process | Fly secrets; no key logged | `app/platform.py` | Owner rights in the API process | none |
+| Anyone resets the deployment | Test mode only; bookings | `docs/tester_access.md` | No key needed through the harness; the published keys allow it too | LIM-03, LIM-17, LIM-31 |
+| The service is used to reach other hosts | Webhook URL check outside test mode | `app/webhooks.py` tests | In test mode, webhooks and the tester's `target_url` reach any address | LIM-31 |
+| The owner credential leaks through the API process | Fly secrets; no key logged | `app/platform.py` | Owner rights in the API process | LIM-32 |
 | An unreviewed change reaches main | CI on pull requests | `ci.yml` | No branch protection: CI is not required | none |
 | The anchor branch is rewritten | Ruleset "chain-head" | GitHub API | Repository admins can change the ruleset | none |
 | A webhook address leaks from the export | Only `url_sha256` in the ledger | `test_webhook_registered_carries_url_sha256_not_url` | The `webhook` row holds the URL in clear | LIM-13 |
@@ -247,9 +248,8 @@ There is no dependency vulnerability scan, no secret scan and no lock file (`doc
 
   Changes to columns the projection check does not replay go undetected.
 - **The projection check is narrow (LIM-27).** It replays seven entry types and compares only the columns listed in section 7.
-- **The owner credential is present in the API process** (section 8).
-- **The harness and `/v1/test/*` are open on the deployment** because it runs in test mode with published keys. The harness has no key at all, and the tester's `target_url` has no address check. No LIM entry names the `target_url` gap.
-- **`tools/m7_grants.sql` leaves out `record_key`**, and its comment says "twelve mutable tables". The thirteenth UPDATE grant is visible only in the full grant list (section 5).
+- **The owner credential is present in the API process** (section 8; LIM-32).
+- **The harness and `/v1/test/*` are open on the deployment** because it runs in test mode with published keys. The harness has no key at all, and the tester's `target_url` has no address check (LIM-31).
 - **`main` has no branch protection** (section 8).
 - **No dependency scan, secret scan or lock file** (B7).
 - **Backup retention is unknown (Q-6).** Erasure is therefore not known to be final.
@@ -275,7 +275,9 @@ Each quoted text is looked up, with whitespace squashed, in the file named.
 | CORS | `fly.toml` | `CORS_ORIGINS = "*"` |
 | Fixed role passwords in the deploy script | `scripts/deploy-fly.sh` | `(same passwords as local compose fixtures)` |
 | Chain head secrets per step | `.github/workflows/chain-head.yml` | `VIEWER_KEY: ${{ secrets.POD_VIEWER_KEY }}` `PUSH_TOKEN: ${{ github.token }}` |
-| m7 lists twelve mutable tables | `tools/m7_grants.sql` | `the twelve mutable tables` |
+| m7 lists thirteen mutable tables | `tools/m7_grants.sql` | `the thirteen mutable tables` `'record_key',` |
 | No scans | `docs/assurance_case.md` | `No dependency vulnerability scan, no secret scan and no automated dependency update is configured.` |
 | LIM-26 | `docs/assurance_case.md` | `The event, harm_field and metric_sample rows are not append-only: the application role can still UPDATE them` |
 | LIM-27 | `docs/assurance_case.md` | `The projection check is narrow` |
+| LIM-31 | `docs/assurance_case.md` | `In test mode the harness needs no key` |
+| LIM-32 | `docs/assurance_case.md` | `The API process holds the owner credential` |

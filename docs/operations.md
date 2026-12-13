@@ -1,4 +1,4 @@
-# Operations note (Phase 5)
+# Operations note (Phase 6)
 
 The operations note of Phase 5 spec 7.5 (Part 3). The ten headings are pinned by the spec. Facts
 about deployment are read from `origin/main` at `d9205f2` (`fly.toml`, `scripts/deploy-fly.sh`,
@@ -74,8 +74,9 @@ run 11, on 1 December 2026 at 21:30 UTC (id 46749580769), logged `reset_count=19
 failed at its anchor step with `anchor: MISMATCH seq=3`, the same failure as runs 3 to 17.
 Commit ea9ecb2 is not on main; `phase6-integration` carries the same two route commits as
 patch-equivalent copies with new hashes, e0194bb and 943c868
-(`docs/phase6/pod_interface_decisions.md`). Run 18 is the last run read for this note; the live
-state after it is not recorded here. The deployer is Bhanu Adaveni.
+(`docs/phase6/pod_interface_decisions.md`). Runs 19 and 20 failed. Run 21, on 12 December 2026
+(id 49010509433), was green and logged `version=83071fc` (item 5, the note of 12 December 2026);
+the live state after run 21 is not recorded here. The deployer is Bhanu Adaveni.
 
 **Deploying with a version.** After the merge into main, the redeploy uses the direct command,
 not the whole script (Phase 6 specification, section 5):
@@ -187,8 +188,13 @@ not part of the redeploy. When it is run for a later first deploy, it passes
 stage 2 results (Phase 6 specification, decision D5 and Part 3 Rule 15). After it, main is one
 commit ahead while `/healthz` still shows the earlier commit. That is expected and needs no
 redeploy: the image copies only `pyproject.toml`, `alembic.ini`, `app`, `migrations`, `tools`,
-`tests`, `scripts` and `pod_spec.txt` (Dockerfile lines 11 to 17), and that merge may change none
-of them.
+`tests`, `scripts` and `pod_spec.txt` (Dockerfile lines 11 to 17). Since 83071fc, main has
+changed two files that the image copies, and no other: `tests/phase6/test_documents.py` (pull
+request 26) and `tools/m7_grants.sql` (pull request "Phase 6: Documentation sync"). Neither is
+imported or run by the service: the in-service suite runs only `tests/acceptance`
+(`app/suite_runner.py`), and `tools/m7_grants.sql` is run by hand for check M7. So
+`git diff 83071fc origin/main --stat` shows documents plus those two files, and the service built
+from main behaves as the one built from 83071fc.
 
 **Health-check path.** Fly checks `GET /livez`, which answers 200 while the process serves HTTP
 and touches no database. `GET /healthz` is 503 when the database is unreachable or the sweeper
@@ -197,6 +203,8 @@ the API for a worker or database problem. Neither path checks ledger integrity: 
 ledger is not fixed by a restart, so it is an alert (A1), never a failed health check (spec 6.5).
 
 ## 3. Health signals
+
+The full list of metrics is [docs/models/phase6_monitoring_model.md](models/phase6_monitoring_model.md).
 
 **`GET /healthz`** (no key; 200, or 503 as above). The first four fields are unchanged from
 Phase 4; the last four are Phase 5 (spec 6.5).
@@ -371,8 +379,10 @@ its rules `deletion` and `non_fast_forward`. Who may dispatch the workflow by ha
 The repository variable `POD_BASE_URL`, the secret `POD_VIEWER_KEY` and the branch `chain-heads`
 all exist (decisions 311, 312). The run of 1 December 2026 at 21:30 UTC (run 11, id 46749580769)
 downloaded the export with HTTP 200. On 10 December 2026 `chain-heads` was at `62c3991`, the
-new-series run of 22 November 2026 (run 2, id 45083092748). The workflow runs from main, so the Phase 6 version above
-runs only once it is merged into main.
+new-series run of 22 November 2026 (run 2, id 45083092748); on 12 December 2026 it was at
+`adc1f55`, written by run 21 (the note of 12 December 2026 below). The workflow runs from main,
+and the Phase 6 version above has run from main since the merge of 11 December 2026 (pull
+request 22).
 
 **A restart must be explained by a booked reset.** Rule 4 accepts a restart on a raised
 `reset_count` alone. That counter is raised only by `POST /v1/test/reset`, which any holder of the
@@ -479,7 +489,9 @@ needs a manual restart: the next run restarts the series itself under Rule 4, an
 then compared with the bookings as above. A run by hand with `new_series: true` is only for a
 first series, when `heads.jsonl` has no head line and every anchor run fails with "no head line
 in heads file (a new series is started by hand)". `chain-heads` has had a head line since 22
-November 2026 (line 2 at `62c3991`), so this runbook is not needed while that file stays.
+November 2026 (line 2, written at `62c3991`; on 12 December 2026 the branch was at `adc1f55`,
+with a restart line and a second head line after it), so this runbook is not needed while that
+file stays.
 
 - (a) Confirm from the failed run's log that it failed because `heads.jsonl` has no head line.
   If it failed for any other reason, do not start a series.

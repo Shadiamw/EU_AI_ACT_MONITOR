@@ -5,7 +5,7 @@
 | Title | Context diagram: actors, external systems and the data that crosses each boundary |
 | Label | Phase 6 final |
 | Date | 12 December 2026 |
-| Checked against | main at `ff567f5` |
+| Checked against | main at `ff567f5`; checks rerun at `d517931` on 13 December 2026 |
 | Purpose | Who and what is outside the monitor, and exactly which data crosses each boundary. Supersedes `context-diagram-phase5.mmd`: it adds the other team's tester and the staff harness as separate actors, the Pod interface routes and the `/system/v1` prefix, Rule 7, the Fly platform and the deployer, and names the data on every edge. |
 
 Source [phase6_context_diagram.mmd](phase6_context_diagram.mmd); images

@@ -5,7 +5,7 @@
 | Title | Data model: every table at migration head 0011 |
 | Label | Phase 6 final |
 | Date | 12 December 2026 |
-| Checked against | main at `ff567f5` |
+| Checked against | main at `ff567f5`; checks rerun at `d517931` on 13 December 2026 |
 | Purpose | Every table at head 0011 with its columns, keys, constraints, indexes and triggers, and the application role's grants; what each table holds and which rows are insert-only or mutable. Replaces the two-file schema of Phase 4 and Phase 5 (`model2-data-schema-phase4.mmd` plus `model2-data-schema-phase5.mmd`) with one diagram of all 21 tables. |
 
 Diagram: [phase6_data_schema.mmd](phase6_data_schema.mmd) (source),

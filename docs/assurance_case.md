@@ -337,7 +337,9 @@ returns a 500 (LIM-23).
 LIM-01 to LIM-15 are from the Phase 5 specification, section 1.2. LIM-16 to LIM-25 are named in
 the Final Cycle specification only as far as quoted here. LIM-26 to LIM-30 come from the audit of
 main at 767d657 and are known limitations by the team's decision of 10 December 2026; each keeps
-its criterion partial in [traceability.md](traceability.md).
+its criterion partial in [traceability.md](traceability.md). LIM-31 and LIM-32 come from the
+Phase 6 security model, checked against main at ff567f5 on 12 December 2026; they change no
+status in traceability.md.
 
 | LIM | Text | Where it bears |
 | --- | --- | --- |
@@ -361,8 +363,10 @@ its criterion partial in [traceability.md](traceability.md).
 | LIM-23 | A lock wait returns a 500 | B7 |
 | LIM-24 | The per-event data keys are unwrapped | B3, B4 |
 | LIM-18, LIM-19, LIM-21, LIM-22, LIM-25 | Text not supplied to the agent that wrote this file | none stated |
-| LIM-26 | The event, harm_field and metric_sample rows are not append-only: the application role can still UPDATE them, and `detected_at`, `retain_until`, a harm field's `confirmed_by` and `evidence`, and a sample's value can be changed without detection. DELETE is revoked by migration 0011 | A3, A4 |
+| LIM-26 | The event, harm_field and metric_sample rows are not append-only: the application role can still UPDATE them, and `detected_at`, `retain_until`, a harm field's `confirmed_by` and `evidence`, and a sample's value can be changed without detection. DELETE is revoked by migration 0011. The application role holds UPDATE on 13 tables, including `record_key` ([phase6_security_model.md](models/phase6_security_model.md) section 5) | A3, A4 |
 | LIM-27 | The projection check is narrow: it compares the event's state, deadline, system and metric values, the number of disposition rows and the latest row only, the harm field statuses and the report hashes. An earlier disposition row, the reviewer (`reviewer_id`) of every disposition row, the latest included, and every harm field confirmation are not compared; such disposition edits need the database owner with the blocking trigger disabled | A3, A4 |
 | LIM-28 | The retest of AC-04 at a 5 minute bound checks only the `within_bound` label on a latency the test sets; no test measures a delivery against that bound | A1 |
 | LIM-29 | A notification with no matching webhook gets no delivery row and raises no alert: alert A4 in `app/ops.py` reads only PENDING delivery rows | A1 |
 | LIM-30 | The risk indicator before classification is shown only by the console; its test checks the console's source strings, and no one has observed it as a reviewer sees it | A2 |
+| LIM-31 | In test mode the harness needs no key: `POST /system/test/setup` resets the whole database, and `POST /tester/test/setup` makes the service POST to any http(s) `target_url` without an address check and returns up to 500 characters of the target's answer in its error ([phase6_security_model.md](models/phase6_security_model.md) sections 8 and 10) | B1, B2 |
+| LIM-32 | The API process holds the owner credential (`DATABASE_ADMIN_URL`) for test reset and the clock offset (`app/platform.py`), so code run in the API process has the owner's rights, including disabling the blocking triggers ([phase6_security_model.md](models/phase6_security_model.md) section 8) | A3, B2, B5 |

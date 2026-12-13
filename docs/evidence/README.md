@@ -35,5 +35,7 @@ agent-built tool that resets the deployment, and it runs only in stage 2.
 The Compose-stack output of `tools/m7_grants.sql` of 6 December 2026, before migration 0011,
 is in `docs/phase6/part3_decisions.md`; it shows the five insert-only tables only. The expected
 output since migration 0011 is `migration_0011/m7_after.txt`: the same five tables and
-triggers, and SELECT, INSERT and UPDATE with no DELETE on the twelve mutable tables. The
-deployer re-runs the same SQL on the deployed database for M7.
+triggers, and SELECT, INSERT and UPDATE with no DELETE on the twelve mutable tables that the
+file listed on 10 December 2026. Since the pull request "Phase 6: Documentation sync" the
+third query also lists `record_key`, so it shows thirteen mutable tables, each with SELECT,
+INSERT and UPDATE and no DELETE. The deployer re-runs the same SQL on the deployed database for M7.
