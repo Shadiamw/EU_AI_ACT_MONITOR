@@ -501,7 +501,7 @@ from the repository root. A partly filled row fails
 | AC-13 | M3 | AI agent | 2026-12-13 | 83071fc | docs/evidence/2026-12-13-83071fc/m3/m3-u1-u8.md | fail |
 | AC-07 | M4 | AI agent | 2026-12-13 | 83071fc | docs/evidence/2026-12-13-83071fc/m4/result.md | pass |
 | AC-18 | M5 | AI agent | 2026-12-13 | 83071fc | docs/evidence/2026-12-13-83071fc/m5/result.md | pass |
-| AC-16 | M6 | | | | | |
+| AC-16 | M6 | Arvind Rajagopalan | 2026-12-13 | 83071fc | docs/evidence/2026-12-13-83071fc/m6/m6-trace.md | pass |
 | AC-06 | M7 | | | | | |
 | REQ-06 | ANCHOR | AI agent | 2026-12-13 | 83071fc | docs/evidence/2026-12-13-83071fc/anchor/anchor.md | pass |
 | REQ-14 | DEPLOY | AI agent | 2026-12-13 | 83071fc | docs/evidence/2026-12-13-83071fc/deploy/deploy.md | pass |
