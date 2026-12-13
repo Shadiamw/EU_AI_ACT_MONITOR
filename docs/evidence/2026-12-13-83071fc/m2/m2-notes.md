@@ -21,7 +21,10 @@ Health panel
   valid, 3 entries (before the two breach events).
 - Dashboard requests at about 32, 62 and 92 s after page load; none after the panel was
   scrolled away at 107 s, up to 172 s.
-- Hidden tab: PENDING. Opening another tab from the agent left the page "visible".
+- Hidden tab: the requester switched tabs. The page logged hidden at 281 s and visible at 365 s
+  after load (84 s). No dashboard request started in between. Requests started at 277 s (before)
+  and 365 s (on return). Seen earlier while visible: 205 s and 235 s, 30 s apart.
+  Times are from the page's visibilitychange event and resource timing, not the network tab.
 - Stop after a failed call: not observed (no step for it).
 
 About the screenshots

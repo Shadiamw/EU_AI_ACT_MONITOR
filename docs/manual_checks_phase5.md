@@ -497,7 +497,7 @@ from the repository root. A partly filled row fails
 | --- | --- | --- | --- | --- | --- | --- |
 | AC-02 | M1 | AI agent | 2026-12-13 | 83071fc | docs/evidence/2026-12-13-83071fc/m1/result.md | pass |
 | AC-09 | M2, the AC-09 half | AI agent | 2026-12-13 | 83071fc | docs/evidence/2026-12-13-83071fc/m2/result.md | pass |
-| M2 panels | M2, the panel half | | | | | |
+| M2 panels | M2, the panel half | AI agent | 2026-12-13 | 83071fc | docs/evidence/2026-12-13-83071fc/m2/result.md | pass |
 | AC-13 | M3 | | | | | |
 | AC-07 | M4 | AI agent | 2026-12-13 | 83071fc | docs/evidence/2026-12-13-83071fc/m4/result.md | pass |
 | AC-18 | M5 | AI agent | 2026-12-13 | 83071fc | docs/evidence/2026-12-13-83071fc/m5/result.md | pass |
