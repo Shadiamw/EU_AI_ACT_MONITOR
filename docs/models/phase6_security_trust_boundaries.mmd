@@ -1,31 +1,40 @@
 ---
-title: "Security 1: trust boundaries and data flow (Phase 6 final, main ff567f5, 12 December 2026)"
+title: "Security 1: trust boundaries and data flow (Phase 6 final, main d73d0e0, 13 December 2026)"
 ---
 %% Title: Security 1: trust boundaries and data flow
 %% Label: Phase 6 final
-%% Date: 12 December 2026
-%% Checked against: main ff567f5
-%% Purpose: the trust boundaries the data crosses, how each caller is authenticated, and where secrets and the published test keys live (phase6_security_model.md).
+%% Date: 13 December 2026
+%% Checked against: main d73d0e0
+%% Purpose: the trust boundaries the data crosses, how each caller is authenticated, the data stores, the outbound calls, and where secrets and the published test keys live (phase6_security_model.md).
 %% Source of the PNG and SVG beside it; rendered with mermaid-cli 11.4.2 (see phase6_models.md).
+%% Flows are numbered F1 to F14; the legend inside the picture states each one.
 flowchart LR
     subgraph Z0["Zone 0: Internet, untrusted"]
         SYSK["Monitored system<br/>SYSTEM key"]
         HUM["Reviewer and viewer<br/>REVIEWER or VIEWER key"]
-        TST["Testers and staff harness<br/>no key on /system/test and /tester"]
-        ANY["Anyone<br/>/healthz, /livez, /v1/meta, /pod_spec.txt, /ui/"]
-        RCV["Webhook receivers"]
+        TST["Testers and staff harness<br/>no key on the harness routes;<br/>a published key on /system/v1/*"]
+        ANY["Anyone<br/>/healthz, /livez, /v1/meta,<br/>/pod_spec.txt, /ui/"]
     end
-    subgraph Z1["Zone 1: Fly app, HTTPS forced (TB1)"]
-        PFX["/system prefix rewrite<br/>(reaches every /v1 route)"]
-        AUTH["Bearer key: SHA-256 digest compared<br/>with every api_key digest (401, then 403)"]
-        TM["Test-mode gate: ENVIRONMENT=test<br/>else 404 before any key check"]
-        APP["Route handlers and worker"]
+    subgraph Z1["Zone 1: Fly app eu-ai-act-monitor-api, HTTPS forced (TB1)"]
+        subgraph APIP["API process (Fly process api: uvicorn app.main:app)"]
+            PFX["/system prefix rewrite: only /system/v1/*,<br/>/system/healthz, /system/livez"]
+            TM["Test-mode gate on /v1/test/*:<br/>404 before any key check unless ENVIRONMENT=test"]
+            AUTH["Bearer key: SHA-256 digest compared<br/>with every api_key digest (401, then 403)"]
+            HR["Harness router /system/test*, /tester/test*:<br/>no key; 404 unless ENVIRONMENT=test"]
+            H["Route handlers"]
+        end
+        WRK["Worker process (Fly process worker: app.worker):<br/>sweeper, reminders, deliveries, nightly run"]
+        REL["Release command prepare"]
         ENVV["Environment: fly.toml [env] test keys (public);<br/>Fly secrets DATABASE_URL, DATABASE_ADMIN_URL"]
     end
     subgraph Z2["Zone 2: Fly Postgres (TB2)"]
         APPR["monitor_app: SELECT, INSERT; UPDATE on 13 tables;<br/>no DELETE, no TRUNCATE"]
         OWN["monitor_owner: migrations, reset, seed, clock"]
-        TRG["Insert-only triggers on 5 tables"]
+        TRG["Insert-only triggers on 5 tables: ledger_entry, disposition,<br/>report, report_submission, ledger_verification_run"]
+        LED[("ledger_entry: the hash chain")]
+        EVT[("event, harm_field, metric_sample and the other<br/>mutable tables: UPDATE held")]
+        REP[("report, report_submission:<br/>sealed report bytes and their hashes")]
+        WHK[("webhook: URL stored in clear;<br/>the ledger keeps url_sha256")]
         KEYS["record_key: per-event AES-256-GCM keys, unwrapped"]
     end
     subgraph Z3["Zone 3: GitHub (TB3)"]
@@ -33,20 +42,41 @@ flowchart LR
         CHB["chain-heads branch: ruleset blocks<br/>deletion and force-push"]
         MAINB["main: no branch protection"]
     end
-    SYSK --> PFX
-    HUM --> PFX
-    TST --> PFX
-    ANY --> APP
+    subgraph Z4["Zone 4, TB4: the Fly app and outside receivers"]
+        RCV["Webhook receivers"]
+        TGT["Hosts named by a tester's target_url"]
+    end
+    subgraph LEG["Legend"]
+        LEGT["F1 /v1 requests with a key<br/>F2 /system/v1/* rewritten to /v1/*, then the key check;<br/>/system/healthz, /system/livez to the open routes<br/>F3 /v1/test/* through the gate, then the key check<br/>F4 harness calls, served directly, never rewritten<br/>F5 open routes<br/>F6 application role (DATABASE_URL)<br/>F7 owner role (DATABASE_ADMIN_URL): test reset, clock offset<br/>F8 owner role: migrations and seed<br/>F9 webhook deliveries and retries<br/>F10 verification ping on registration; deliveries on a clock advance<br/>F11 POST target_url/test/setup: http or https and a host only,<br/>no address check; up to 500 characters of the answer returned<br/>F12 Chain head download with the viewer key over HTTPS<br/>F13 head lines committed to chain-heads<br/>F14 workflow code runs from main"]
+    end
+    SYSK -- F1 --> AUTH
+    HUM -- F1 --> AUTH
+    TST -- F2 --> PFX
     PFX --> AUTH
-    PFX --> TM
-    AUTH --> APP
-    TM --> APP
-    ENVV -.-> APP
-    APP -- "application role" --> APPR
-    APP -- "owner role: reset, clock, prepare" --> OWN
+    PFX --> H
+    HUM -- F3 --> TM
+    TM --> AUTH
+    TST -- F4 --> HR
+    ANY -- F5 --> H
+    AUTH --> H
+    HR --> H
+    ENVV -.-> APIP
+    ENVV -.-> WRK
+    H -- F6 --> APPR
+    WRK -- F6 --> APPR
+    H -- F7 --> OWN
+    REL -- F8 --> OWN
     APPR --> TRG
+    APPR --> LED
+    APPR --> EVT
+    APPR --> REP
+    APPR --> WHK
     APPR --> KEYS
-    APP -- "HTTPS POST, URL stored in clear,<br/>ledger keeps url_sha256" --> RCV
-    CHW -- "viewer key over HTTPS" --> AUTH
-    CHW --> CHB
-    MAINB -. "workflow code runs from main" .-> CHW
+    TRG -.- LED
+    TRG -.- REP
+    WRK -- F9 --> RCV
+    H -- F10 --> RCV
+    HR -- F11 --> TGT
+    CHW -- F12 --> AUTH
+    CHW -- F13 --> CHB
+    MAINB -. F14 .-> CHW

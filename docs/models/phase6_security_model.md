@@ -31,7 +31,7 @@ and SVG.
 | TB1 | Internet and the Fly app | HTTPS requests from the monitored system, reviewers, viewers, testers, the console and the Chain head workflow | HTTPS forced (`fly.toml`); Bearer key on every `/v1` route except `/v1/meta`; test-mode gate on the test and harness routes |
 | TB2 | The app processes and PostgreSQL | SQL | Two roles: the application role (`DATABASE_URL`) for requests and the worker; the owner role (`DATABASE_ADMIN_URL`) for `prepare`, test reset and the clock offset |
 | TB3 | GitHub and the Fly app | The Chain head download (viewer key) | Viewer key as an Actions secret, given to one step; export kept on the runner |
-| TB4 | The Fly app and outside receivers | Webhook POSTs from the worker; harness calls to a tester's `target_url` | Webhook URL check (strict outside test mode only); no check on a harness `target_url` (section 10) |
+| TB4 | The Fly app and outside receivers | Webhook POSTs from the worker, and from the API process for the ping on registration and for deliveries on a test clock advance; harness calls to a tester's `target_url` (`POST /tester/test/setup`) | Webhook URL check (strict outside test mode only); no check on a harness `target_url` (section 10) |
 
 ## 2. Actors and authentication
 
