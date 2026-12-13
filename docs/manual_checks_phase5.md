@@ -506,4 +506,4 @@ from the repository root. A partly filled row fails
 | REQ-06 | ANCHOR | | | | | |
 | REQ-14 | DEPLOY | | | | | |
 | REQ-16 | BACKUP | | | | | |
-| REQ-12 | ARTICLES | | | | | |
+| REQ-12 | ARTICLES | AI agent | 2026-12-13 | 83071fc | docs/evidence/2026-12-13-83071fc/articles/articles.md | pass |
