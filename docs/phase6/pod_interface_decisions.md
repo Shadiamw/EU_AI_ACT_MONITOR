@@ -56,8 +56,8 @@ repository's history; where a fact comes from somewhere else, it says so.
    on 22 November 2026. Row A8 is proposed by us, not agreed; no objection was received by the deadline; kept at the team's decision on 10 December 2026. None of these
    rows covers the three routes or the prefix (`docs/contract/pod_contract_phase5.md`).
 
-7. **Not yet announced.** The routes and the prefix have not yet been announced to the other
-   team. They are to be named in the redeploy notice.
+7. **Announced.** The three routes and the `/system/v1` prefix were announced to the other team
+   in a follow-up email to the keys email, after the redeploy.
 
 8. **Limitations.** Recorded on 10 December 2026 by the Part 4 agent, at the user's
    instruction.

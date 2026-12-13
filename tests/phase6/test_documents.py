@@ -555,8 +555,8 @@ A8_KEPT = (
 )
 # Until 12 December 2026 every A8 passage said Rule 7 was "not live until the merge into main
 # and the redeploy". Pull request 22 merged it into main on 11 December 2026, so the contract
-# documents and the assurance case now state the merge (contract audit decision CA-7). The
-# reflection notes and the Part 4 decisions are dated records and keep the old phrase.
+# documents, the assurance case and the reflection notes now state the merge (contract audit
+# decision CA-7). The Part 4 decisions are a dated record and keep the old phrase.
 A8_NOT_LIVE = "not live until the merge into main and the redeploy"
 A8_LIVE = (
     "and into main on 11 December 2026 (pull request 22)",
@@ -565,7 +565,7 @@ A8_LIVE = (
 )
 A8_STATUS = (A8_KEPT, *A8_LIVE)
 A8_DATED_STATUS = (A8_KEPT, A8_NOT_LIVE)
-A8_DATED_PASSAGES = ("reflection notes", "part4_decisions.md baseline")
+A8_DATED_PASSAGES = ("part4_decisions.md baseline",)
 A8_HELD = (
     "held until",
     "built and held",
