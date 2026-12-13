@@ -15,6 +15,11 @@ Performed by an AI agent, 2026-12-13, read only (no workflow was started).
 - Booked windows: `docs/evidence/bookings.md` recorded none before 2026-12-13, so no booked window
   covers the resets behind that restart. Recorded only; it does not change the result.
 
-Result: **fail**, by the rule "the first scheduled run after the merge is green and the file gained a
-restart line". The restart line exists and a later run is green. If the team means the first green
-run, or a different approved merge, the result changes; that is the user's decision.
+Reading applied: on 2026-12-13 the user decided that the run to read is the first GREEN scheduled
+run after the merge, not the first scheduled run. That is the run of 2026-12-12 18:31:55 UTC
+(49010509433), which is green and whose `heads.jsonl` lines are a `series_restart` line followed by a
+head line. The earlier scheduled run of 2026-12-11 failed and is listed above; it is not hidden by
+this reading.
+
+Result: **pass** under that reading (the first green run is green and the file gained a restart
+line). Under the stricter reading, "the first scheduled run after the merge", it would be fail.
