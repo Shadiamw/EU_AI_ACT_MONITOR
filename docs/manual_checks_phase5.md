@@ -468,11 +468,12 @@ Steps:
 4. Confirm INSERT and SELECT only on `ledger_entry`, `disposition`, `report`,
    `report_submission` and `ledger_verification_run`, and one UPDATE/DELETE-blocking
    trigger on each.
-5. Confirm SELECT, INSERT and UPDATE, and no DELETE, on each of the twelve mutable tables
+5. Confirm SELECT, INSERT and UPDATE, and no DELETE, on each of the thirteen mutable tables
    that the third query lists: `api_key`, `breach_series`, `escalation`, `event`,
    `harm_field`, `metric_sample`, `monitored_system`, `notification`,
-   `notification_delivery`, `sweeper_heartbeat`, `threshold_version` and `webhook`.
-   Migration 0011 revoked DELETE on them on 10 December 2026. UPDATE is still held: that is
+   `notification_delivery`, `record_key`, `sweeper_heartbeat`, `threshold_version` and
+   `webhook`. Migration 0011 revoked DELETE on twelve of them on 10 December 2026;
+   `record_key` never had DELETE (migration 0009). UPDATE is still held: that is
    a known limitation (LIM-26 in `docs/assurance_case.md`), not a failure of M7. A DELETE
    row on any of them means migration 0011 has not run on the deployed database: the check
    fails.

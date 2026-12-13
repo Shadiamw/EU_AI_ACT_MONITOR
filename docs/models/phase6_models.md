@@ -5,7 +5,7 @@
 | Title | Phase 6 final models: index of the models, the shared artifacts, the diagrams, the checks and how to rebuild the exports |
 | Label | Phase 6 final |
 | Date | 12 December 2026 |
-| Checked against | main at `ff567f5` |
+| Checked against | main at `ff567f5`; checks rerun at `d517931` on 13 December 2026 |
 | Purpose | The entry point to the final models. Each model below was compared with the implementation by a repeatable check, and the raw outputs are in [consistency/](consistency/README.md). The Phase 5 models ([phase5_models.md](phase5_models.md) and the `*-phase5.mmd` diagrams) and the Phase 4 models are kept as the record of their phase; each Phase 5 file has one added line at the top that points here. [phase5_design_requirements.md](phase5_design_requirements.md) is not a model: the harness reads it (`app/harness_model.py`), so it is unchanged. |
 
 All the models are also in one file, [exports/phase6_models.pdf](exports/phase6_models.pdf). Its appendix shows every diagram again at full page width.
@@ -14,10 +14,12 @@ All the models are also in one file, [exports/phase6_models.pdf](exports/phase6_
 
 | Artifact | Path on main | Version label | Purpose |
 | --- | --- | --- | --- |
-| Pod contract | `docs/contract/pod_contract_phase5.md`, with `docs/contract/phase5/delta.md`, `agreement.md` and `a8_request.md` | Phase 5 consolidated; "Status as of 9 December 2026" (last changed in `b4c9943`, 10 December 2026) | The agreement between the two teams, with Δ1 to Δ11 and A1 to A7 agreed, A8 proposed, and Q-4 and Q-5 assumed |
-| Report schema | `docs/contract/phase5/report.schema.json` | `schema_version` `pod-h-report-1`, JSON Schema Draft 2020-12 (last changed in `059dd1c`) | The Report object of row Δ1 |
-| Pod specification | `pod_spec.txt`, also served at `GET /pod_spec.txt` | No label in the file; last changed in `60d8d08`, 18 October 2026. `GET /v1/meta` reports `interface_version` `1.0.0-draft` | The base routes and requirements REQ-01 to REQ-15 |
-| Tester access note | `docs/tester_access.md` | No label; last changed in `cb74d21`, 11 December 2026 | How a tester uses `/system` and `/tester` |
+| Pod contract | `docs/contract/pod_contract_phase5.md`, with `docs/contract/phase5/delta.md`, `agreement.md` and `a8_request.md` | Phase 5 consolidated; "Status as of 11 December 2026" (last changed in `5af801e`, pull request 26) | The agreement between the two teams: Δ1 to Δ11 and A1 to A7 agreed, A8 proposed, Q-4 and Q-5 assumed |
+| Contract section 5 | `docs/contract/pod_contract_phase5.md`, "## 5. As-built behaviour stated by Pod H", 5.1 to 5.15 | Added on 12 December 2026 (`5af801e`) | How the system behaves as built: statements, not agreed rows, except where a statement repeats an agreed row; 5.3 and the admin-key line of 5.2 are proposed; 5.14 states the Pod routes as row A9; 5.15 states that no signed chain report is produced |
+| Contract audit decisions | `docs/phase6/contract_audit_decisions.md` | CA-1 to CA-10, 12 December 2026 (`5af801e`) | Why the contract was corrected and what was left unchanged |
+| Report schema | `docs/contract/phase5/report.schema.json` | `schema_version` `pod-h-report-1`, JSON Schema Draft 2020-12; its title names row Δ1, agreed 22 November 2026 (`5af801e`) | The Report object of row Δ1 |
+| Pod specification | `pod_spec.txt`, also served at `GET /pod_spec.txt` | No label in the file; last changed in `60d8d08`, 18 October 2026; the Phase 3 base text. `GET /v1/meta` reports `interface_version` `1.0.0-draft` | The base routes and requirements REQ-01 to REQ-15 |
+| Tester access note | `docs/tester_access.md` | No label; last changed in `5af801e` | How a tester uses `/system` and `/tester` |
 
 ## 2. Models
 

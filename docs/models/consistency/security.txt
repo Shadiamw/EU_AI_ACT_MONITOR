@@ -72,6 +72,9 @@ notification | UPDATE
 notification_delivery | INSERT
 notification_delivery | SELECT
 notification_delivery | UPDATE
+record_key | INSERT
+record_key | SELECT
+record_key | UPDATE
 sweeper_heartbeat | INSERT
 sweeper_heartbeat | SELECT
 sweeper_heartbeat | UPDATE
@@ -94,6 +97,7 @@ ok        grants on metric_sample: ['INSERT', 'SELECT', 'UPDATE']
 ok        grants on monitored_system: ['INSERT', 'SELECT', 'UPDATE']
 ok        grants on notification: ['INSERT', 'SELECT', 'UPDATE']
 ok        grants on notification_delivery: ['INSERT', 'SELECT', 'UPDATE']
+ok        grants on record_key: ['INSERT', 'SELECT', 'UPDATE']
 ok        grants on report: ['INSERT', 'SELECT']
 ok        grants on report_submission: ['INSERT', 'SELECT']
 ok        grants on sweeper_heartbeat: ['INSERT', 'SELECT', 'UPDATE']
@@ -136,9 +140,12 @@ ok        CORS: fly.toml says `CORS_ORIGINS = "*"`
 ok        Fixed role passwords in the deploy script: scripts/deploy-fly.sh says `(same passwords as local compose fixtures)`
 ok        Chain head secrets per step: .github/workflows/chain-head.yml says `VIEWER_KEY: ${{ secrets.POD_VIEWER_KEY }}`
 ok        Chain head secrets per step: .github/workflows/chain-head.yml says `PUSH_TOKEN: ${{ github.token }}`
-ok        m7 lists twelve mutable tables: tools/m7_grants.sql says `the twelve mutable tables`
+ok        m7 lists thirteen mutable tables: tools/m7_grants.sql says `the thirteen mutable tables`
+ok        m7 lists thirteen mutable tables: tools/m7_grants.sql says `'record_key',`
 ok        No scans: docs/assurance_case.md says `No dependency vulnerability scan, no secret scan and no automated dependency update is configured.`
 ok        LIM-26: docs/assurance_case.md says `The event, harm_field and metric_sample rows are not append-only: the application role can still UPDATE them`
 ok        LIM-27: docs/assurance_case.md says `The projection check is narrow`
+ok        LIM-31: docs/assurance_case.md says `In test mode the harness needs no key`
+ok        LIM-32: docs/assurance_case.md says `The API process holds the owner credential`
 RESULT facts checked: OK
 RESULT security: OK

@@ -6,9 +6,10 @@
 --
 -- Lists, for CURRENT_USER, the privileges on the five insert-only tables, then every
 -- trigger on those tables whose definition blocks UPDATE and DELETE, then the privileges on
--- the twelve mutable tables. After migration 0011 (10 December 2026) the role holds SELECT,
+-- the thirteen mutable tables. After migration 0011 (10 December 2026) the role holds SELECT,
 -- INSERT and UPDATE on each mutable table and no DELETE; UPDATE is still held, which is a
--- known limitation (docs/assurance_case.md, claim A3).
+-- known limitation (docs/assurance_case.md, claim A3). record_key never had DELETE: migration
+-- 0009 grants it SELECT, INSERT and UPDATE.
 
 SELECT current_user AS role;
 
@@ -58,6 +59,7 @@ WHERE grantee = current_user
       'monitored_system',
       'notification',
       'notification_delivery',
+      'record_key',
       'sweeper_heartbeat',
       'threshold_version',
       'webhook'

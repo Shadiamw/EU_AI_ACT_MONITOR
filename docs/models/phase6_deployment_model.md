@@ -5,7 +5,7 @@
 | Title | Deployment: the Fly app and its machines, PostgreSQL, the release step, settings and secrets, the CI and Chain head workflows, the deploy script, rollback, and who does what |
 | Label | Phase 6 final |
 | Date | 12 December 2026 |
-| Checked against | main at `ff567f5` |
+| Checked against | main at `ff567f5`; checks rerun at `d517931` on 13 December 2026 |
 | Purpose | Shows where each process runs and how a commit of main becomes a running release, and how it is rolled back. Replaces the Phase 5 deployment view ([deployment-phase5.mmd](deployment-phase5.mmd)), which has no Pod interface routes, no `/system/v1` prefix, no rollback and no reset-aware Chain head. Every statement below is read from `fly.toml`, `Dockerfile`, `.github/workflows`, `scripts`, `app/runtime.py`, `docs/operations.md` or the GitHub API; nothing was run against Fly or the deployed service. |
 
 Source [phase6_deployment.mmd](phase6_deployment.mmd); images
@@ -102,14 +102,21 @@ A later redeploy uses only that `fly deploy` command, run from a clean checkout 
 
 The downgrade only grants DELETE back on the twelve tables and changes no data. After the rollback, report reads append nothing again. A rollback to 767d657 also removes the Pod interface routes and the `/system/v1` prefix.
 
-**Deployed version.** This is a dated reading, not a live check: the deployed service was not called. The last head line on `chain-heads` (commit `adc1f55`, Chain head run 49010509433, scheduled, success, 12 December 2026 18:32 UTC) records `app_version` `83071fc` and `reset_count` 200, after a restart line (reset count 0 to 200). `83071fc` is an ancestor of main. `git diff --stat 83071fc ff567f5` lists only:
+**Deployed version.** This is a dated reading, not a live check: the deployed service was not called. On 12 December 2026 the last head line on `chain-heads` (commit `adc1f55`, Chain head run 49010509433, scheduled, success, 18:32 UTC) recorded `app_version` `83071fc` and `reset_count` 200, after a restart line (reset count 0 to 200). `83071fc` is an ancestor of main. `git diff --stat 83071fc ff567f5` lists only:
 
 - `docs/install_and_demo.md`
 - `docs/operations.md`
 - `docs/phase6/part1_decisions.md`
 - `docs/tester_access.md`
 
-So main differs from the recorded deployed build only in documents.
+So at ff567f5 main differed from the recorded deployed build only in documents. Since then two
+files that the image copies (`Dockerfile`: `COPY tests ./tests`, `COPY tools ./tools`) have
+changed on main: `tests/phase6/test_documents.py` (pull request 26) and `tools/m7_grants.sql`
+(pull request "Phase 6: Documentation sync"). The service neither imports nor runs either one:
+the in-service suite runs only `tests/acceptance` (`app/suite_runner.py`), and
+`tools/m7_grants.sql` is run by hand for check M7. So `git diff --stat 83071fc origin/main` now
+shows documents plus those two files, and the service built from main behaves as the one built
+from `83071fc`.
 
 **Who does what.**
 

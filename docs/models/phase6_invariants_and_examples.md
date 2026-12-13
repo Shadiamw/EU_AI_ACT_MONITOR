@@ -5,7 +5,7 @@
 | Title | Invariants (Model 4) and worked examples (Model 5) |
 | Label | Phase 6 final |
 | Date | 12 December 2026 |
-| Checked against | main at `ff567f5` |
+| Checked against | main at `ff567f5`; checks rerun at `d517931` on 13 December 2026 |
 | Purpose | The status of every invariant INV-1 to INV-16 on the final system, each with the test that pins it, and the worked examples of Model 5 with their runner. Updated so that INV-8 and every row that Rule 7, migration 0011 or the Pod interface routes affect is correct. Supersedes the Model 4 tables of `phase4_models.md` section 3 and `phase5_models.md` section 8.4. |
 
 **Status words.** Holds: a test shows it. Holds as assumed: a test shows it, and the reading it

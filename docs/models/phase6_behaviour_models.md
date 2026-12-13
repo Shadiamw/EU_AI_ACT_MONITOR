@@ -5,7 +5,7 @@
 | Title | Behaviour models: state machine, deadline timeline, report read, outbox, nightly verification, Chain head restart |
 | Label | Phase 6 final |
 | Date | 12 December 2026 |
-| Checked against | main at `ff567f5` |
+| Checked against | main at `ff567f5`; checks rerun at `d517931` on 13 December 2026 |
 | Purpose | How the system behaves over time: the event and report state machine (Model 1), the deadline and reminder timeline under assumption Q-5 (Model 3), the report read with Rule 7, the notification outbox and delivery, the nightly verification and the Chain head restart rule. Each is drawn from the code named under it, and the state and tier enumerations are compared with the code by `python docs/models/consistency/check_models.py enums` ([consistency/enums.txt](consistency/enums.txt)). |
 
 Every diagram has its Mermaid source (`.mmd`) beside its `.png` and `.svg`. The Model 3 figure
@@ -94,7 +94,7 @@ read's transaction, after REPORT_ASSEMBLED on a first read. Refused reads and th
 nothing. The append takes the ledger advisory lock and holds it to the commit, so concurrent
 reads serialize, and a wait longer than `LOCK_TIMEOUT` (5 s on Fly and in compose) gives 500.
 Rule 7 is in main at `ff567f5`; the Chain head run of 12 December 2026 recorded the deployed
-`app_version` as `83071fc`, whose service code main shares (section 7 of the deployment model).
+`app_version` as `83071fc`, whose service code main shares (section 5 of the deployment model, "Deployed version").
 
 | Behaviour | Tests |
 | --- | --- |

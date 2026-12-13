@@ -5,7 +5,7 @@
 | Title | Monitoring: every metric the service exposes or logs, who can see it, and what acts on it |
 | Label | Phase 6 final |
 | Date | 12 December 2026 |
-| Checked against | main at `ff567f5` |
+| Checked against | main at `ff567f5`; checks rerun at `d517931` on 13 December 2026 |
 | Purpose | One list of the service's metrics. `docs/operations.md` items 3 to 5 describe `/healthz`, the dashboard, the alerts and the nightly and anchor runs, but they do not list the notification latency and `within_bound`, the request log, the in-process counters, or the Chain head result. This model lists all of them together and separates what callers can read through the interface (customer-facing) from what is only in the logs or the process (internal). For what to do on each alert, `docs/operations.md` item 4 stays the runbook. |
 
 **Check.** `python docs/models/consistency/check_models.py monitoring` checks four lists against the code
