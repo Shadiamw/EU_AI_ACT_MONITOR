@@ -11,8 +11,9 @@ requirement and criterion is computed in [traceability.md](traceability.md), not
 **Who performed which checks.** The manual checks M1 to M5 and the ANCHOR, DEPLOY and ARTICLES
 rows of the results table in [manual_checks_phase5.md](manual_checks_phase5.md) are to be
 performed by an AI agent (the Part 3 agent), not by a person, and each is to be recorded there as
-performed by an AI agent. On 10 December 2026 the results table is empty: no manual check result
-is recorded yet.
+performed by an AI agent. On 10 December 2026 the results table is empty; on 13 December 2026 it
+records M1, M2, M4, M5, M6, ANCHOR, ARTICLES and DEPLOY as pass and M3 as fail (U1, U6), and the
+M7 and BACKUP rows are empty.
 **Whether a check performed by an AI agent satisfies the wording of each criterion on manual
 checks awaits the instructor's ruling.** M6 is performed by a named member of our team, not by
 the other team. M7 and the backup record are for the deployer. Those checks are performed by
@@ -47,7 +48,8 @@ Evidently service was connected. The repository holds no post-market monitoring 
 sense of Article 72(3), and the service analyses data only against thresholds. Notifications go
 to registered webhooks only (LIM-05, LIM-06). A notification with no matching webhook gets no
 delivery and raises no alert (LIM-29). The delivery bound is tested only as a label on a latency
-the test sets (LIM-28). The first manual check of delivery (M1) is not done.
+the test sets (LIM-28). The first manual check of delivery (M1) passed on 13 December 2026
+(`docs/evidence/2026-12-13-83071fc/m1/result.md`).
 
 ### A2. Article 73: reporting of serious incidents
 
@@ -71,8 +73,8 @@ its method in `Project Requirements.docx` is a manual trace review. `Project Req
 line 295, the Phase 5 demonstration of completion, has the other team run the trace on the
 deployed service. Our team performs it instead: M6 is performed by a named member of our team,
 not by the other team, under the team's decision of 7 December 2026. Its result is to be
-recorded in the results table of [manual_checks_phase5.md](manual_checks_phase5.md); on
-10 December 2026 no result is recorded there.
+recorded in the results table of [manual_checks_phase5.md](manual_checks_phase5.md); M6 passed
+on 13 December 2026 (`docs/evidence/2026-12-13-83071fc/m6/m6-trace.md`).
 
 **Severity.** Confirmed by the user on 30 November 2026: severity counts as confirmed at the
 reviewer's first report request (Phase 5 specification, section 3.1). REQ-12's "when severity
@@ -173,7 +175,8 @@ unreadable, and the chain still verifies.
 **Does not claim.** The six months are tested with a mocked clock, which the requirement calls
 a stated testing limitation. "Permanently" needs the database's backups to age out or be
 destroyed. The Fly Postgres backup retention is **unknown** until the deployer records it in the
-BACKUP row. The after-erasure check on the deployed service (M5) is not done. Clock advances
+BACKUP row. The after-erasure check on the deployed service (M5) passed on
+13 December 2026 (`docs/evidence/2026-12-13-83071fc/m5/result.md`). Clock advances
 past 9999-07-01 are refused (LIM-12).
 
 **Known limitation: `retain_until`.** `retain_until` is a column of the event row, which the
@@ -262,9 +265,9 @@ the deployment's `reset_count` rose from 0 to 190; run 11 read 190 on 1 December
 and failed at its anchor step like runs 3 to 17. Run 18 is the last run these documents read.
 Scheduled run 1 on 22 November 2026 also failed,
 with a git error, before the series began. The submitted Phase 5 report said the nightly
-chain-head run had not yet been seen. The reset-aware check is on the integration branch and takes effect only after
-it is merged into main, because scheduled runs use main. The runs keep failing daily until the
-fix is merged into main. The ANCHOR row is not done. The
+chain-head run had not yet been seen. The reset-aware check reached main through pull request 22 (merge `ff567f5`,
+11 December 2026); scheduled runs 19 and 20 ran before it and failed, and run 21 on 12 December
+2026 was green. The ANCHOR row passed on 13 December 2026 (`docs/evidence/2026-12-13-83071fc/anchor/anchor.md`). The
 resets between 22 November 23:24 UTC and 23 November 13:10 UTC are not fully explained (the
 first part's decisions file calls the count unexplained).
 

@@ -2,11 +2,12 @@
 
 Performed by an AI agent, 2026-12-13, read only (no workflow was started).
 
-- The merge into main the user approved: `83071fc`, 2026-12-11 01:55:32 UTC.
-- Scheduled runs of Chain head since then (`gh run list --workflow chain-head.yml`):
+- `83071fc` reached main through pull request 22 (merge `ff567f5`, 2026-12-11 22:32:52 UTC).
+- Scheduled runs of Chain head since the merge of pull request 20 into `phase6-integration`
+  (2026-12-11 01:55:32 UTC) (`gh run list --workflow chain-head.yml`):
   - 2026-12-11 19:49:53 UTC, **failure**, https://github.com/Shadiamw/EU_AI_ACT_MONITOR/actions/runs/48862330594
   - 2026-12-12 18:31:55 UTC, success, https://github.com/Shadiamw/EU_AI_ACT_MONITOR/actions/runs/49010509433
-- The first scheduled run after the merge is the first one, and it failed. The cause was not read
+- The first of these ran before `83071fc` reached main, and it failed. The cause was not read
   to a conclusion here; the log shows the job's input checks and checkout and no single error line
   was isolated.
 - `heads.jsonl` on `chain-heads` gained, from the second run, one `series_restart` line
@@ -22,4 +23,6 @@ head line. The earlier scheduled run of 2026-12-11 failed and is listed above; i
 this reading.
 
 Result: **pass** under that reading (the first green run is green and the file gained a restart
-line). Under the stricter reading, "the first scheduled run after the merge", it would be fail.
+line). Under the stricter reading, "the first scheduled run after the merge", it is also pass: run
+48862330594 ran main at `767d657`, which lacks `83071fc`, and the first scheduled run with it,
+49010509433, is green.

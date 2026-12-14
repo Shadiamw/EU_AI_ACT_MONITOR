@@ -1,9 +1,10 @@
 # Phase 5 manual checks (spec 10.6; Phase 6 Part 3)
 
 Stage 1 of Phase 6 Part 3 rewrote this file so that an agent or a person can follow each
-check on the deployed service without reading the Final Cycle specification. Stage 2 has
-not started. Every Person, Date, Service version, Evidence file and Result cell below is
-empty on purpose.
+check on the deployed service without reading the Final Cycle specification. Stage 2
+recorded its results on 13 December 2026, version 83071fc: M1, M2, M4, M5, M6, ANCHOR,
+ARTICLES and DEPLOY pass and M3 fails (U1, U6). The M7 and BACKUP rows are still empty. See
+"Results" below for each row's evidence file and stated limits.
 
 A check performed by the Part 3 agent is recorded as performed by an AI agent, never as
 performed by a person.
@@ -26,7 +27,7 @@ the deployment is `tools/evidence_run.py`, and it runs only in Part 3 stage 2.
 | M4 | Part 3 agent | AC-07 confirmation record review on the deployed console. | Each of the four harm fields shows status, confirmer and time, and matches what the reviewer did. |
 | M5 | Part 3 agent | AC-18 chain integrity after erasure, with two exports and `tools/check_erasure_chain.py`. | Personal-data fields become unreadable; the record's position and hash in the tamper-evident chain remain unchanged and still verify. |
 | M6 | A named member of our team | AC-16 trace review on the deployed service, inside a booked window, including the not-serious path and a review of the downloaded report. | One event id per path, consistent across every stage; the path-S report downloaded and reviewed; path N shows no deadline, no reminder, and a refused submission. |
-| M7 | The deployer | AC-06 storage-layer permissions, with `tools/m7_grants.sql` on the deployed database. | The application role has INSERT and SELECT only, and one trigger rejects UPDATE and DELETE, on each of the five insert-only tables; on each of the twelve mutable tables it has SELECT, INSERT and UPDATE and no DELETE (migration 0011). |
+| M7 | The deployer | AC-06 storage-layer permissions, with `tools/m7_grants.sql` on the deployed database. | The application role has INSERT and SELECT only, and one trigger rejects UPDATE and DELETE, on each of the five insert-only tables; on each of the thirteen mutable tables (DELETE revoked on twelve by migration 0011; record_key never had it) it has SELECT, INSERT and UPDATE and no DELETE. |
 
 No M8 row is added.
 
@@ -507,3 +508,27 @@ from the repository root. A partly filled row fails
 | REQ-14 | DEPLOY | AI agent | 2026-12-13 | 83071fc | docs/evidence/2026-12-13-83071fc/deploy/deploy.md | pass |
 | REQ-16 | BACKUP | | | | | |
 | REQ-12 | ARTICLES | AI agent | 2026-12-13 | 83071fc | docs/evidence/2026-12-13-83071fc/articles/articles.md | pass |
+
+Recorded results and their stated limits (all evidence under `docs/evidence/2026-12-13-83071fc/`):
+
+- M1, pass (`m1/result.md`): the console screenshot `m1-console.png` was not taken.
+- M2, pass on both halves (`m2/result.md`): the refusal image is of the earlier gap event; the
+  long tier labels are clipped; the stop after a failed call was not observed live; the tab was
+  hidden for 84 s, not 90.
+- M3, fail on U1 and U6 (`m3/m3-u1-u8.md`): fields 1.2 c and 1.2 d are not in the YYYY-MM-DD
+  format (U1), and `evidence_sha256` is in no ledger entry (U6). The Commission template itself
+  was not supplied; the review assumes the Q-5 position; it is a first run.
+- M4, pass (`m4/result.md`): done by API; the console view was not screenshotted.
+- M5, pass (`m5/result.md`): no limit stated; the deployment was reset afterwards.
+- M6, pass (`m6/m6-trace.md`, with `m6/review.md` and `m6/limits.md`): the review covers the
+  material saved from the booked window of 13 December 2026; no fresh run was made.
+- M7: the row is empty. A result is reported in `m7/result.md` (pass; UPDATE held on thirteen
+  tables, LIM-26; raw output not saved); the row waits for the deployer.
+- ANCHOR, pass (`anchor/anchor.md`): read on the first green scheduled run after 83071fc reached
+  main; the cause of the failed run 48862330594 was not isolated; no booked window covers the
+  resets behind the series restart.
+- ARTICLES, pass, 14 of 14 rows (`articles/articles.md`): the sources were supplied by the
+  requester; an earlier draft used a EUR-Lex tab.
+- DEPLOY, pass (`deploy/deploy.md`): not redeployed since 83071fc; main has moved on with no
+  change under `app/`.
+- BACKUP: the row is empty; nothing is recorded.
