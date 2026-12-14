@@ -2,8 +2,8 @@
 
 Stage 1 of Phase 6 Part 3 rewrote this file so that an agent or a person can follow each
 check on the deployed service without reading the Final Cycle specification. Stage 2
-recorded its results on 13 December 2026, version 83071fc: M1, M2, M4, M5, M6, ANCHOR,
-ARTICLES and DEPLOY pass and M3 fails (U1, U6). The M7 and BACKUP rows are still empty. See
+recorded its results on 13 December 2026, version 83071fc: M1, M2, M4, M5, M6, M7, ANCHOR,
+ARTICLES and DEPLOY pass and M3 fails (U1, U6). The BACKUP row is still empty. See
 "Results" below for each row's evidence file and stated limits.
 
 A check performed by the Part 3 agent is recorded as performed by an AI agent, never as
@@ -503,7 +503,7 @@ from the repository root. A partly filled row fails
 | AC-07 | M4 | AI agent | 2026-12-13 | 83071fc | docs/evidence/2026-12-13-83071fc/m4/result.md | pass |
 | AC-18 | M5 | AI agent | 2026-12-13 | 83071fc | docs/evidence/2026-12-13-83071fc/m5/result.md | pass |
 | AC-16 | M6 | Arvind Rajagopalan | 2026-12-13 | 83071fc | docs/evidence/2026-12-13-83071fc/m6/m6-trace.md | pass |
-| AC-06 | M7 | | | | | |
+| AC-06 | M7 | Bhanu Adaveni | 2026-12-13 | 83071fc | docs/evidence/2026-12-13-83071fc/m7/result.md | pass |
 | REQ-06 | ANCHOR | AI agent | 2026-12-13 | 83071fc | docs/evidence/2026-12-13-83071fc/anchor/anchor.md | pass |
 | REQ-14 | DEPLOY | AI agent | 2026-12-13 | 83071fc | docs/evidence/2026-12-13-83071fc/deploy/deploy.md | pass |
 | REQ-16 | BACKUP | | | | | |
@@ -522,8 +522,8 @@ Recorded results and their stated limits (all evidence under `docs/evidence/2026
 - M5, pass (`m5/result.md`): no limit stated; the deployment was reset afterwards.
 - M6, pass (`m6/m6-trace.md`, with `m6/review.md` and `m6/limits.md`): the review covers the
   material saved from the booked window of 13 December 2026; no fresh run was made.
-- M7: the row is empty. A result is reported in `m7/result.md` (pass; UPDATE held on thirteen
-  tables, LIM-26; raw output not saved); the row waits for the deployer.
+- M7, pass (`m7/result.md`): UPDATE is still held on the thirteen mutable tables (LIM-26); the
+  raw output of `tools/m7_grants.sql` is not saved.
 - ANCHOR, pass (`anchor/anchor.md`): read on the first green scheduled run after 83071fc reached
   main; the cause of the failed run 48862330594 was not isolated; no booked window covers the
   resets behind the series restart.

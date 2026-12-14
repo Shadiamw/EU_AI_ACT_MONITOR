@@ -1360,8 +1360,8 @@ BASE_URL=http://127.0.0.1:8000 REVIEWER_2_KEY=test-reviewer-key-rev-2-3e8b1f6a9c
 - Who performs the manual checks: an AI agent, the Part 3 agent, performs M1 to M5 and the
   ANCHOR, DEPLOY and ARTICLES rows; a named member of our team performs M6; the deployer performs
   M7 and the backup record. Each result is to be recorded in the results table of
-  `docs/manual_checks_phase5.md`; on 13 December 2026 it records every check except M7 and
-  BACKUP, whose rows are empty.
+  `docs/manual_checks_phase5.md`; on 13 December 2026 it records every check except BACKUP,
+  whose row is empty.
 - The LIM-03 advisory slot (spec 1.2 and 10.3: the AC-16 trace refusing to start while another
   trace holds the slot) is not built: the spec defines no mechanism, and a real one would need
   a new test endpoint, a contract change. The control is the booking rule in

@@ -29,5 +29,3 @@ Limits:
   limitation LIM-26 (`docs/assurance_case.md`), not a failure.
 - The raw output of `tools/m7_grants.sql` (`m7-grants.txt` in the M7 steps) is not saved in this
   folder; this file records the result as reported.
-- The M7 row of the results table in `docs/manual_checks_phase5.md` is recorded only by the
-  deployer, with their name; this file does not fill it.

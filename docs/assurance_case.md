@@ -12,8 +12,8 @@ requirement and criterion is computed in [traceability.md](traceability.md), not
 rows of the results table in [manual_checks_phase5.md](manual_checks_phase5.md) are to be
 performed by an AI agent (the Part 3 agent), not by a person, and each is to be recorded there as
 performed by an AI agent. On 10 December 2026 the results table is empty; on 13 December 2026 it
-records M1, M2, M4, M5, M6, ANCHOR, ARTICLES and DEPLOY as pass and M3 as fail (U1, U6), and the
-M7 and BACKUP rows are empty.
+records M1, M2, M4, M5, M6, M7, ANCHOR, ARTICLES and DEPLOY as pass and M3 as fail (U1, U6), and
+the BACKUP row is empty.
 **Whether a check performed by an AI agent satisfies the wording of each criterion on manual
 checks awaits the instructor's ruling.** M6 is performed by a named member of our team, not by
 the other team. M7 and the backup record are for the deployer. Those checks are performed by
@@ -120,7 +120,9 @@ reports each difference (the projection check, `projection_check` in `app/ledger
 
 **Does not claim.** The ledger records the monitor's own events. It is not the inference log of
 the monitored AI system that Article 12(1) describes. The manual review of storage permissions
-on the deployed database (M7) is not done and is for the deployer. A deleted tail is detected
+on the deployed database (M7) passed on 13 December 2026
+(`docs/evidence/2026-12-13-83071fc/m7/result.md`); UPDATE is still held on the thirteen mutable
+tables (LIM-26). A deleted tail is detected
 only against an external chain head (LIM-04). The export shows webhook addresses only as hashes
 (LIM-13).
 
